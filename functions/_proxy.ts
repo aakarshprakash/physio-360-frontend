@@ -18,6 +18,9 @@ export async function proxyToApi({ request, env }: { request: Request; env: Env 
   const visitor = request.headers.get('CF-Connecting-IP');
   if (visitor) headers.set('X-Forwarded-For', visitor);
   headers.set('X-Forwarded-Proto', 'https');
+  // The host the browser is on. Laravel trusts it (trustProxies) and Sanctum treats requests whose
+  // Referer/Origin matches it as first-party, so any frontend domain works without config.
+  headers.set('X-Forwarded-Host', incoming.host);
 
   const hasBody = request.method !== 'GET' && request.method !== 'HEAD';
   return fetch(target, { method: request.method, headers, body: hasBody ? request.body : undefined, redirect: 'manual' });
