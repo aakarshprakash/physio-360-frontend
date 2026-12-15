@@ -76,7 +76,7 @@ test.describe('WCAG 2.1 AA (axe): no serious or critical violations', () => {
     await page.getByLabel('Email').fill('admin@sysnac.test');
     await page.getByRole('textbox', { name: 'Password' }).fill(PASSWORD);
     await page.getByRole('button', { name: 'Sign in' }).click();
-    for (const path of ['/', '/tenants', '/tenants/1', '/support', '/support?ticket=1']) {
+    for (const path of ['/', '/tenants', '/tenants/1', '/plans', '/support', '/support?ticket=1']) {
       await page.goto(`${URLS.console}${path}`);
       await expectAccessible(page, `console ${path}`);
     }

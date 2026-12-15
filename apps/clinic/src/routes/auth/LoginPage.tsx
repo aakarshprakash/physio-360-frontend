@@ -61,6 +61,12 @@ export function LoginPage() {
             {t('auth.forgot')}
           </Link>
         </p>
+        <p className="border-t border-border pt-4 text-center text-sm text-fg-muted">
+          {t('signup.newClinic')}{' '}
+          <Link to="/signup" className="font-semibold text-primary hover:underline">
+            {t('signup.cta')}
+          </Link>
+        </p>
       </form>
     </AuthLayout>
   );

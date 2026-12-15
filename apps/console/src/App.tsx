@@ -1,11 +1,13 @@
 import { api, ApiError, onUnauthorized, unwrap } from '@physio/api';
 import { Alert, Button, Field, Input, Logo, PageLoader, Toaster } from '@physio/ui';
 import { QueryClient, QueryClientProvider, useQuery, useQueryClient } from '@tanstack/react-query';
-import { Building2, LayoutDashboard, LifeBuoy, LogOut, ScrollText } from 'lucide-react';
+import { Building2, IndianRupee, LayoutDashboard, LifeBuoy, LogOut, ScrollText, Tags } from 'lucide-react';
 import { useEffect, useState } from 'react';
 import { createBrowserRouter, Navigate, NavLink, Outlet, RouterProvider, useNavigate } from 'react-router';
 import { AuditPage } from './pages/AuditPage';
 import { DashboardPage } from './pages/DashboardPage';
+import { PaymentsPage, useOrders } from './pages/PaymentsPage';
+import { PlansPage } from './pages/PlansPage';
 import { SupportPage } from './pages/SupportPage';
 import { TenantPage } from './pages/TenantPage';
 import { TenantsPage } from './pages/TenantsPage';
@@ -38,6 +40,7 @@ function Shell() {
   const navigate = useNavigate();
 
   useEffect(() => onUnauthorized(() => client.setQueryData(['admin'], null)), [client]);
+  const waiting = useOrders('pending', !!admin).data?.meta.pending ?? 0;
 
   if (isLoading) return <PageLoader />;
   if (!admin) return <Navigate to="/login" replace />;
@@ -55,6 +58,11 @@ function Shell() {
         <nav aria-label="Console" className="flex gap-1 overflow-x-auto px-3 pb-3 lg:flex-1 lg:flex-col lg:pt-3">
           <NavLink to="/" end className={link}><LayoutDashboard className="size-[18px]" />Overview</NavLink>
           <NavLink to="/tenants" className={link}><Building2 className="size-[18px]" />Clinics</NavLink>
+          <NavLink to="/payments" className={link}>
+            <IndianRupee className="size-[18px]" />Payments
+            {waiting > 0 && <span className="ms-auto rounded-full bg-warning px-2 text-xs font-bold text-white" aria-label={`${waiting} waiting`}>{waiting}</span>}
+          </NavLink>
+          <NavLink to="/plans" className={link}><Tags className="size-[18px]" />Plans</NavLink>
           <NavLink to="/support" className={link}><LifeBuoy className="size-[18px]" />Support</NavLink>
           <NavLink to="/audit" className={link}><ScrollText className="size-[18px]" />Audit</NavLink>
         </nav>
@@ -131,6 +139,8 @@ const router = createBrowserRouter(
         { index: true, element: <DashboardPage /> },
         { path: 'tenants', element: <TenantsPage /> },
         { path: 'tenants/:tenantId', element: <TenantPage /> },
+        { path: 'plans', element: <PlansPage /> },
+        { path: 'payments', element: <PaymentsPage /> },
         { path: 'audit', element: <AuditPage /> },
         { path: 'support', element: <SupportPage /> },
         { path: '*', element: <Navigate to="/" replace /> },

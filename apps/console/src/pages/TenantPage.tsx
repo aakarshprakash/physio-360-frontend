@@ -1,8 +1,9 @@
 import { api, unwrap } from '@physio/api';
-import { Badge, Button, Card, CardContent, CardHeader, ConfirmDialog, DetailList, PageLoader, Select, StatCard, toast } from '@physio/ui';
+import { Badge, Button, Card, CardContent, CardHeader, ConfirmDialog, DetailList, PageLoader, StatCard, toast } from '@physio/ui';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { ArrowLeft, Building2, CalendarCheck, Stethoscope, Users } from 'lucide-react';
 import { Link, useParams } from 'react-router';
+import { SubscriptionCard } from './SubscriptionCard';
 import type { TenantRow } from './TenantsPage';
 
 interface TenantDetail extends TenantRow {
@@ -43,9 +44,6 @@ export function TenantPage() {
           <p className="mt-1 text-sm text-fg-muted">{tenant.slug} · {tenant.country_code} · {tenant.currency_code} · {tenant.timezone}</p>
         </div>
         <div className="flex flex-wrap gap-2">
-          <Select aria-label="Plan" className="w-40" value={tenant.plan} onChange={(e) => update.mutate({ plan: e.target.value })}>
-            <option value="trial">Trial</option><option value="standard">Standard</option><option value="premium">Premium</option>
-          </Select>
           <ConfirmDialog
             tone={suspended ? 'primary' : 'danger'}
             title={suspended ? 'Reactivate this clinic?' : 'Suspend this clinic?'}
@@ -62,6 +60,7 @@ export function TenantPage() {
         <StatCard label="Patients" value={tenant.stats.patients} icon={<Users />} tone="violet" />
         <StatCard label="Appointments (30d)" value={tenant.stats.appointments_30d} icon={<CalendarCheck />} tone="warning" />
       </section>
+      <SubscriptionCard tenantId={id} timezone={tenant.timezone} trialEndsOn={tenant.trial_ends_at} />
       <Card>
         <CardHeader title="Account" />
         <CardContent>
@@ -70,7 +69,6 @@ export function TenantPage() {
               { label: 'Owner', value: tenant.owner ? `${tenant.owner.name} · ${tenant.owner.email}` : '—' },
               { label: 'Clinic email', value: tenant.email ?? '—' },
               { label: 'Phone', value: tenant.phone ?? '—' },
-              { label: 'Trial ends', value: tenant.trial_ends_at ?? '—' },
               { label: 'Last staff sign-in', value: tenant.stats.last_staff_login ? new Date(`${tenant.stats.last_staff_login}Z`).toLocaleString() : 'Never' },
               { label: 'Created', value: new Date(tenant.created_at).toLocaleDateString() },
               { label: 'Patient app', value: <code className="text-xs">/my/?clinic={tenant.slug}</code> },

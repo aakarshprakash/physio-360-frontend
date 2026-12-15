@@ -1,8 +1,8 @@
 import { api, unwrap, type Exercise, type PlanExercise, type TreatmentPlan } from '@physio/api';
 import { addDays, todayInZone } from '@physio/core';
-import { Badge, Button, Card, CardContent, CardHeader, ConfirmDialog, Dialog, DialogContent, EmptyState, ErrorState, Input, PageLoader, ProgressBar, SearchInput, Select, toast, Tooltip } from '@physio/ui';
+import { Badge, Button, Card, CardContent, CardHeader, ConfirmDialog, Dialog, DialogContent, EmptyState, ErrorState, Input, PageLoader, ProgressBar, SearchInput, Select, Textarea, toast, Tooltip } from '@physio/ui';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
-import { ArrowLeft, Dumbbell, Plus, Trash2 } from 'lucide-react';
+import { ArrowLeft, CheckCircle2, Dumbbell, NotebookPen, Plus, Trash2 } from 'lucide-react';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Link, useParams } from 'react-router';
@@ -20,6 +20,8 @@ export function TreatmentPlanPage() {
   const { can } = useSession();
   const queryClient = useQueryClient();
   const [adding, setAdding] = useState(false);
+  const [discharging, setDischarging] = useState(false);
+  const [outcome, setOutcome] = useState('');
 
   const { data: plan, isLoading, error } = useQuery({
     queryKey: ['treatment-plan', id],
@@ -32,10 +34,12 @@ export function TreatmentPlanPage() {
   });
 
   const updateStatus = useMutation({
-    mutationFn: (status: string) => unwrap(api.PUT('/treatment-plans/{plan}', { params: { path: { plan: id } }, body: { status } as never })),
+    mutationFn: (body: { status: string; outcome?: string | null }) => unwrap(api.PUT('/treatment-plans/{plan}', { params: { path: { plan: id } }, body: body as never })),
     onSuccess: () => {
       toast.success(t('plans.saved'));
+      setDischarging(false);
       void queryClient.invalidateQueries({ queryKey: ['treatment-plan', id] });
+      void queryClient.invalidateQueries({ queryKey: ['patient'] });
     },
     onError: toastError,
   });
@@ -75,18 +79,35 @@ export function TreatmentPlanPage() {
           </div>
           <div className="flex flex-wrap gap-2">
             <PdfButton path={`/treatment-plans/${id}/pdf`} label={t('plans.printHep')} />
+            {editable && plan.status === 'active' && (
+              <Button variant="outline" asChild><Link to={`/patients/${plan.patient?.id}?tab=notes`}><NotebookPen />{t('plans.recordSession')}</Link></Button>
+            )}
+            {editable && plan.status === 'active' && (
+              <Button onClick={() => { setOutcome(plan.outcome ?? ''); setDischarging(true); }}><CheckCircle2 />{t('plans.complete')}</Button>
+            )}
             {editable && (
-              <Select aria-label={t('plans.status')} className="h-10 w-40" value={plan.status} onChange={(e) => updateStatus.mutate(e.target.value)}>
+              <Select aria-label={t('plans.status')} className="h-10 w-40" value={plan.status} onChange={(e) => (e.target.value === 'completed' ? (setOutcome(plan.outcome ?? ''), setDischarging(true)) : updateStatus.mutate({ status: e.target.value }))}>
                 {['draft', 'active', 'completed', 'cancelled'].map((s) => <option key={s} value={s}>{t(`plans.statuses.${s}`)}</option>)}
               </Select>
             )}
           </div>
         </div>
         <div className="mt-4 flex items-center gap-3">
-          <span className="shrink-0 whitespace-nowrap text-[13px] font-medium text-primary">{t('plans.weekOf', { current: plan.current_week, total: plan.duration_weeks })}</span>
-          <ProgressBar value={(plan.current_week / plan.duration_weeks) * 100} label={t('plans.weekOf', { current: plan.current_week, total: plan.duration_weeks })} />
-          <span className="tabular text-[13px] font-semibold">{Math.round((plan.current_week / plan.duration_weeks) * 100)}%</span>
+          <span className="shrink-0 whitespace-nowrap text-[13px] font-medium text-primary">{t('plans.sessionsOf', { done: plan.sessions_done ?? 0, total: plan.planned_sessions })}</span>
+          <ProgressBar value={Math.min(100, ((plan.sessions_done ?? 0) / Math.max(1, plan.planned_sessions)) * 100)} label={t('plans.sessionsOf', { done: plan.sessions_done ?? 0, total: plan.planned_sessions })} />
+          <span className="tabular text-[13px] font-semibold">{Math.min(100, Math.round(((plan.sessions_done ?? 0) / Math.max(1, plan.planned_sessions)) * 100))}%</span>
         </div>
+        <div className="mt-2 flex items-center gap-3">
+          <span className="shrink-0 whitespace-nowrap text-[13px] font-medium text-fg-muted">{t('plans.weekOf', { current: plan.current_week, total: plan.duration_weeks })}</span>
+          <ProgressBar className="h-1.5" value={(plan.current_week / plan.duration_weeks) * 100} label={t('plans.weekOf', { current: plan.current_week, total: plan.duration_weeks })} />
+          <span className="tabular text-[13px] font-semibold text-fg-muted">{Math.round((plan.current_week / plan.duration_weeks) * 100)}%</span>
+        </div>
+        {plan.status === 'completed' && (
+          <div className="mt-4 rounded-lg bg-success-soft px-4 py-3 text-sm text-success-soft-fg">
+            <p className="font-semibold">{t('plans.completedOn', { date: plan.completed_on ? f.local(plan.completed_on) : '—' })}</p>
+            {plan.outcome && <p className="mt-1 whitespace-pre-line">{plan.outcome}</p>}
+          </div>
+        )}
         {(plan.diagnosis || plan.goals) && (
           <div className="mt-4 grid gap-4 text-sm md:grid-cols-2">
             {plan.diagnosis && <div><p className="text-xs font-semibold uppercase tracking-wide text-fg-subtle">{t('plans.diagnosis')}</p><p className="mt-1">{plan.diagnosis}</p></div>}
@@ -141,6 +162,18 @@ export function TreatmentPlanPage() {
         </Card>
       </div>
 
+      {discharging && (
+        <Dialog open onOpenChange={(o) => !o && setDischarging(false)}>
+          <DialogContent
+            title={t('plans.completeTitle')}
+            description={t('plans.completeHelp', { done: plan.sessions_done ?? 0, total: plan.planned_sessions })}
+            footer={<><Button variant="outline" onClick={() => setDischarging(false)}>{t('common:actions.cancel')}</Button><Button loading={updateStatus.isPending} onClick={() => updateStatus.mutate({ status: 'completed', outcome: outcome.trim() || null })}><CheckCircle2 />{t('plans.complete')}</Button></>}
+          >
+            <label className="mb-1.5 block text-[13px] font-medium" htmlFor="plan-outcome">{t('plans.outcome')}</label>
+            <Textarea id="plan-outcome" autoFocus rows={4} value={outcome} onChange={(e) => setOutcome(e.target.value)} placeholder={t('plans.outcomePlaceholder')} />
+          </DialogContent>
+        </Dialog>
+      )}
       {adding && <AddExerciseDialog planId={id} existing={plan.exercises?.map((e) => e.exercise?.id ?? 0) ?? []} onClose={() => setAdding(false)} />}
     </div>
   );

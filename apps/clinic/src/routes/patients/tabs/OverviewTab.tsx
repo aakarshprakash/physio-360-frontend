@@ -8,6 +8,7 @@ import { usePayers } from '../../../lib/catalog';
 import { handleFormError, toastError } from '../../../lib/errors';
 import { useFormat } from '../../../lib/format';
 import { useSession } from '../../../lib/session';
+import { JourneyCard } from '../JourneyCard';
 
 interface Policy {
   id: number;
@@ -19,55 +20,58 @@ interface Policy {
   is_primary: boolean;
 }
 
-export function OverviewTab({ patient }: { patient: Patient }) {
+export function OverviewTab({ patient, onBook }: { patient: Patient; onBook: () => void }) {
   const { t } = useTranslation();
   const f = useFormat();
   const { can, session } = useSession();
   const branch = session.branches.find((b) => b.id === patient.primary_branch_id);
 
   return (
-    <div className="grid gap-5 xl:grid-cols-[1.3fr_1fr]">
-      <div className="space-y-5">
-        <Card>
-          <CardHeader title={t('patients.sections.personal')} />
-          <CardContent>
-            <DetailList
-              items={[
-                { label: t('patients.dob'), value: patient.date_of_birth ? f.local(patient.date_of_birth, 'd MMM yyyy') : '—' },
-                { label: t('patients.gender'), value: patient.gender ? t(`common:gender.${patient.gender}`) : '—' },
-                { label: t('patients.phone'), value: <span dir="ltr">{patient.phone}</span> },
-                { label: t('patients.email'), value: patient.email || '—' },
-                { label: t('patients.address'), value: (patient.city && patient.address && !patient.address.includes(patient.city) ? `${patient.address}, ${patient.city}` : (patient.address ?? patient.city)) || '—' },
-                { label: t('patients.occupation'), value: patient.occupation || '—' },
-                { label: t('patients.referredBy'), value: patient.referred_by || '—' },
-                { label: t('patients.emergencyName'), value: [patient.emergency_contact_name, patient.emergency_contact_phone].filter(Boolean).join(' · ') || '—' },
-                { label: t('patients.branch'), value: branch?.name ?? '—' },
-                { label: t('patients.primaryPractitioner'), value: patient.primary_practitioner?.name ?? '—' },
-                { label: t('patients.created'), value: f.instant(patient.created_at, 'd MMM yyyy') },
-              ]}
-            />
-          </CardContent>
-        </Card>
-
-        {can('clinical.view') && (
+    <div className="space-y-5">
+      <JourneyCard patient={patient} onBook={onBook} />
+      <div className="grid gap-5 xl:grid-cols-[1.3fr_1fr]">
+        <div className="space-y-5">
           <Card>
-            <CardHeader title={t('patients.sections.clinical')} />
+            <CardHeader title={t('patients.sections.personal')} />
             <CardContent>
               <DetailList
                 items={[
-                  { label: t('patients.medicalHistory'), value: <span className="whitespace-pre-line">{(patient.medical_history as string) || '—'}</span> },
-                  { label: t('patients.allergies'), value: (patient.allergies as string) || '—' },
-                  { label: t('patients.notes'), value: patient.notes || '—' },
+                  { label: t('patients.dob'), value: patient.date_of_birth ? f.local(patient.date_of_birth, 'd MMM yyyy') : '—' },
+                  { label: t('patients.gender'), value: patient.gender ? t(`common:gender.${patient.gender}`) : '—' },
+                  { label: t('patients.phone'), value: <span dir="ltr">{patient.phone}</span> },
+                  { label: t('patients.email'), value: patient.email || '—' },
+                  { label: t('patients.address'), value: (patient.city && patient.address && !patient.address.includes(patient.city) ? `${patient.address}, ${patient.city}` : (patient.address ?? patient.city)) || '—' },
+                  { label: t('patients.occupation'), value: patient.occupation || '—' },
+                  { label: t('patients.referredBy'), value: patient.referred_by || '—' },
+                  { label: t('patients.emergencyName'), value: [patient.emergency_contact_name, patient.emergency_contact_phone].filter(Boolean).join(' · ') || '—' },
+                  { label: t('patients.branch'), value: branch?.name ?? '—' },
+                  { label: t('patients.primaryPractitioner'), value: patient.primary_practitioner?.name ?? '—' },
+                  { label: t('patients.created'), value: f.instant(patient.created_at, 'd MMM yyyy') },
                 ]}
               />
             </CardContent>
           </Card>
-        )}
-      </div>
 
-      <div className="space-y-5">
-        <PortalCard patient={patient} />
-        <InsuranceCard patient={patient} />
+          {can('clinical.view') && (
+            <Card>
+              <CardHeader title={t('patients.sections.clinical')} />
+              <CardContent>
+                <DetailList
+                  items={[
+                    { label: t('patients.medicalHistory'), value: <span className="whitespace-pre-line">{(patient.medical_history as string) || '—'}</span> },
+                    { label: t('patients.allergies'), value: (patient.allergies as string) || '—' },
+                    { label: t('patients.notes'), value: patient.notes || '—' },
+                  ]}
+                />
+              </CardContent>
+            </Card>
+          )}
+        </div>
+
+        <div className="space-y-5">
+          <PortalCard patient={patient} />
+          <InsuranceCard patient={patient} />
+        </div>
       </div>
     </div>
   );

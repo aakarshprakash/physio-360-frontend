@@ -1,13 +1,13 @@
-import { api, openFile, unwrap, type Feedback } from '@physio/api';
+import { ExportMenu } from '../../components/ExportMenu';
+import { api, unwrap, type Feedback } from '@physio/api';
 import { addDays, todayInZone } from '@physio/core';
-import { Avatar, Button, Card, CardContent, CardHeader, EmptyState, PageHeader, Segmented, Skeleton, StatCard, Table, Td, Th } from '@physio/ui';
+import { Avatar, Card, CardContent, CardHeader, EmptyState, PageHeader, Segmented, Skeleton, StatCard, Table, Td, Th } from '@physio/ui';
 import { useQuery } from '@tanstack/react-query';
-import { BarChart3, CalendarCheck, CalendarX2, Download, IndianRupee, Star, UserPlus, Wallet } from 'lucide-react';
+import { BarChart3, CalendarCheck, CalendarX2, IndianRupee, Star, UserPlus, Wallet } from 'lucide-react';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Bar, BarChart, CartesianGrid, Line, LineChart, ResponsiveContainer, Tooltip, XAxis, YAxis } from 'recharts';
 import { ChartTooltip, Legend, useAxisProps } from '../../components/charts';
-import { toastError } from '../../lib/errors';
 import { useFormat } from '../../lib/format';
 import { useSession } from '../../lib/session';
 
@@ -67,10 +67,7 @@ export function ReportsPage() {
         actions={
           <>
             <Segmented<Range> label={t('reports.title')} value={range} onChange={setRange} options={(['7', '30', '90', '365'] as Range[]).map((r) => ({ value: r, label: t(`reports.range.${r}`) }))} />
-            <Button variant="outline" onClick={() => openFile(`/reports/export?from=${from}&to=${to}${branchId ? `&branch_id=${branchId}` : ''}`, `report-${from}-${to}.csv`).catch(toastError)}>
-              <Download />
-              {t('reports.export')}
-            </Button>
+            <ExportMenu path={`/reports/export?from=${from}&to=${to}${branchId ? `&branch_id=${branchId}` : ''}`} filename={`report-${from}-${to}`} />
           </>
         }
       />

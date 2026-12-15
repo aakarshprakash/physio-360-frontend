@@ -2,7 +2,7 @@ import { api, unwrap, type Branch, type ConsentTemplate, type InsurancePayer, ty
 import { SUPPORTED_LANGUAGES } from '@physio/core';
 import { Alert, Badge, Button, Card, CardContent, CardHeader, Checkbox, cn, Dialog, DialogContent, Field, Input, Label, PageHeader, Select, Switch, Table, Td, Textarea, Th, toast } from '@physio/ui';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
-import { Building2, CalendarOff, CreditCard, FileSignature, FileText, Globe, Layers, LocateFixed, MapPin, MessageCircle, Package, Plus, ShieldCheck, Smartphone, Stethoscope, Trash2 } from 'lucide-react';
+import { BadgeCheck, Building2, CalendarOff, CreditCard, FileSignature, FileText, Globe, Layers, LocateFixed, MapPin, MessageCircle, Package, Plus, ShieldCheck, Smartphone, Stethoscope, Trash2 } from 'lucide-react';
 import { useState, type ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Link } from 'react-router';
@@ -14,9 +14,11 @@ import { useUrlState } from '../../lib/hooks';
 import { useSession } from '../../lib/session';
 import { InvoiceSection } from './InvoiceSettings';
 import { OnlineBookingSection } from './OnlineBookingSettings';
+import { SubscriptionSection } from './SubscriptionSettings';
 
 const SECTIONS = [
   { key: 'clinic', icon: Building2 },
+  { key: 'subscription', icon: BadgeCheck },
   { key: 'branches', icon: Layers },
   { key: 'services', icon: Stethoscope },
   { key: 'booking', icon: Globe },
@@ -31,6 +33,7 @@ const SECTIONS = [
 ] as const;
 
 const SECTION_COMPONENTS: Record<string, () => ReactNode> = {
+  subscription: () => <SubscriptionSection />,
   branches: () => <BranchesSection />,
   services: () => <ServicesSection />,
   booking: () => <OnlineBookingSection />,

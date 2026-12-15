@@ -177,6 +177,11 @@ export function CalendarPage() {
           update({ open: null });
           setEditing(a);
         }}
+        onFollowUp={(a) => {
+          update({ open: null });
+          // Same patient, physiotherapist and time, a week later: adjust in the form if needed.
+          setDraft({ patient: a.patient ?? undefined, practitionerId: a.practitioner?.id, date: addDays(a.local_start.slice(0, 10), 7), time: a.local_start.slice(11, 16) });
+        }}
       />
     </div>
   );

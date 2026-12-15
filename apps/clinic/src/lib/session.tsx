@@ -4,7 +4,20 @@ import { createContext, useCallback, useContext, useEffect, useMemo, useState, t
 import i18n from 'i18next';
 import { isLanguage } from '@physio/core';
 
+export interface Subscription {
+  state: 'none' | 'active' | 'expiring' | 'grace' | 'expired';
+  is_trial: boolean;
+  plan_name: string | null;
+  ends_on: string | null;
+  read_only_from: string | null;
+  days_left: number | null;
+  max_branches: number | null;
+  max_staff: number | null;
+  usage: { branches: number; staff: number };
+}
+
 export interface Session {
+  subscription: Subscription;
   user: StaffUser;
   tenant: Tenant;
   branches: Branch[];

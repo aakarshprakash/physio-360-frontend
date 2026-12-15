@@ -4,6 +4,8 @@ import { keepPreviousData, useMutation, useQuery, useQueryClient } from '@tansta
 import { Building2, Plus } from 'lucide-react';
 import { useEffect, useState } from 'react';
 import { useNavigate } from 'react-router';
+import { day, StateBadge, type SubscriptionStatus } from '../billing';
+import { usePlans } from './PlansPage';
 
 export interface TenantRow {
   id: number;
@@ -20,6 +22,8 @@ export interface TenantRow {
   patients_count: number | null;
   branches_count: number | null;
   created_at: string;
+  /** Present in the list only. */
+  subscription?: SubscriptionStatus;
 }
 
 export function TenantsPage() {
@@ -68,7 +72,13 @@ export function TenantsPage() {
                   <Tr key={t.id} interactive onClick={() => navigate(`/tenants/${t.id}`)}>
                     <Td><p className="font-semibold">{t.name}</p><p className="text-xs text-fg-muted">{t.slug} · {t.email}</p></Td>
                     <Td className="whitespace-nowrap">{t.country_code} · {t.currency_code}</Td>
-                    <Td className="capitalize">{t.plan}</Td>
+                    <Td className="whitespace-nowrap">
+                      <span className="flex items-center gap-2">
+                        {t.subscription?.plan_name ?? <span className="text-fg-muted">No subscription</span>}
+                        {t.subscription && !['none', 'active'].includes(t.subscription.state) && <StateBadge state={t.subscription.state} />}
+                      </span>
+                      {t.subscription?.ends_on && <span className="block text-xs text-fg-muted">Ends {day(t.subscription.ends_on)}</span>}
+                    </Td>
                     <Td className="tabular text-end">{t.branches_count}</Td>
                     <Td className="tabular text-end">{t.users_count}</Td>
                     <Td className="tabular text-end">{t.patients_count}</Td>
@@ -105,6 +115,7 @@ function CreateTenantDialog({ onClose, onCreated }: { onClose: () => void; onCre
   });
   const [errors, setErrors] = useState<Record<string, string>>({});
   const [error, setError] = useState<string | null>(null);
+  const { data: plans } = usePlans();
 
   const create = useMutation({
     mutationFn: () => unwrap(api.POST('/platform/tenants', { body: Object.fromEntries(Object.entries(form).map(([k, v]) => [k, v === '' ? null : v])) as never })),
@@ -133,7 +144,12 @@ function CreateTenantDialog({ onClose, onCreated }: { onClose: () => void; onCre
               {Object.keys(REGIONS).map((c) => <option key={c} value={c}>{c}</option>)}
             </Select>
           </Field>
-          <Field label="Plan" required><Select value={form.plan} onChange={set('plan')}><option value="trial">Trial</option><option value="standard">Standard</option><option value="premium">Premium</option></Select></Field>
+          <Field label="Plan" required error={errors.plan} hint={form.plan === 'trial' ? '14-day free trial' : 'Starts today'}>
+            <Select value={form.plan} onChange={set('plan')}>
+              <option value="trial">Trial</option>
+              {plans?.filter((p) => p.is_active).map((p) => <option key={p.id} value={p.code}>{p.name}</option>)}
+            </Select>
+          </Field>
           <Field label="Currency"><Input value={form.currency_code} readOnly /></Field>
           <Field label="Timezone"><Input value={form.timezone} onChange={set('timezone')} /></Field>
           <Field label="First branch" required error={errors.branch_name}><Input value={form.branch_name} onChange={set('branch_name')} /></Field>

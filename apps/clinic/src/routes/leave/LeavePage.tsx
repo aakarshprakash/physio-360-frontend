@@ -41,8 +41,8 @@ export function LeavePage() {
   const year = Number(todayInZone(session.tenant.timezone).slice(0, 4));
 
   const { data, isLoading } = useQuery({
-    queryKey: ['leave-requests', { scope, year }],
-    queryFn: () => unwrap(api.GET('/leave-requests', { params: { query: { scope, year } as never } })) as unknown as Promise<Response>,
+    queryKey: ['leave-requests', { scope }],
+    queryFn: () => unwrap(api.GET('/leave-requests', { params: { query: { scope } as never } })) as unknown as Promise<Response>,
   });
 
   return (
