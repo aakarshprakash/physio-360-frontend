@@ -496,6 +496,188 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/platform/plans": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["platformSubscription.plans"];
+        put?: never;
+        post: operations["platformSubscription.storePlan"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/platform/plans/{plan}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /** Price and limit changes apply to new terms and renewals, not to terms already running */
+        put: operations["platformSubscription.updatePlan"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/platform/tenants/{tenant}/billing": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** A clinic's standing, usage against its limits, term history and payments */
+        get: operations["platformSubscription.billing"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/platform/tenants/{tenant}/subscription": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Assign a plan, or change it. Without dates it starts today and runs one billing cycle */
+        post: operations["platformSubscription.subscribe"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/platform/tenants/{tenant}/subscription/renew": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["platformSubscription.renew"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/platform/tenants/{tenant}/payments": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Record money received. It does not change the subscription dates */
+        post: operations["platformSubscription.storePayment"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/platform/payments/{payment}/void": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Mark a payment as entered in error. It stays on record */
+        post: operations["platformSubscription.voidPayment"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/platform/orders": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["platformOrder.index"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/platform/orders/{order}/approve": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** The money has arrived: start or extend the clinic's plan and record the payment */
+        post: operations["platformOrder.approve"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/platform/orders/{order}/reject": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["platformOrder.reject"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/platform/payment-details": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["platformOrder.paymentDetails"];
+        put: operations["platformOrder.updatePaymentDetails"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/platform/audit-logs": {
         parameters: {
             query?: never;
@@ -785,6 +967,26 @@ export interface paths {
         put?: never;
         /** Mobile app sign-in: returns a bearer token (send as "Authorization: Bearer …") */
         post: operations["auth.token"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/auth/signup": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Start a free trial: creates the clinic with its owner and signs them in.
+         *     Call GET /sanctum/csrf-cookie first
+         */
+        post: operations["auth.signup"];
         delete?: never;
         options?: never;
         head?: never;
@@ -1278,6 +1480,23 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/treatment-options": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Treatments to offer as quick choices: the common list plus this clinic's own recent ones */
+        get: operations["clinical.treatmentOptions"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/consultations": {
         parameters: {
             query?: never;
@@ -1335,7 +1554,7 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        /** CSV export of daily figures */
+        /** Daily figures for a date range as CSV, Excel or PDF (?format=csv|xlsx|pdf) */
         get: operations["report.exportSummary"];
         put?: never;
         post?: never;
@@ -2026,6 +2245,22 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/patients/{patient}/journey": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["staff.patientJourney"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/payroll/runs": {
         parameters: {
             query?: never;
@@ -2254,6 +2489,88 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/subscription": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["subscription.show"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/subscription/quote": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Price and dates for a plan before paying */
+        post: operations["subscription.quote"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/subscription/orders": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["subscription.order"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/subscription/orders/{order}/refresh": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Re-check an online payment after returning from the payment page */
+        post: operations["subscription.refresh"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/subscription/orders/{order}/cancel": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["subscription.cancel"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/settings/clinic": {
         parameters: {
             query?: never;
@@ -2282,6 +2599,26 @@ export interface paths {
         /** Letterhead logo used on invoices, receipts and the public booking page */
         post: operations["settings.uploadLogo"];
         delete: operations["settings.deleteLogo"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/settings/booking-qr": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * QR code (SVG) for the clinic's booking link, for posters, reception
+         *     desks and social media. Only links to this clinic's booking page
+         */
+        get: operations["settings.bookingQr"];
+        put?: never;
+        post?: never;
+        delete?: never;
         options?: never;
         head?: never;
         patch?: never;
@@ -2807,6 +3144,23 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/webhooks/sysnac-razorpay": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** SYSNAC's own Razorpay account: a clinic paid for its plan online */
+        post: operations["webhook.subscription"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
 }
 export type webhooks = Record<string, never>;
 export interface components {
@@ -2950,6 +3304,15 @@ export interface components {
             id: number;
             patient_id: number;
             appointment_id: number | null;
+            treatment_plan_id: number | null;
+            treatment_plan?: {
+                id: number;
+                title: string;
+                planned_sessions: number;
+            } | null;
+            /** @description Position of this session within its plan (1 = first). */
+            session_number: unknown;
+            treatments: unknown[];
             author?: {
                 id: number;
                 name: string;
@@ -3647,6 +4010,10 @@ export interface components {
             start_date: string;
             duration_weeks: number;
             frequency_per_week: number;
+            planned_sessions: number;
+            sessions_done?: number;
+            completed_on: string;
+            outcome: string | null;
             current_week: number;
             status: string;
             notes: string | null;
@@ -3694,6 +4061,18 @@ export interface components {
                 };
             };
         };
+        /** @description Not found */
+        ModelNotFoundException: {
+            headers: {
+                [name: string]: unknown;
+            };
+            content: {
+                "application/json": {
+                    /** @description Error overview. */
+                    message: string;
+                };
+            };
+        };
         /** @description Unauthenticated */
         AuthenticationException: {
             headers: {
@@ -3708,18 +4087,6 @@ export interface components {
         };
         /** @description Authorization error */
         AuthorizationException: {
-            headers: {
-                [name: string]: unknown;
-            };
-            content: {
-                "application/json": {
-                    /** @description Error overview. */
-                    message: string;
-                };
-            };
-        };
-        /** @description Not found */
-        ModelNotFoundException: {
             headers: {
                 [name: string]: unknown;
             };
@@ -3787,9 +4154,9 @@ export type TreatmentPlanResource = components['schemas']['TreatmentPlanResource
 export type TreatmentPlanStatus = components['schemas']['TreatmentPlanStatus'];
 export type UserResource = components['schemas']['UserResource'];
 export type ResponseValidationException = components['responses']['ValidationException'];
+export type ResponseModelNotFoundException = components['responses']['ModelNotFoundException'];
 export type ResponseAuthenticationException = components['responses']['AuthenticationException'];
 export type ResponseAuthorizationException = components['responses']['AuthorizationException'];
-export type ResponseModelNotFoundException = components['responses']['ModelNotFoundException'];
 export type $defs = Record<string, never>;
 export interface operations {
     "portal.me": {
@@ -3841,7 +4208,7 @@ export interface operations {
                 content: {
                     "application/json": {
                         data: {
-                            booking_enabled: boolean;
+                            booking_enabled: string;
                             branches: components["schemas"]["BranchResource"][];
                             services: components["schemas"]["ServiceResource"][];
                             practitioners: {
@@ -4443,6 +4810,21 @@ export interface operations {
                     };
                 };
             };
+            /** @description An error */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /**
+                         * @description Error overview.
+                         * @example This form is unavailable at the moment. Please call the clinic.
+                         */
+                        message: string;
+                    };
+                };
+            };
             404: components["responses"]["ModelNotFoundException"];
             422: components["responses"]["ValidationException"];
         };
@@ -4503,6 +4885,21 @@ export interface operations {
                 };
                 content: {
                     "application/json": Record<string, never>;
+                };
+            };
+            /** @description An error */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /**
+                         * @description Error overview.
+                         * @example Online booking is unavailable at the moment. Please call the clinic.
+                         */
+                        message: string;
+                    };
                 };
             };
             422: components["responses"]["ValidationException"];
@@ -4663,7 +5060,10 @@ export interface operations {
                             staff_total: number;
                             patients_total: number;
                             appointments_30d: number;
-                            by_plan: unknown[];
+                            by_plan: {
+                                [key: string]: number;
+                            };
+                            pending_orders: number;
                             by_country: unknown[];
                         };
                     };
@@ -4712,23 +5112,7 @@ export interface operations {
                 };
                 content: {
                     "application/json": {
-                        data: {
-                            id: number;
-                            name: string;
-                            slug: string;
-                            email: string | null;
-                            phone: string | null;
-                            country_code: string;
-                            currency_code: string;
-                            timezone: string;
-                            status: string;
-                            plan: string;
-                            trial_ends_at: string | null;
-                            users_count: number | null;
-                            patients_count: number | null;
-                            branches_count: number | null;
-                            created_at: string | null;
-                        }[];
+                        data: unknown[][];
                         meta: {
                             current_page: number;
                             last_page: number;
@@ -4758,8 +5142,11 @@ export interface operations {
                     country_code: "IN" | "AE" | "SA" | "KW" | "BH" | "OM" | "QA";
                     currency_code: string;
                     timezone: string;
-                    /** @enum {string} */
-                    plan: "trial" | "standard" | "premium";
+                    /**
+                     * @description "trial" or the code of a plan on sale ("standard"/"premium" without such a plan mean unmanaged).
+                     * @enum {string}
+                     */
+                    plan: "trial" | "standard" | "premium" | "custom" | "platinum";
                     /** Format: email */
                     email?: string | null;
                     phone?: string | null;
@@ -4845,8 +5232,6 @@ export interface operations {
                 "application/json": {
                     name?: string;
                     status?: components["schemas"]["TenantStatus"];
-                    /** @enum {string} */
-                    plan?: "trial" | "standard" | "premium";
                     /** Format: date-time */
                     trial_ends_at?: string | null;
                 };
@@ -4881,6 +5266,582 @@ export interface operations {
             };
             401: components["responses"]["AuthenticationException"];
             404: components["responses"]["ModelNotFoundException"];
+            422: components["responses"]["ValidationException"];
+        };
+    };
+    "platformSubscription.plans": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: {
+                            id: number;
+                            name: string;
+                            code: string;
+                            description: string | null;
+                            currency_code: string;
+                            price_minor: number;
+                            pricing: string;
+                            billing_cycle: string;
+                            max_branches: number | null;
+                            max_staff: number | null;
+                            is_active: boolean;
+                            clinics_count: string | 0;
+                        }[];
+                    };
+                };
+            };
+            401: components["responses"]["AuthenticationException"];
+        };
+    };
+    "platformSubscription.storePlan": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: {
+                            id: number;
+                            name: string;
+                            code: string;
+                            description: string | null;
+                            currency_code: string;
+                            price_minor: number;
+                            pricing: string;
+                            billing_cycle: string;
+                            max_branches: number | null;
+                            max_staff: number | null;
+                            is_active: boolean;
+                            /** @constant */
+                            clinics_count: 0;
+                        };
+                    };
+                };
+            };
+            401: components["responses"]["AuthenticationException"];
+        };
+    };
+    "platformSubscription.updatePlan": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description The plan ID */
+                plan: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: {
+                            id: number;
+                            name: string;
+                            code: string;
+                            description: string | null;
+                            currency_code: string;
+                            price_minor: number;
+                            pricing: string;
+                            billing_cycle: string;
+                            max_branches: number | null;
+                            max_staff: number | null;
+                            is_active: boolean;
+                            clinics_count: number;
+                        };
+                    };
+                };
+            };
+            401: components["responses"]["AuthenticationException"];
+            404: components["responses"]["ModelNotFoundException"];
+        };
+    };
+    "platformSubscription.billing": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description The tenant ID */
+                tenant: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: {
+                            status: {
+                                state: string;
+                                is_trial: boolean;
+                                plan_name: null;
+                                ends_on: null;
+                                read_only_from: null;
+                                days_left: null;
+                                max_branches: null;
+                                max_staff: null;
+                            } | {
+                                state: string;
+                                is_trial: boolean;
+                                /** @enum {string|null} */
+                                plan_name: "Trial" | null;
+                                ends_on: string;
+                                read_only_from: string;
+                                days_left: number;
+                                max_branches: null;
+                                max_staff: null;
+                            } | {
+                                state: string;
+                                is_trial: boolean;
+                                plan_name: string;
+                                ends_on: string;
+                                read_only_from: string;
+                                days_left: number;
+                                max_branches: number | null;
+                                max_staff: number | null;
+                            };
+                            usage: {
+                                branches: number;
+                                staff: number;
+                            };
+                            current: {
+                                id: number;
+                                plan_id: number;
+                                plan_name: string;
+                                currency_code: string;
+                                price_minor: number;
+                                billing_cycle: string;
+                                max_branches: number | null;
+                                max_staff: number | null;
+                                seats: number | null;
+                                starts_on: string;
+                                ends_on: string;
+                                action: string;
+                                created_at: string | null;
+                            } | null;
+                            renewal: {
+                                starts_on: string;
+                                ends_on: string;
+                                price_minor: number;
+                            };
+                            history: {
+                                id: number;
+                                plan_id: number;
+                                plan_name: string;
+                                currency_code: string;
+                                price_minor: number;
+                                billing_cycle: string;
+                                max_branches: number | null;
+                                max_staff: number | null;
+                                seats: number | null;
+                                starts_on: string;
+                                ends_on: string;
+                                action: string;
+                                created_at: string | null;
+                            }[];
+                            payments: {
+                                id: number;
+                                currency_code: string;
+                                amount_minor: number;
+                                paid_on: string;
+                                method: string;
+                                reference: string | null;
+                                notes: string | null;
+                                voided_at: string | null;
+                            }[];
+                            orders: {
+                                id: number;
+                                plan_id: number;
+                                plan_name: string;
+                                seats: number | null;
+                                currency_code: string;
+                                amount_minor: number;
+                                billing_cycle: string;
+                                method: string;
+                                status: string;
+                                reference: string | null;
+                                note: string | null;
+                                payment_url: string | null;
+                                review_note: string | null;
+                                reviewed_at: string | null;
+                                created_at: string | null;
+                            }[];
+                        };
+                    };
+                };
+            };
+            401: components["responses"]["AuthenticationException"];
+            404: components["responses"]["ModelNotFoundException"];
+        };
+    };
+    "platformSubscription.subscribe": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description The tenant ID */
+                tenant: number;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    plan_id: number;
+                    /** Format: date */
+                    starts_on?: string | null;
+                    /** Format: date */
+                    ends_on?: string | null;
+                    seats?: number | null;
+                };
+            };
+        };
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: {
+                            id: number;
+                            plan_id: number;
+                            plan_name: string;
+                            currency_code: string;
+                            price_minor: number;
+                            billing_cycle: string;
+                            max_branches: number | null;
+                            max_staff: number | null;
+                            seats: number | null;
+                            starts_on: string;
+                            ends_on: string;
+                            action: string;
+                            created_at: string | null;
+                        };
+                    };
+                };
+            };
+            401: components["responses"]["AuthenticationException"];
+            404: components["responses"]["ModelNotFoundException"];
+            422: components["responses"]["ValidationException"];
+        };
+    };
+    "platformSubscription.renew": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description The tenant ID */
+                tenant: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: {
+                            id: number;
+                            plan_id: number;
+                            plan_name: string;
+                            currency_code: string;
+                            price_minor: number;
+                            billing_cycle: string;
+                            max_branches: number | null;
+                            max_staff: number | null;
+                            seats: number | null;
+                            starts_on: string;
+                            ends_on: string;
+                            action: string;
+                            created_at: string | null;
+                        };
+                    };
+                };
+            };
+            401: components["responses"]["AuthenticationException"];
+            404: components["responses"]["ModelNotFoundException"];
+        };
+    };
+    "platformSubscription.storePayment": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description The tenant ID */
+                tenant: number;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    amount_minor: number;
+                    /** Format: date */
+                    paid_on: string;
+                    /** @enum {string} */
+                    method: "bank_transfer" | "upi" | "cash" | "cheque" | "card" | "online" | "other";
+                    reference?: string | null;
+                    notes?: string | null;
+                };
+            };
+        };
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: {
+                            id: number;
+                            currency_code: string;
+                            amount_minor: number;
+                            paid_on: string;
+                            method: string;
+                            reference: string | null;
+                            notes: string | null;
+                            voided_at: string | null;
+                        };
+                    };
+                };
+            };
+            401: components["responses"]["AuthenticationException"];
+            404: components["responses"]["ModelNotFoundException"];
+            422: components["responses"]["ValidationException"];
+        };
+    };
+    "platformSubscription.voidPayment": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                payment: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: {
+                            id: number;
+                            currency_code: string;
+                            amount_minor: number;
+                            paid_on: string;
+                            method: string;
+                            reference: string | null;
+                            notes: string | null;
+                            voided_at: string | null;
+                        };
+                    };
+                };
+            };
+            401: components["responses"]["AuthenticationException"];
+        };
+    };
+    "platformOrder.index": {
+        parameters: {
+            query?: {
+                status?: "pending" | "paid" | "rejected" | "cancelled" | null;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: unknown[][];
+                        meta: {
+                            pending: number;
+                        };
+                    };
+                };
+            };
+            401: components["responses"]["AuthenticationException"];
+            422: components["responses"]["ValidationException"];
+        };
+    };
+    "platformOrder.approve": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                order: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: {
+                            id: number;
+                            plan_id: number;
+                            plan_name: string;
+                            seats: number | null;
+                            currency_code: string;
+                            amount_minor: number;
+                            billing_cycle: string;
+                            method: string;
+                            status: string;
+                            reference: string | null;
+                            note: string | null;
+                            payment_url: string | null;
+                            review_note: string | null;
+                            reviewed_at: string | null;
+                            created_at: string | null;
+                        };
+                    };
+                };
+            };
+            401: components["responses"]["AuthenticationException"];
+        };
+    };
+    "platformOrder.reject": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                order: number;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    reason: string;
+                };
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: {
+                            id: number;
+                            plan_id: number;
+                            plan_name: string;
+                            seats: number | null;
+                            currency_code: string;
+                            amount_minor: number;
+                            billing_cycle: string;
+                            method: string;
+                            status: string;
+                            reference: string | null;
+                            note: string | null;
+                            payment_url: string | null;
+                            review_note: string | null;
+                            reviewed_at: string | null;
+                            created_at: string | null;
+                        };
+                    };
+                };
+            };
+            401: components["responses"]["AuthenticationException"];
+            422: components["responses"]["ValidationException"];
+        };
+    };
+    "platformOrder.paymentDetails": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: unknown[];
+                    };
+                };
+            };
+            401: components["responses"]["AuthenticationException"];
+        };
+    };
+    "platformOrder.updatePaymentDetails": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: {
+            content: {
+                "application/json": {
+                    account_name?: string | null;
+                    bank_name?: string | null;
+                    account_number?: string | null;
+                    ifsc?: string | null;
+                    upi_id?: string | null;
+                    instructions?: string | null;
+                };
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: unknown[];
+                    };
+                };
+            };
+            401: components["responses"]["AuthenticationException"];
             422: components["responses"]["ValidationException"];
         };
     };
@@ -5614,6 +6575,40 @@ export interface operations {
             422: components["responses"]["ValidationException"];
         };
     };
+    "auth.signup": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    clinic_name: string;
+                    city?: string | null;
+                    name: string;
+                    /** Format: email */
+                    email: string;
+                    phone: string;
+                    password: string;
+                    website?: string | null;
+                };
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": Record<string, never>;
+                };
+            };
+            404: components["responses"]["ModelNotFoundException"];
+            422: components["responses"]["ValidationException"];
+        };
+    };
     "auth.forgotPassword": {
         parameters: {
             query?: never;
@@ -5721,6 +6716,7 @@ export interface operations {
                             branches: components["schemas"]["BranchResource"][];
                             permissions: unknown[];
                             must_change_password: boolean;
+                            subscription: unknown[];
                         };
                     };
                 };
@@ -5758,6 +6754,7 @@ export interface operations {
                             branches: components["schemas"]["BranchResource"][];
                             permissions: unknown[];
                             must_change_password: boolean;
+                            subscription: unknown[];
                         };
                     };
                 };
@@ -6869,6 +7866,28 @@ export interface operations {
             404: components["responses"]["ModelNotFoundException"];
         };
     };
+    "clinical.treatmentOptions": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: (string | ("Manual therapy" | "Joint mobilisation" | "Soft tissue release" | "Strengthening" | "Stretching" | "Mobility exercise" | "Balance training" | "Gait training" | "Postural correction" | "IFT" | "TENS" | "Ultrasound" | "Hot pack" | "Cold pack" | "Dry needling" | "Kinesio taping" | "Cupping" | "Traction" | "Laser" | "Breathing exercises" | "Home exercise review"))[];
+                    };
+                };
+            };
+            401: components["responses"]["AuthenticationException"];
+        };
+    };
     "consultation.index": {
         parameters: {
             query?: {
@@ -7060,10 +8079,14 @@ export interface operations {
         responses: {
             200: {
                 headers: {
-                    "Transfer-Encoding": "chunked";
+                    "Transfer-Encoding"?: "chunked";
+                    "Content-Disposition"?: string;
+                    "Cache-Control"?: "no-store, private";
                     [name: string]: unknown;
                 };
                 content: {
+                    "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet": string;
+                    "application/pdf": string;
                     "text/csv; charset=UTF-8": string;
                 };
             };
@@ -7082,10 +8105,14 @@ export interface operations {
         responses: {
             200: {
                 headers: {
-                    "Transfer-Encoding": "chunked";
+                    "Transfer-Encoding"?: "chunked";
+                    "Content-Disposition"?: "attachment; filename=\"physio360-patients.pdf\"";
+                    "Cache-Control"?: "no-store, private";
                     [name: string]: unknown;
                 };
                 content: {
+                    "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet": string;
+                    "application/pdf": string;
                     "text/csv; charset=UTF-8": string;
                 };
             };
@@ -7104,10 +8131,14 @@ export interface operations {
         responses: {
             200: {
                 headers: {
-                    "Transfer-Encoding": "chunked";
+                    "Transfer-Encoding"?: "chunked";
+                    "Content-Disposition"?: string;
+                    "Cache-Control"?: "no-store, private";
                     [name: string]: unknown;
                 };
                 content: {
+                    "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet": string;
+                    "application/pdf": string;
                     "text/csv; charset=UTF-8": string;
                 };
             };
@@ -8860,6 +9891,7 @@ export interface operations {
                     patient_id?: number | null;
                     practitioner_id?: number | null;
                     local_start?: string | null;
+                    new_patient?: boolean;
                 };
             };
         };
@@ -9302,6 +10334,71 @@ export interface operations {
             403: components["responses"]["AuthorizationException"];
             404: components["responses"]["ModelNotFoundException"];
             422: components["responses"]["ValidationException"];
+        };
+    };
+    "staff.patientJourney": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description The patient ID */
+                patient: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: {
+                            registered_on: string | null;
+                            appointments: {
+                                total: number;
+                                completed: number;
+                                next: {
+                                    id: number;
+                                    starts_at: string;
+                                } | null;
+                                in_clinic: {
+                                    id: number;
+                                    starts_at: string;
+                                } | null;
+                            };
+                            billing: {
+                                balance_minor: number;
+                                unbilled_visits: unknown;
+                            };
+                            clinical: {
+                                assessments: number;
+                                first_assessment_id: number | null;
+                                latest_assessment_id: number | null;
+                                plan: {
+                                    id: number;
+                                    title: string;
+                                    status: string;
+                                    planned_sessions: number;
+                                    sessions_done: number;
+                                    completed_on: string | null;
+                                } | null;
+                                sessions: number;
+                                pain: {
+                                    first: unknown;
+                                    latest: unknown;
+                                    readings: number;
+                                };
+                                discharged: boolean;
+                            };
+                        };
+                    };
+                };
+            };
+            401: components["responses"]["AuthenticationException"];
+            403: components["responses"]["AuthorizationException"];
+            404: components["responses"]["ModelNotFoundException"];
         };
     };
     "payroll.runs": {
@@ -9891,6 +10988,278 @@ export interface operations {
             404: components["responses"]["ModelNotFoundException"];
         };
     };
+    "subscription.show": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: {
+                            status: {
+                                state: string;
+                                is_trial: boolean;
+                                plan_name: null;
+                                ends_on: null;
+                                read_only_from: null;
+                                days_left: null;
+                                max_branches: null;
+                                max_staff: null;
+                            } | {
+                                state: string;
+                                is_trial: boolean;
+                                /** @enum {string|null} */
+                                plan_name: "Trial" | null;
+                                ends_on: string;
+                                read_only_from: string;
+                                days_left: number;
+                                max_branches: null;
+                                max_staff: null;
+                            } | {
+                                state: string;
+                                is_trial: boolean;
+                                plan_name: string;
+                                ends_on: string;
+                                read_only_from: string;
+                                days_left: number;
+                                max_branches: number | null;
+                                max_staff: number | null;
+                            };
+                            usage: {
+                                branches: number;
+                                staff: number;
+                            };
+                            current: {
+                                [key: string]: unknown;
+                            };
+                            plans: {
+                                id: number;
+                                name: string;
+                                description: string | null;
+                                currency_code: string;
+                                price_minor: number;
+                                pricing: string;
+                                billing_cycle: string;
+                                max_branches: number | null;
+                                max_staff: number | null;
+                            }[];
+                            orders: {
+                                id: number;
+                                plan_id: number;
+                                plan_name: string;
+                                seats: number | null;
+                                currency_code: string;
+                                amount_minor: number;
+                                billing_cycle: string;
+                                method: string;
+                                status: string;
+                                reference: string | null;
+                                note: string | null;
+                                payment_url: string | null;
+                                review_note: string | null;
+                                reviewed_at: string | null;
+                                created_at: string | null;
+                            }[];
+                            payment: {
+                                online: boolean;
+                                details: unknown[];
+                            };
+                        };
+                    };
+                };
+            };
+            401: components["responses"]["AuthenticationException"];
+            403: components["responses"]["AuthorizationException"];
+        };
+    };
+    "subscription.quote": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    plan_id: number;
+                    seats?: number | null;
+                };
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: {
+                            plan_id: number;
+                            seats: null;
+                            amount_minor: number;
+                            currency_code: string;
+                            starts_on: string;
+                            ends_on: string;
+                            renewal: boolean;
+                        };
+                    };
+                };
+            };
+            401: components["responses"]["AuthenticationException"];
+            403: components["responses"]["AuthorizationException"];
+            404: components["responses"]["ModelNotFoundException"];
+            422: components["responses"]["ValidationException"];
+        };
+    };
+    "subscription.order": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    plan_id: number;
+                    seats?: number | null;
+                    /** @enum {string} */
+                    method: "manual" | "online";
+                    reference?: string | null;
+                    note?: string | null;
+                    /** Format: uri */
+                    return_url?: string | null;
+                };
+            };
+        };
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: {
+                            id: number;
+                            plan_id: number;
+                            plan_name: string;
+                            seats: number | null;
+                            currency_code: string;
+                            amount_minor: number;
+                            billing_cycle: string;
+                            method: string;
+                            status: string;
+                            reference: string | null;
+                            note: string | null;
+                            payment_url: string | null;
+                            review_note: string | null;
+                            reviewed_at: string | null;
+                            created_at: string | null;
+                        };
+                    };
+                };
+            };
+            401: components["responses"]["AuthenticationException"];
+            403: components["responses"]["AuthorizationException"];
+            404: components["responses"]["ModelNotFoundException"];
+            422: components["responses"]["ValidationException"];
+        };
+    };
+    "subscription.refresh": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description The order ID */
+                order: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: {
+                            id: number;
+                            plan_id: number;
+                            plan_name: string;
+                            seats: number | null;
+                            currency_code: string;
+                            amount_minor: number;
+                            billing_cycle: string;
+                            method: string;
+                            status: string;
+                            reference: string | null;
+                            note: string | null;
+                            payment_url: string | null;
+                            review_note: string | null;
+                            reviewed_at: string | null;
+                            created_at: string | null;
+                        };
+                    };
+                };
+            };
+            401: components["responses"]["AuthenticationException"];
+            403: components["responses"]["AuthorizationException"];
+            404: components["responses"]["ModelNotFoundException"];
+        };
+    };
+    "subscription.cancel": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description The order ID */
+                order: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: {
+                            id: number;
+                            plan_id: number;
+                            plan_name: string;
+                            seats: number | null;
+                            currency_code: string;
+                            amount_minor: number;
+                            billing_cycle: string;
+                            method: string;
+                            status: string;
+                            reference: string | null;
+                            note: string | null;
+                            payment_url: string | null;
+                            review_note: string | null;
+                            reviewed_at: string | null;
+                            created_at: string | null;
+                        };
+                    };
+                };
+            };
+            401: components["responses"]["AuthenticationException"];
+            403: components["responses"]["AuthorizationException"];
+            404: components["responses"]["ModelNotFoundException"];
+        };
+    };
     "settings.clinic": {
         parameters: {
             query?: never;
@@ -10063,6 +11432,30 @@ export interface operations {
             401: components["responses"]["AuthenticationException"];
             403: components["responses"]["AuthorizationException"];
             404: components["responses"]["ModelNotFoundException"];
+        };
+    };
+    "settings.bookingQr": {
+        parameters: {
+            query: {
+                url: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    "Cache-Control"?: "private, max-age=86400";
+                    [name: string]: unknown;
+                };
+                content: {
+                    "image/svg+xml": string;
+                };
+            };
+            401: components["responses"]["AuthenticationException"];
+            422: components["responses"]["ValidationException"];
         };
     };
     "settings.branches": {
@@ -11480,6 +12873,39 @@ export interface operations {
                 };
                 content: {
                     "application/json": Record<string, never>;
+                };
+            };
+        };
+    };
+    "webhook.subscription": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @constant */
+                        message: "OK";
+                    };
+                };
+            };
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @constant */
+                        message: "Invalid signature.";
+                    };
                 };
             };
         };

@@ -5,7 +5,7 @@ import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { ChevronRight, ClipboardList, Plus } from 'lucide-react';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { Link, useNavigate } from 'react-router';
+import { Link, useNavigate, useSearchParams } from 'react-router';
 import { handleFormError } from '../../../lib/errors';
 import { useFormat } from '../../../lib/format';
 import { useSession } from '../../../lib/session';
@@ -14,7 +14,8 @@ export function PlansTab({ patient }: { patient: Patient }) {
   const { t } = useTranslation();
   const f = useFormat();
   const { can } = useSession();
-  const [creating, setCreating] = useState(false);
+  const [params] = useSearchParams();
+  const [creating, setCreating] = useState(params.get('new') === '1' && can('clinical.write'));
 
   const { data, isLoading } = useQuery({
     queryKey: ['patient', patient.id, 'plans'],
@@ -50,8 +51,8 @@ export function PlansTab({ patient }: { patient: Patient }) {
               </div>
               {plan.diagnosis && <p className="mt-3 line-clamp-2 text-sm text-fg-muted">{plan.diagnosis}</p>}
               <div className="mt-4 flex items-center gap-3">
-                <ProgressBar value={(plan.current_week / plan.duration_weeks) * 100} label={t('plans.weekOf', { current: plan.current_week, total: plan.duration_weeks })} />
-                <span className="shrink-0 text-xs font-medium text-fg-muted">{t('plans.weekOf', { current: plan.current_week, total: plan.duration_weeks })}</span>
+                <ProgressBar value={Math.min(100, ((plan.sessions_done ?? 0) / Math.max(1, plan.planned_sessions)) * 100)} label={t('plans.sessionsOf', { done: plan.sessions_done ?? 0, total: plan.planned_sessions })} />
+                <span className="shrink-0 text-xs font-medium text-fg-muted">{t('plans.sessionsOf', { done: plan.sessions_done ?? 0, total: plan.planned_sessions })}</span>
               </div>
               <p className="mt-3 flex items-center gap-1 text-[13px] font-medium text-primary">
                 {t('plans.exercises', { count: plan.exercises?.length ?? 0 })}
@@ -71,11 +72,11 @@ export function PlanDialog({ patientId, onClose }: { patientId: number; onClose:
   const f = useFormat();
   const navigate = useNavigate();
   const queryClient = useQueryClient();
-  const [form, setForm] = useState({ title: '', diagnosis: '', goals: '', start_date: todayInZone(f.tz), duration_weeks: 6, frequency_per_week: 2 });
+  const [form, setForm] = useState({ title: '', diagnosis: '', goals: '', start_date: todayInZone(f.tz), duration_weeks: 6, frequency_per_week: 2, planned_sessions: '', status: 'active' });
   const [errors, setErrors] = useState<Record<string, string>>({});
 
   const save = useMutation({
-    mutationFn: () => unwrap(api.POST('/patients/{patient}/treatment-plans', { params: { path: { patient: patientId } }, body: form as never })),
+    mutationFn: () => unwrap(api.POST('/patients/{patient}/treatment-plans', { params: { path: { patient: patientId } }, body: { ...form, planned_sessions: form.planned_sessions === '' ? null : Number(form.planned_sessions) } as never })),
     onSuccess: (r) => {
       toast.success(t('plans.created'));
       void queryClient.invalidateQueries({ queryKey: ['patient', patientId, 'plans'] });
@@ -107,6 +108,9 @@ export function PlanDialog({ patientId, onClose }: { patientId: number; onClose:
           </Field>
           <Field label={t('plans.frequency')}>
             <Input type="number" min={1} max={7} value={form.frequency_per_week} onChange={(e) => setForm({ ...form, frequency_per_week: Number(e.target.value) })} />
+          </Field>
+          <Field label={t('plans.plannedSessions')} hint={t('plans.plannedSessionsHint', { count: form.duration_weeks * form.frequency_per_week })} error={errors.planned_sessions} className="sm:col-span-3">
+            <Input type="number" min={1} max={200} className="max-w-32" placeholder={String(form.duration_weeks * form.frequency_per_week)} value={form.planned_sessions} onChange={(e) => setForm({ ...form, planned_sessions: e.target.value })} />
           </Field>
           <Field label={t('plans.diagnosis')} className="sm:col-span-3">
             <Textarea rows={2} value={form.diagnosis} onChange={(e) => setForm({ ...form, diagnosis: e.target.value })} />

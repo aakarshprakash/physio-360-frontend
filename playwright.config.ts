@@ -35,7 +35,8 @@ export default defineConfig({
   projects: [{ name: 'chromium', use: { ...devices['Desktop Chrome'] } }],
   webServer: [
     {
-      command: `php artisan serve --host=127.0.0.1 --port=${API_PORT}`,
+      // --no-reload passes our env through; without it `serve` drops DB_DATABASE and uses the .env (dev) database.
+      command: `php artisan serve --no-reload --host=127.0.0.1 --port=${API_PORT}`,
       cwd: '../backend',
       url: `${api}/up`,
       env: backendEnv,

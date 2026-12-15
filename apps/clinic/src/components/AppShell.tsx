@@ -51,6 +51,7 @@ import { useTranslation } from 'react-i18next';
 import { Link, useLocation, useNavigate } from 'react-router';
 import { useSession } from '../lib/session';
 import { GlobalSearch } from './GlobalSearch';
+import { SubscriptionBanner } from './SubscriptionBanner';
 import { useOnlineBookingCount } from '../routes/online-bookings/useOnlineBookingCount';
 
 interface NavItem {
@@ -288,6 +289,7 @@ export function AppShell({ children }: { children: ReactNode }) {
       </header>
 
       <main id="main" tabIndex={-1} className="mx-auto w-full max-w-[1440px] px-4 py-6 outline-none sm:px-6 lg:px-8">
+        <SubscriptionBanner />
         {children}
       </main>
     </div>

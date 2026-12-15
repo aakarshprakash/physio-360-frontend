@@ -1,7 +1,7 @@
 import { api, unwrap, type Patient } from '@physio/api';
 import { Button, Card, ConfirmDialog, DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger, ErrorState, PageLoader, Tabs, TabsContent, TabsList, TabsTrigger, toast } from '@physio/ui';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
-import { Archive, ArrowLeft, CalendarPlus, Mail, MoreHorizontal, Pencil, Phone, ReceiptText } from 'lucide-react';
+import { Archive, ArrowLeft, CalendarPlus, Mail, MessageCircle, MoreHorizontal, Pencil, Phone, ReceiptText } from 'lucide-react';
 import { lazy, Suspense, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Link, useNavigate, useParams, useSearchParams } from 'react-router';
@@ -99,6 +99,10 @@ export function PatientPage() {
                 <Phone className="size-4 text-fg-subtle" />
                 <span dir="ltr" className="tabular">{patient.phone}</span>
               </a>
+              {patient.phone && <a href={`https://wa.me/${patient.phone.replace(/[^0-9]/g, '')}`} target="_blank" rel="noreferrer" className="inline-flex items-center gap-1.5 text-fg hover:text-primary">
+                <MessageCircle className="size-4 text-success" />
+                WhatsApp
+              </a>}
               {patient.email && (
                 <a href={`mailto:${patient.email}`} className="inline-flex items-center gap-1.5 text-fg hover:text-primary">
                   <Mail className="size-4 text-fg-subtle" />
@@ -176,7 +180,7 @@ export function PatientPage() {
         <div className="pt-5">
           <Suspense fallback={<PageLoader />}>
             <TabsContent value="overview">
-              <OverviewTab patient={patient} />
+              <OverviewTab patient={patient} onBook={() => setBooking(true)} />
             </TabsContent>
             <TabsContent value="timeline">{tab === 'timeline' && <TimelineTab patient={patient} />}</TabsContent>
             <TabsContent value="appointments">{tab === 'appointments' && <AppointmentsTab patient={patient} />}</TabsContent>

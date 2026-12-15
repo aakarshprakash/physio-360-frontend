@@ -13,6 +13,7 @@ const page = (loader: () => Promise<Record<string, unknown>>, name: string) =>
   lazy(() => loader().then((m) => ({ default: m[name] as React.ComponentType })));
 
 const LoginPage = page(() => import('./routes/auth/LoginPage'), 'LoginPage');
+const SignupPage = page(() => import('./routes/auth/SignupPage'), 'SignupPage');
 const ForgotPasswordPage = page(() => import('./routes/auth/ForgotPasswordPage'), 'ForgotPasswordPage');
 const ResetPasswordPage = page(() => import('./routes/auth/ResetPasswordPage'), 'ResetPasswordPage');
 const DashboardPage = page(() => import('./routes/dashboard/DashboardPage'), 'DashboardPage');
@@ -102,6 +103,7 @@ const router = createBrowserRouter([
     element: <GuestOnly />,
     children: [
       { path: '/login', element: <LoginPage /> },
+      { path: '/signup', element: <SignupPage /> },
       { path: '/forgot-password', element: <ForgotPasswordPage /> },
     ],
   },

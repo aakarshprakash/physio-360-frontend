@@ -1,8 +1,9 @@
-import { api, openFile, unwrap, type Invoice, type Payment } from '@physio/api';
+import { ExportMenu } from '../../components/ExportMenu';
+import { api, unwrap, type Invoice, type Payment } from '@physio/api';
 import { addDays, todayInZone } from '@physio/core';
 import { Button, Card, EmptyState, PageHeader, Pagination, SearchInput, Select, Skeleton, Table, Tabs, TabsContent, TabsList, TabsTrigger, Td, Th, toast, Tr } from '@physio/ui';
 import { keepPreviousData, useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
-import { Download, Plus, Printer, ReceiptText } from 'lucide-react';
+import { Plus, Printer, ReceiptText } from 'lucide-react';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useNavigate, useSearchParams } from 'react-router';
@@ -96,10 +97,7 @@ export function BillingPage() {
         actions={
           <>
             {can('reports.view') && (
-              <Button variant="outline" onClick={() => openFile('/exports/invoices', 'invoices.csv').catch(toastError)}>
-                <Download />
-                {t('reports.exportInvoices')}
-              </Button>
+              <ExportMenu path="/exports/invoices" filename="invoices" label={t('reports.exportInvoices')} />
             )}
             {can('billing.manage') && (
               <Button onClick={() => setCreating(true)}>

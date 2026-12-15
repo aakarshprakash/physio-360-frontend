@@ -1,14 +1,13 @@
+import { ExportMenu } from '../../components/ExportMenu';
 import { api, unwrap } from '@physio/api';
 import { Avatar, Button, Card, EmptyState, PageHeader, Pagination, SearchInput, Select, Skeleton, Table, Td, Th, Tr } from '@physio/ui';
 import { keepPreviousData, useQuery } from '@tanstack/react-query';
-import { Download, UserPlus, Users } from 'lucide-react';
+import { UserPlus, Users } from 'lucide-react';
 import { useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useNavigate, useSearchParams } from 'react-router';
-import { openFile } from '@physio/api';
 import { StatusBadge } from '../../components/common';
 import { useStaff } from '../../lib/catalog';
-import { toastError } from '../../lib/errors';
 import { useFormat } from '../../lib/format';
 import { useDebounced, useUrlState } from '../../lib/hooks';
 import { useSession } from '../../lib/session';
@@ -63,10 +62,7 @@ export function PatientsPage() {
         actions={
           <>
             {can('reports.view') && (
-              <Button variant="outline" onClick={() => openFile('/exports/patients', 'patients.csv').catch(toastError)}>
-                <Download />
-                {t('reports.exportPatients')}
-              </Button>
+              <ExportMenu path="/exports/patients" filename="patients" label={t('reports.exportPatients')} />
             )}
             {can('patients.manage') && (
               <Button onClick={() => setCreating(true)}>
