@@ -53,7 +53,7 @@ export function ChangePasswordRequired() {
           <Input type="password" autoComplete="new-password" value={form.password_confirmation} onChange={(e) => setForm({ ...form, password_confirmation: e.target.value })} />
         </Field>
         <Button type="submit" size="lg" className="w-full" loading={busy}>{t('auth.firstLogin.submit')}</Button>
-        <Button type="button" variant="ghost" className="w-full" onClick={() => void signOut()}>{t('common:actions.signOut')}</Button>
+        <Button type="button" variant="ghost" className="w-full" onClick={() => void signOut().catch((e) => setError(errorMessage(e)))}>{t('common:actions.signOut')}</Button>
       </form>
     </AuthLayout>
   );

@@ -12,17 +12,57 @@ export interface Plan {
   description: string | null;
   currency_code: string;
   price_minor: number;
+  annual_price_minor: number | null;
   pricing: 'flat' | 'per_user';
   billing_cycle: BillingCycle;
   max_branches: number | null;
   max_staff: number | null;
+  max_patients: number | null;
+  max_appointments_per_month: number | null;
+  storage_mb: number | null;
+  api_requests_daily: number | null;
+  /** Null means every feature (plans from before entitlements). */
+  features: Record<string, boolean | string> | null;
+  sort_order: number;
+  is_recommended: boolean;
   is_active: boolean;
   clinics_count: number;
 }
 
+export interface Addon {
+  id: number;
+  code: string;
+  name: string;
+  description: string | null;
+  kind: 'quantity' | 'feature';
+  unit_size: number;
+  unit_label: string;
+  price_minor: number;
+  is_active: boolean;
+}
+
+/** Every gated feature and the levels a plan can give it. A plain on/off feature has no levels. */
+export const FEATURES: { key: string; label: string; levels?: string[] }[] = [
+  { key: 'patient_portal', label: 'Patient portal and app' },
+  { key: 'payment_links', label: 'Payment links' },
+  { key: 'packages', label: 'Packages and memberships' },
+  { key: 'insurance', label: 'Insurance and claims' },
+  { key: 'messaging', label: 'SMS / WhatsApp messaging' },
+  { key: 'advanced_reports', label: 'Advanced reports' },
+  { key: 'data_exports', label: 'Data exports', levels: ['none', 'limited', 'full'] },
+  { key: 'audit_logs', label: 'Audit logs', levels: ['none', 'basic', 'advanced'] },
+  { key: 'hr_payroll', label: 'HR & Payroll' },
+  { key: 'priority_support', label: 'Priority support' },
+  { key: 'support_sla', label: 'Support SLA' },
+  { key: 'clinical_assessments', label: 'Clinical assessments', levels: ['basic', 'full'] },
+  { key: 'exercise_library', label: 'Exercise library', levels: ['basic', 'full'] },
+  { key: 'digital_consent', label: 'Digital consent', levels: ['basic', 'full'] },
+];
+
 export interface SubscriptionStatus {
   state: SubscriptionState;
   is_trial: boolean;
+  is_free?: boolean;
   plan_name: string | null;
   ends_on: string | null;
   read_only_from: string | null;

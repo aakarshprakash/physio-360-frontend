@@ -45,7 +45,7 @@ export function ProgressPage() {
   });
   const points = Object.values(
     (data ?? []).reduce<Record<string, { date: string; pain: number }>>((acc, e) => {
-      if (e.pain_score != null) acc[e.recorded_on] = { date: e.recorded_on, pain: e.pain_score };
+      if (e.pain_score != null && e.recorded_on) acc[e.recorded_on] = { date: e.recorded_on, pain: e.pain_score };
       return acc;
     }, {}),
   );

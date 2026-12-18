@@ -46,7 +46,14 @@ const Ctx = createContext<PatientSession | null>(null);
 
 export function SessionProvider({ session, children }: { session: PatientSession; children: ReactNode }) {
   const client = useQueryClient();
-  useEffect(() => onUnauthorized(() => client.setQueryData(sessionKey, null)), [client]);
+  useEffect(
+    () =>
+      onUnauthorized(() => {
+        client.clear(); // the next patient on this phone must not see these records
+        client.setQueryData(sessionKey, null);
+      }),
+    [client],
+  );
   return <Ctx.Provider value={session}>{children}</Ctx.Provider>;
 }
 

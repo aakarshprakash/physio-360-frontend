@@ -4,6 +4,7 @@ import { ChevronDown, Download, FileSpreadsheet, FileText, Sheet } from 'lucide-
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { toastError } from '../lib/errors';
+import { useSession } from '../lib/session';
 
 const FORMATS = [
   { format: 'xlsx', icon: FileSpreadsheet },
@@ -12,9 +13,11 @@ const FORMATS = [
 ] as const;
 
 /** Download a report as Excel, PDF or CSV. `path` may already carry a query string. */
-export function ExportMenu({ path, filename, label }: { path: string; filename: string; label?: string }) {
+export function ExportMenu({ path, filename, label, feature = 'data_exports' }: { path: string; filename: string; label?: string; feature?: string }) {
   const { t } = useTranslation();
+  const { hasFeature } = useSession();
   const [busy, setBusy] = useState(false);
+  if (!hasFeature(feature)) return null;
 
   const download = async (format: (typeof FORMATS)[number]['format']) => {
     setBusy(true);

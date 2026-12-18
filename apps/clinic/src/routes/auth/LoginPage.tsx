@@ -27,6 +27,7 @@ export function LoginPage() {
     setError(null);
     try {
       const result = await unwrap(api.POST('/auth/login', { body: values }));
+      queryClient.clear();
       queryClient.setQueryData(sessionQueryKey, (result as unknown as { data: Session }).data);
       const next = params.get('next');
       navigate(next && next.startsWith('/') && !next.startsWith('//') ? next : '/', { replace: true });
@@ -36,8 +37,8 @@ export function LoginPage() {
   });
 
   return (
-    <AuthLayout title={t('auth.title')} subtitle={t('auth.subtitle')}>
-      <form onSubmit={onSubmit} className="space-y-4" noValidate>
+    <AuthLayout title={t('auth.title')}>
+      <form onSubmit={onSubmit} className="space-y-5" noValidate>
         {error && <Alert tone="danger">{error}</Alert>}
         <Field label={t('auth.email')} error={form.formState.errors.email && t('common:errors.required')} required>
           <Input type="email" autoComplete="username" autoFocus {...form.register('email')} />
@@ -48,19 +49,17 @@ export function LoginPage() {
         <div className="flex items-center justify-between gap-3">
           <div className="flex items-center gap-2">
             <Checkbox id="remember" checked={form.watch('remember')} onCheckedChange={(v) => form.setValue('remember', v === true)} />
-            <Label htmlFor="remember" className="font-normal text-fg-muted">
+            <Label htmlFor="remember" className="whitespace-nowrap font-normal text-fg-muted">
               {t('auth.remember')}
             </Label>
           </div>
+          <Link to="/forgot-password" className="shrink-0 whitespace-nowrap text-sm font-medium text-primary hover:underline">
+            {t('auth.forgot')}
+          </Link>
         </div>
         <Button type="submit" size="lg" className="w-full" loading={form.formState.isSubmitting}>
           {t('auth.submit')}
         </Button>
-        <p className="text-center text-sm">
-          <Link to="/forgot-password" className="font-medium text-primary hover:underline">
-            {t('auth.forgot')}
-          </Link>
-        </p>
         <p className="border-t border-border pt-4 text-center text-sm text-fg-muted">
           {t('signup.newClinic')}{' '}
           <Link to="/signup" className="font-semibold text-primary hover:underline">

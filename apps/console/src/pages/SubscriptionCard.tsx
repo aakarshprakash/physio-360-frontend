@@ -5,21 +5,35 @@ import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { useState } from 'react';
 import { Link } from 'react-router';
 import { day, inr, limit, parseRupees, per, priceLabel, RupeeInput, StateBadge, todayIn, type BillingCycle, type Plan, type SubscriptionStatus } from '../billing';
-import { usePlans } from './PlansPage';
+import { useAddons, usePlans } from './PlansPage';
 
 interface Term {
   id: number;
   plan_id: number;
   plan_name: string;
   price_minor: number;
+  recurring_minor: number;
+  addons: { code: string; name: string; quantity: number; amount_minor: number }[];
   billing_cycle: BillingCycle;
   max_branches: number | null;
   max_staff: number | null;
+  max_patients: number | null;
+  storage_mb: number | null;
   seats: number | null;
   starts_on: string;
   ends_on: string;
-  action: 'assigned' | 'renewed' | 'changed';
+  action: 'assigned' | 'renewed' | 'changed' | 'addons';
 }
+
+interface Usage {
+  branches: number;
+  staff: number;
+  patients?: number;
+  appointments_per_month?: number;
+  storage_bytes?: number;
+}
+
+const BYTES_PER_MB = 1_048_576;
 
 interface Payment {
   id: number;
@@ -33,7 +47,7 @@ interface Payment {
 
 interface Billing {
   status: SubscriptionStatus;
-  usage: { branches: number; staff: number };
+  usage: Usage;
   current: Term | null;
   renewal: { starts_on: string; ends_on: string; price_minor: number } | null;
   history: Term[];
@@ -110,11 +124,20 @@ export function SubscriptionCard({ tenantId, timezone, trialEndsOn }: { tenantId
           items={[
             { label: 'Status', value: <StateBadge state={status.state} /> },
             { label: 'Plan', value: status.plan_name ?? 'No subscription (no limits, never expires)' },
-            ...(current ? [{ label: 'Price', value: `${inr(current.price_minor)} / ${per(current.billing_cycle)}${current.seats ? ` (${current.seats} users)` : ''}` }, { label: 'Paid until', value: day(current.ends_on) }] : []),
+            ...(current && current.price_minor > 0
+              ? [
+                  { label: 'Price', value: `${inr(current.price_minor)} / ${per(current.billing_cycle)}${current.seats ? ` (${current.seats} users)` : ''}` },
+                  ...(current.addons.length ? [{ label: 'Add-ons', value: current.addons.map((a) => `${a.name} × ${a.quantity}`).join(', ') }, { label: 'Recurring (before tax)', value: `${inr(current.recurring_minor)} / ${per(current.billing_cycle)}` }] : []),
+                  { label: 'Paid until', value: day(current.ends_on) },
+                ]
+              : []),
             ...(status.ends_on && !current ? [{ label: 'Trial ends', value: day(status.ends_on) }] : []),
             ...(status.read_only_from ? [{ label: 'Read-only from', value: day(status.read_only_from) }] : []),
             { label: 'Active branches', value: `${usage.branches} of ${limit(status.max_branches)}` },
             { label: 'Active staff', value: `${usage.staff} of ${limit(status.max_staff)}` },
+            ...(usage.patients === undefined ? [] : [{ label: 'Active patients', value: `${usage.patients} of ${limit(current?.max_patients ?? null)}` }]),
+            ...(usage.appointments_per_month === undefined ? [] : [{ label: 'Appointments this month', value: String(usage.appointments_per_month) }]),
+            ...(usage.storage_bytes === undefined ? [] : [{ label: 'Storage used', value: `${+(usage.storage_bytes / BYTES_PER_MB).toFixed(1)} MB of ${current?.storage_mb == null ? 'Unlimited' : `${current.storage_mb} MB`}` }]),
           ]}
         />
         {status.is_trial && <ExtendTrial tenantId={tenantId} current={trialEndsOn} min={todayIn(timezone)} onSaved={refresh} />}
@@ -213,21 +236,33 @@ function PlanAssignDialog({ tenantId, today, current, onClose, onSaved }: { tena
   const [startsOn, setStartsOn] = useState(today);
   const [endsOn, setEndsOn] = useState('');
   const [seats, setSeats] = useState(current?.seats ? String(current.seats) : '');
+  const [cycle, setCycle] = useState<BillingCycle>('monthly');
+  const [addonQty, setAddonQty] = useState<Record<string, string>>({});
+  const { data: addons } = useAddons();
   const { errors, error, onError } = useFieldErrors();
   const onSale = plans?.filter((p) => p.is_active) ?? [];
   const chosen = onSale.find((p) => p.id === Number(planId));
   const perUser = chosen?.pricing === 'per_user';
+  const free = !!chosen && chosen.price_minor === 0;
+  const yearlyOffered = !!chosen && !free && chosen.annual_price_minor !== null;
+  const purchasable = free ? [] : (addons ?? []).filter((a) => a.is_active);
 
   /** Changing plan mid-term usually keeps the paid-until date. */
   const choose = (id: string) => {
     setPlanId(id);
     const plan: Plan | undefined = onSale.find((p) => p.id === Number(id));
+    setCycle(plan?.billing_cycle ?? 'monthly');
     setEndsOn(current && plan?.billing_cycle === current.billing_cycle && current.ends_on >= today ? current.ends_on : '');
   };
 
   const save = useMutation({
-    mutationFn: () =>
-      unwrap(api.POST('/platform/tenants/{tenant}/subscription', { params: { path: { tenant: tenantId } }, body: { plan_id: Number(planId), starts_on: startsOn || null, ends_on: endsOn || null, seats: perUser && seats ? Number(seats) : null } as never })),
+    mutationFn: () => {
+      const quantities = Object.fromEntries(Object.entries(addonQty).filter(([, q]) => Number(q) > 0).map(([code, q]) => [code, Number(q)]));
+      return unwrap(api.POST('/platform/tenants/{tenant}/subscription', {
+        params: { path: { tenant: tenantId } },
+        body: { plan_id: Number(planId), starts_on: startsOn || null, ends_on: free ? null : endsOn || null, seats: perUser && seats ? Number(seats) : null, billing_cycle: free ? null : cycle, addons: quantities } as never,
+      }));
+    },
     onSuccess: () => {
       toast.success('Plan saved');
       onSaved();
@@ -253,8 +288,26 @@ function PlanAssignDialog({ tenantId, today, current, onClose, onSaved }: { tena
               <Input type="number" min={1} max={chosen.max_staff ?? 5000} value={seats} onChange={(e) => setSeats(e.target.value)} />
             </Field>
           )}
-          <Field label="Start date" error={errors.starts_on}><Input type="date" max={today} value={startsOn} onChange={(e) => setStartsOn(e.target.value)} /></Field>
-          <Field label="End date" hint="Blank for one full billing period" error={errors.ends_on}><Input type="date" min={today} value={endsOn} onChange={(e) => setEndsOn(e.target.value)} /></Field>
+          {yearlyOffered && (
+            <Field label="Billing" error={errors.billing_cycle} className="sm:col-span-2">
+              <Select value={cycle} onChange={(e) => setCycle(e.target.value as BillingCycle)}>
+                <option value="monthly">Monthly: {inr(chosen.price_minor)}</option>
+                <option value="yearly">Yearly: {inr(chosen.annual_price_minor!)}</option>
+              </Select>
+            </Field>
+          )}
+          {purchasable.length > 0 && (
+            <fieldset className="grid gap-3 sm:col-span-2 sm:grid-cols-2">
+              <legend className="mb-1 text-sm font-semibold">Add-ons <span className="font-normal text-fg-muted">(quantity; 1 for a module)</span></legend>
+              {purchasable.map((a) => (
+                <Field key={a.code} label={a.name} hint={`${inr(a.price_minor)} ${a.unit_label}`} error={errors[`addons.${a.code}`]}>
+                  <Input type="number" min={0} max={500} value={addonQty[a.code] ?? ''} onChange={(e) => setAddonQty({ ...addonQty, [a.code]: e.target.value })} />
+                </Field>
+              ))}
+            </fieldset>
+          )}
+          {!free && <Field label="Start date" error={errors.starts_on}><Input type="date" max={today} value={startsOn} onChange={(e) => setStartsOn(e.target.value)} /></Field>}
+          {!free && <Field label="End date" hint="Blank for one full billing period" error={errors.ends_on}><Input type="date" min={today} value={endsOn} onChange={(e) => setEndsOn(e.target.value)} /></Field>}
         </div>
       </DialogContent>
     </Dialog>

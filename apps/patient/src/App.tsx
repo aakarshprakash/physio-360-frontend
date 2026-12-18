@@ -1,5 +1,5 @@
 import { ApiError } from '@physio/api';
-import { cn, PageLoader, Toaster } from '@physio/ui';
+import { Button, cn, ErrorState, PageLoader, Toaster } from '@physio/ui';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { CalendarDays, Dumbbell, Home, Menu, Plus } from 'lucide-react';
 import { lazy, Suspense } from 'react';
@@ -8,7 +8,8 @@ import { createBrowserRouter, Navigate, NavLink, Outlet, RouterProvider, useLoca
 import { SessionProvider, useSessionQuery } from './lib/session';
 
 const queryClient = new QueryClient({
-  defaultOptions: { queries: { staleTime: 30_000, retry: (n, e) => !(e instanceof ApiError && e.status < 500) && n < 2 } },
+  // networkMode: offline must fail visibly, not pause forever looking like an empty list.
+  defaultOptions: { queries: { staleTime: 30_000, networkMode: 'always', retry: (n, e) => !(e instanceof ApiError && e.status < 500) && n < 2 }, mutations: { networkMode: 'always' } },
 });
 
 const page = (loader: () => Promise<Record<string, unknown>>, name: string) =>
@@ -28,9 +29,11 @@ const PublicBookingPage = page(() => import('./pages/PublicBookingPage'), 'Publi
 
 function Shell() {
   const { t } = useTranslation();
-  const { data: session, isLoading } = useSessionQuery();
+  const { data: session, isLoading, isError, refetch } = useSessionQuery();
   const location = useLocation();
   if (isLoading) return <PageLoader />;
+  // Offline or server trouble, not signed out.
+  if (isError && !session) return <ErrorState title={t('common:errors.network')} action={<Button variant="outline" onClick={() => refetch()}>{t('common:actions.retry')}</Button>} />;
   if (!session) return <Navigate to={`/login${location.search}`} replace />;
 
   const tab = ({ isActive }: { isActive: boolean }) =>

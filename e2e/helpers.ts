@@ -1,6 +1,8 @@
 import AxeBuilder from '@axe-core/playwright';
 import { expect, type Page } from '@playwright/test';
-import { URLS } from '../playwright.config';
+import { execSync } from 'node:child_process';
+import { createHmac } from 'node:crypto';
+import { backendEnv, URLS } from '../playwright.config';
 
 export const PASSWORD = 'Physio@2026';
 export const STAFF = {
@@ -17,6 +19,36 @@ export async function signInClinic(page: Page, email = STAFF.owner) {
   await page.getByRole('textbox', { name: 'Password' }).fill(PASSWORD);
   await page.getByRole('button', { name: 'Sign in' }).click();
   await expect(page.getByRole('navigation', { name: 'Main navigation' })).toBeVisible();
+}
+
+/** What an authenticator app shows for this key (RFC 6238), `stepsAhead` × 30 seconds from now. */
+export function totp(secret: string, stepsAhead = 0): string {
+  const bits = [...secret.replace(/\s/g, '')].map((c) => 'ABCDEFGHIJKLMNOPQRSTUVWXYZ234567'.indexOf(c).toString(2).padStart(5, '0')).join('');
+  const key = Buffer.from(bits.match(/.{8}/g)!.map((b) => parseInt(b, 2)));
+  const counter = Buffer.alloc(8);
+  counter.writeBigUInt64BE(BigInt(Math.floor(Date.now() / 30_000) + stepsAhead));
+  const mac = createHmac('sha1', key).update(counter).digest();
+  const offset = mac[19] & 0xf;
+  return String((mac.readUInt32BE(offset) & 0x7fffffff) % 1_000_000).padStart(6, '0');
+}
+
+export async function consolePassword(page: Page) {
+  await page.goto(`${URLS.console}/login`);
+  await page.getByLabel('Email').fill('admin@sysnac.test');
+  await page.getByRole('textbox', { name: 'Password' }).fill(PASSWORD);
+  await page.getByRole('button', { name: 'Sign in' }).click();
+}
+
+/** Signs in as an operator whose authenticator app was just reset, so each test sets one up. Returns its key. */
+export async function signInConsole(page: Page): Promise<string> {
+  execSync('php artisan platform:reset-2fa admin@sysnac.test', { cwd: '../physio-360-backend', env: { ...process.env, ...backendEnv } });
+  await page.context().clearCookies();
+  await consolePassword(page);
+  const secret = await page.getByTestId('totp-secret').innerText();
+  await page.getByLabel('6-digit code').fill(totp(secret));
+  await page.getByRole('button', { name: 'Verify' }).click();
+  await expect(page.getByRole('heading', { name: 'Platform overview' })).toBeVisible();
+  return secret;
 }
 
 export async function signInPatient(page: Page, email = 'anil.kumar@example.com') {

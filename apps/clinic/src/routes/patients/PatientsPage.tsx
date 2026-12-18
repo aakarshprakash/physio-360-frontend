@@ -1,4 +1,5 @@
 import { ExportMenu } from '../../components/ExportMenu';
+import { LoadFailed } from '../../components/LoadFailed';
 import { api, unwrap } from '@physio/api';
 import { Avatar, Button, Card, EmptyState, PageHeader, Pagination, SearchInput, Select, Skeleton, Table, Td, Th, Tr } from '@physio/ui';
 import { keepPreviousData, useQuery } from '@tanstack/react-query';
@@ -101,7 +102,9 @@ export function PatientsPage() {
               <Skeleton key={i} className="h-12" />
             ))}
           </div>
-        ) : !data?.data.length ? (
+        ) : !data ? (
+          <LoadFailed />
+        ) : !data.data.length ? (
           <EmptyState
             icon={<Users />}
             title={t('patients.empty')}

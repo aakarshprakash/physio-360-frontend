@@ -1,5 +1,5 @@
 import { expect, test, type Page } from '@playwright/test';
-import { expectAccessible, PASSWORD, URLS } from './helpers';
+import { expectAccessible, PASSWORD, signInConsole, URLS } from './helpers';
 
 /** Set E2E_SHOTS to a folder to keep screenshots of each screen. */
 async function shot(page: Page, name: string) {
@@ -8,14 +8,6 @@ async function shot(page: Page, name: string) {
 
 /** Toasts are shared styling with their own timing; scan the page once they have gone. */
 const toastsGone = (page: Page) => expect(page.locator('[data-sonner-toast]')).toHaveCount(0, { timeout: 15_000 });
-
-async function signInConsole(page: Page) {
-  await page.goto(`${URLS.console}/login`);
-  await page.getByLabel('Email').fill('admin@sysnac.test');
-  await page.getByRole('textbox', { name: 'Password' }).fill(PASSWORD);
-  await page.getByRole('button', { name: 'Sign in' }).click();
-  await expect(page.getByRole('heading', { name: 'Platform overview' })).toBeVisible();
-}
 
 /** A new clinic on the trial; returns the console URL of its page. */
 async function provision(page: Page, name: string, email: string) {
@@ -47,11 +39,11 @@ test('operator sells a plan and the clinic is held to its limits', async ({ page
   await page.getByRole('button', { name: 'New plan' }).click();
   const planDialog = page.getByRole('dialog', { name: 'New plan' });
   await planDialog.getByLabel('Plan name').fill('Solo');
-  await planDialog.getByLabel('Price').fill('999');
-  await planDialog.getByLabel('Branch limit').fill('1');
-  await planDialog.getByLabel('Staff limit').fill('1');
+  await planDialog.getByLabel('Monthly price').fill('999');
+  await planDialog.getByLabel('Branches').fill('1');
+  await planDialog.getByLabel('Staff seats').fill('1');
   await planDialog.getByRole('button', { name: 'Save plan' }).click();
-  await expect(page.getByRole('row', { name: /Solo/ })).toContainText('₹999.00 / month');
+  await expect(page.getByRole('row', { name: /^Solo/ })).toContainText('₹999.00 / month');
   await toastsGone(page);
   await expectAccessible(page, 'console plans');
   await shot(page, '1-plans');
@@ -61,7 +53,7 @@ test('operator sells a plan and the clinic is held to its limits', async ({ page
   const assign = page.getByRole('dialog', { name: 'Assign plan' });
   await assign.getByLabel('Plan').selectOption({ label: 'Solo: ₹999.00 / month' });
   await assign.getByRole('button', { name: 'Save' }).click();
-  await expect(page.getByText('1 of 1').first()).toBeVisible();
+  await expect(page.getByText('₹999.00 / month', { exact: true })).toBeVisible(); // the new plan has loaded, so the payment form can offer its price
 
   await page.getByRole('button', { name: 'Record payment' }).click();
   const payment = page.getByRole('dialog', { name: 'Record payment' });
@@ -86,7 +78,7 @@ test('operator sells a plan and the clinic is held to its limits', async ({ page
   const clinic = await (await browser.newContext()).newPage();
   await signInOwner(clinic, 'solo@example.test');
   await clinic.goto(`${URLS.clinic}/settings?section=subscription`);
-  await expect(clinic.getByText('1 of 1').first()).toBeVisible();
+  await expect(clinic.getByRole('row', { name: /^Branches 1 1/ })).toBeVisible(); // one used, one included
   await clinic.goto(`${URLS.clinic}/settings?section=branches`);
   await clinic.getByRole('button', { name: 'Add branch' }).click();
   const branch = clinic.getByRole('dialog');
@@ -104,9 +96,13 @@ test('a lapsed clinic is told and becomes read-only', async ({ page, browser }) 
   const clinic = await (await browser.newContext()).newPage();
   await signInOwner(clinic, 'lapsed@example.test');
 
-  // End the trial well past the grace period.
-  await page.getByLabel('Trial end date').fill('2025-01-01');
-  await page.getByRole('button', { name: 'Update trial' }).click();
+  // A paid month that ended long ago. (A trial that ends moves to the Free plan instead.)
+  await page.getByRole('button', { name: 'Assign plan' }).click();
+  const assign = page.getByRole('dialog', { name: 'Assign plan' });
+  const growth = await assign.getByRole('option', { name: /^Growth/ }).getAttribute('value');
+  await assign.getByLabel('Plan').selectOption(growth);
+  await assign.getByLabel('Start date').fill('2025-01-01');
+  await assign.getByRole('button', { name: 'Save' }).click();
   await expect(page.getByText('This clinic is read-only.')).toBeVisible();
 
   await clinic.goto(`${URLS.clinic}/settings`);

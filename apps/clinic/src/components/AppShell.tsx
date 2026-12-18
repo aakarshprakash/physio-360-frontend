@@ -49,6 +49,7 @@ import {
 import { useEffect, useState, type ComponentType, type ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Link, useLocation, useNavigate } from 'react-router';
+import { toastError } from '../lib/errors';
 import { useSession } from '../lib/session';
 import { GlobalSearch } from './GlobalSearch';
 import { SubscriptionBanner } from './SubscriptionBanner';
@@ -60,6 +61,8 @@ interface NavItem {
   label: string;
   icon: ComponentType<{ className?: string }>;
   permissions?: Permission[];
+  /** Plan feature the page needs; hidden when the clinic's plan lacks it. */
+  feature?: string;
   end?: boolean;
   /** Small count pill (e.g. requests waiting). */
   badge?: number;
@@ -92,7 +95,7 @@ function isActive(item: NavItem, pathname: string, search: URLSearchParams): boo
 
 export function AppShell({ children }: { children: ReactNode }) {
   const { t } = useTranslation();
-  const { canAny, session } = useSession();
+  const { canAny, hasFeature, session } = useSession();
   const [mobileOpen, setMobileOpen] = useState(false);
   const [collapsed, setCollapsed] = useState<string[]>(readCollapsed);
   const location = useLocation();
@@ -132,24 +135,24 @@ export function AppShell({ children }: { children: ReactNode }) {
       label: t('nav.groups.finance'),
       items: [
         { to: '/billing', label: t('nav.billing'), icon: ReceiptText, permissions: ['billing.view'] },
-        { to: '/packages', label: t('nav.packages'), icon: Package, permissions: ['billing.view'] },
-        { to: '/payment-reminders', label: t('nav.paymentReminders'), icon: BellRing, permissions: ['messages.send'] },
+        { to: '/packages', label: t('nav.packages'), icon: Package, permissions: ['billing.view'], feature: 'packages' },
+        { to: '/payment-reminders', label: t('nav.paymentReminders'), icon: BellRing, permissions: ['messages.send'], feature: 'messaging' },
         { to: '/reports', label: t('nav.reports'), icon: BarChart3, permissions: ['reports.view'] },
       ],
     },
     {
       key: 'communication',
       label: t('nav.groups.communication'),
-      items: [{ to: '/messages', label: t('nav.messages'), icon: MessageSquareText, permissions: ['messages.send'] }],
+      items: [{ to: '/messages', label: t('nav.messages'), icon: MessageSquareText, permissions: ['messages.send'], feature: 'messaging' }],
     },
     {
       key: 'team',
       label: t('nav.groups.team'),
       items: [
         { to: '/staff', label: t('nav.staff'), icon: UserCog, permissions: ['staff.manage'] },
-        { to: '/attendance', label: t('nav.attendance'), icon: CalendarCheck2 },
-        { to: '/leave', label: t('nav.leave'), icon: CalendarOff },
-        { to: '/payroll', label: t('nav.payroll'), icon: Wallet },
+        { to: '/attendance', label: t('nav.attendance'), icon: CalendarCheck2, feature: 'hr_payroll' },
+        { to: '/leave', label: t('nav.leave'), icon: CalendarOff, feature: 'hr_payroll' },
+        { to: '/payroll', label: t('nav.payroll'), icon: Wallet, feature: 'hr_payroll' },
       ],
     },
     {
@@ -158,13 +161,13 @@ export function AppShell({ children }: { children: ReactNode }) {
       items: [
         { to: '/settings?section=branches', label: t('nav.branches'), icon: Building2, permissions: ['settings.manage'] },
         { to: '/settings', label: t('nav.settings'), icon: Settings, permissions: ['settings.manage'] },
-        { to: '/audit', label: t('nav.audit'), icon: ScrollText, permissions: ['audit.view'] },
+        { to: '/audit', label: t('nav.audit'), icon: ScrollText, permissions: ['audit.view'], feature: 'audit_logs' },
       ],
     },
   ];
 
   const visibleGroups = groups
-    .map((g) => ({ ...g, items: g.items.filter((i) => !i.permissions || canAny(...i.permissions)) }))
+    .map((g) => ({ ...g, items: g.items.filter((i) => (!i.permissions || canAny(...i.permissions)) && (!i.feature || hasFeature(i.feature))) }))
     .filter((g) => g.items.length > 0);
 
   // "Settings" must not light up while its Branches section is open.
@@ -230,7 +233,7 @@ export function AppShell({ children }: { children: ReactNode }) {
                       >
                         <item.icon className="size-[18px] shrink-0" />
                         <span className="line-clamp-2 flex-1 leading-snug">{item.label}</span>
-                        {!!item.badge && <span className="rounded-full bg-accent px-1.5 py-0.5 text-[11px] font-bold leading-none text-midnight tabular">{item.badge}</span>}
+                        {!!item.badge && <span className="rounded-full bg-sky px-1.5 py-0.5 text-[11px] font-bold leading-none text-[#0a2540] tabular">{item.badge}</span>}
                       </Link>
                     </li>
                   );
@@ -305,10 +308,10 @@ function BranchSwitcher() {
   return (
     <DropdownMenu>
       <DropdownMenuTrigger asChild>
-        <Button variant="outline" size="sm" className="hidden md:inline-flex" title={t('nav.branch')}>
+        <Button variant="outline" size="sm" title={t('nav.branch')} aria-label={`${t('nav.branch')}: ${current?.name ?? t('nav.allBranches')}`}>
           <Building2 />
-          <span className="max-w-32 truncate">{current?.name ?? t('nav.allBranches')}</span>
-          <ChevronDown className="opacity-60" />
+          <span className="hidden max-w-32 truncate md:inline">{current?.name ?? t('nav.allBranches')}</span>
+          <ChevronDown className="hidden opacity-60 md:block" />
         </Button>
       </DropdownMenuTrigger>
       <DropdownMenuContent>
@@ -380,7 +383,7 @@ export function ThemeToggle() {
 
 function UserMenu() {
   const { t } = useTranslation();
-  const { session, signOut } = useSession();
+  const { session, signOut, hasFeature } = useSession();
   const navigate = useNavigate();
   const { user } = session;
   const roleKey = user.roles?.[0] ?? '';
@@ -408,10 +411,12 @@ function UserMenu() {
           <UserRound />
           {t('nav.profile')}
         </DropdownMenuItem>
-        <DropdownMenuItem onSelect={() => navigate('/attendance')}>
-          <CalendarCheck2 />
-          {t('attendance.myDay')}
-        </DropdownMenuItem>
+        {hasFeature('hr_payroll') && (
+          <DropdownMenuItem onSelect={() => navigate('/attendance')}>
+            <CalendarCheck2 />
+            {t('attendance.myDay')}
+          </DropdownMenuItem>
+        )}
         <DropdownMenuItem onSelect={() => navigate('/support')}>
           <LifeBuoy />
           {t('nav.support')}
@@ -420,8 +425,12 @@ function UserMenu() {
         <DropdownMenuItem
           tone="danger"
           onSelect={async () => {
-            await signOut();
-            navigate('/login', { replace: true });
+            try {
+              await signOut();
+              navigate('/login', { replace: true });
+            } catch (e) {
+              toastError(e);
+            }
           }}
         >
           <LogOut />

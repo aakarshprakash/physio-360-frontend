@@ -67,7 +67,7 @@ export function ReportsPage() {
         actions={
           <>
             <Segmented<Range> label={t('reports.title')} value={range} onChange={setRange} options={(['7', '30', '90', '365'] as Range[]).map((r) => ({ value: r, label: t(`reports.range.${r}`) }))} />
-            <ExportMenu path={`/reports/export?from=${from}&to=${to}${branchId ? `&branch_id=${branchId}` : ''}`} filename={`report-${from}-${to}`} />
+            <ExportMenu feature="advanced_reports" path={`/reports/export?from=${from}&to=${to}${branchId ? `&branch_id=${branchId}` : ''}`} filename={`report-${from}-${to}`} />
           </>
         }
       />

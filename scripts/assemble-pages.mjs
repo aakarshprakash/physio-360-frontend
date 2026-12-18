@@ -23,7 +23,7 @@ mkdirSync(out, { recursive: true });
 for (const [from, to] of parts) {
   const src = join(root, from);
   if (!existsSync(src)) throw new Error(`Missing ${from}: run the app builds first`);
-  cpSync(src, join(out, to), { recursive: true });
+  cpSync(src, join(out, to), { recursive: true, filter: (file) => !file.endsWith('.map') }); // source maps stay in apps/*/dist, never public
 }
 for (const file of ['_redirects', '_headers']) cpSync(join(root, 'pages', file), join(out, file));
 

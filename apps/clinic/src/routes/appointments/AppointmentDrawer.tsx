@@ -2,7 +2,7 @@ import { api, unwrap, type Appointment, type AppointmentStatus } from '@physio/a
 import { Avatar, Button, ConfirmDialog, DetailList, Dialog, Field, PageLoader, SheetContent, Textarea, toast } from '@physio/ui';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { CalendarClock, CalendarPlus, FileText, Home, NotebookPen, ReceiptText, UserRound } from 'lucide-react';
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useNavigate } from 'react-router';
 import { StatusBadge } from '../../components/common';
@@ -26,6 +26,7 @@ export function AppointmentDrawer({ appointmentId, onClose, onReschedule, onFoll
   const navigate = useNavigate();
   const queryClient = useQueryClient();
   const [reason, setReason] = useState('');
+  useEffect(() => setReason(''), [appointmentId]); // a reason typed for one visit must not land on another
 
   const { data: appointment, isLoading } = useQuery({
     queryKey: ['appointment', appointmentId],

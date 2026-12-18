@@ -1,5 +1,5 @@
 import { expect, test, type Page } from '@playwright/test';
-import { PASSWORD, signInClinic, STAFF, URLS } from './helpers';
+import { signInClinic, signInConsole, STAFF, URLS } from './helpers';
 
 /** YYYY-MM-DD of a Monday a few weeks ahead (clinic time), clear of seeded leave. */
 function mondayInWeeks(weeks: number): string {
@@ -12,15 +12,6 @@ function mondayInWeeks(weeks: number): string {
 async function switchToClinicUser(page: Page, email: string) {
   await page.context().clearCookies();
   await signInClinic(page, email);
-}
-
-async function signInConsole(page: Page) {
-  await page.context().clearCookies();
-  await page.goto(`${URLS.console}/login`);
-  await page.getByLabel('Email').fill('admin@sysnac.test');
-  await page.getByRole('textbox', { name: 'Password' }).fill(PASSWORD);
-  await page.getByRole('button', { name: 'Sign in' }).click();
-  await expect(page.getByRole('navigation', { name: 'Console' })).toBeVisible();
 }
 
 test('groups the navigation and switches the whole portal to Malayalam', async ({ page }) => {

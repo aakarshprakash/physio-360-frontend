@@ -1,4 +1,5 @@
 import { ExportMenu } from '../../components/ExportMenu';
+import { LoadFailed } from '../../components/LoadFailed';
 import { api, unwrap, type Invoice, type Payment } from '@physio/api';
 import { addDays, todayInZone } from '@physio/core';
 import { Button, Card, EmptyState, PageHeader, Pagination, SearchInput, Select, Skeleton, Table, Tabs, TabsContent, TabsList, TabsTrigger, Td, Th, toast, Tr } from '@physio/ui';
@@ -41,7 +42,8 @@ export function InvoiceTable({ invoices, loading, hidePatient }: { invoices?: In
   if (loading) {
     return <div className="space-y-2 p-4">{Array.from({ length: 6 }, (_, i) => <Skeleton key={i} className="h-11" />)}</div>;
   }
-  if (!invoices?.length) return <EmptyState icon={<ReceiptText />} title={t('billing.noInvoices')} />;
+  if (!invoices) return <LoadFailed />;
+  if (!invoices.length) return <EmptyState icon={<ReceiptText />} title={t('billing.noInvoices')} />;
 
   return (
     <Table>

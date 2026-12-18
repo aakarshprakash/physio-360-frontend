@@ -22,7 +22,7 @@ export function InvoicePage() {
   const { invoiceId } = useParams();
   const id = Number(invoiceId);
   const navigate = useNavigate();
-  const { can, session } = useSession();
+  const { can, hasFeature, session } = useSession();
   const queryClient = useQueryClient();
   const [dialog, setDialog] = useState<DialogKind>(null);
   const [issueDate, setIssueDate] = useState('');
@@ -100,6 +100,19 @@ export function InvoicePage() {
         <div className="flex flex-wrap gap-2">
           {isDraft && manage && (
             <>
+              <ConfirmDialog
+                tone="danger"
+                title={t('billing.deleteDraft')}
+                confirmLabel={t('billing.deleteDraft')}
+                cancelLabel={t('common:actions.cancel')}
+                onConfirm={() => remove.mutateAsync()}
+                trigger={
+                  <Button variant="danger-ghost">
+                    <Trash2 />
+                    {t('billing.deleteDraft')}
+                  </Button>
+                }
+              />
               <Button variant="outline" onClick={() => setDialog('edit')}>
                 <Pencil />
                 {t('common:actions.edit')}
@@ -130,14 +143,14 @@ export function InvoicePage() {
             </Button>
           )}
           {!isDraft && <PdfButton path={`/invoices/${id}/pdf`} label={t('billing.downloadPdf')} icon={<Download />} />}
-          <DropdownMenu>
+          {isPosted && <DropdownMenu>
             <DropdownMenuTrigger asChild>
               <Button variant="outline" size="icon" aria-label={t('common:actions.more')}>
                 <MoreHorizontal />
               </Button>
             </DropdownMenuTrigger>
             <DropdownMenuContent>
-              {isPosted && manage && balance > 0 && session.tenant.online_payments_enabled && (
+              {isPosted && manage && balance > 0 && session.tenant.online_payments_enabled && hasFeature('payment_links') && (
                 <DropdownMenuItem onSelect={() => link.mutate()}>
                   <Link2 />
                   {t('billing.paymentLink')}
@@ -167,14 +180,8 @@ export function InvoicePage() {
                   {t('billing.void')}
                 </DropdownMenuItem>
               )}
-              {isDraft && manage && (
-                <DropdownMenuItem tone="danger" onSelect={() => remove.mutate()}>
-                  <Trash2 />
-                  {t('billing.deleteDraft')}
-                </DropdownMenuItem>
-              )}
             </DropdownMenuContent>
-          </DropdownMenu>
+          </DropdownMenu>}
         </div>
       </div>
 
@@ -344,9 +351,10 @@ function PaymentDialog({ invoice, onDone, onClose }: ActionDialogProps) {
   const [method, setMethod] = useState<PaymentMethodCode>('upi');
   const [reference, setReference] = useState('');
   const [error, setError] = useState<string | null>(null);
+  const [key] = useState(() => crypto.randomUUID()); // one per dialog: a repeated request is recorded once
 
   const m = useMutation({
-    mutationFn: () => unwrap(api.POST('/invoices/{invoice}/payments', { params: { path: { invoice: invoice.id } }, body: { amount_minor: amount ?? 0, method, reference: reference || null } as never })),
+    mutationFn: () => unwrap(api.POST('/invoices/{invoice}/payments', { params: { path: { invoice: invoice.id } }, body: { amount_minor: amount ?? 0, method, reference: reference || null, idempotency_key: key } as never })),
     onSuccess: (r) => {
       toast.success(t('billing.paymentRecorded'));
       onDone((r as unknown as { invoice: Invoice }).invoice);
@@ -378,8 +386,9 @@ function RefundDialog({ invoice, onDone, onClose }: ActionDialogProps) {
   const [method, setMethod] = useState<PaymentMethodCode>('cash');
   const [reason, setReason] = useState('');
   const [error, setError] = useState<string | null>(null);
+  const [key] = useState(() => crypto.randomUUID());
   const m = useMutation({
-    mutationFn: () => unwrap(api.POST('/invoices/{invoice}/refunds', { params: { path: { invoice: invoice.id } }, body: { amount_minor: amount ?? 0, method, reason } as never })),
+    mutationFn: () => unwrap(api.POST('/invoices/{invoice}/refunds', { params: { path: { invoice: invoice.id } }, body: { amount_minor: amount ?? 0, method, reason, idempotency_key: key } as never })),
     onSuccess: (r) => {
       toast.success(t('billing.refunded'));
       onDone((r as unknown as { invoice: Invoice }).invoice);

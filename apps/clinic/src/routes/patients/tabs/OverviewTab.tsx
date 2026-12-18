@@ -23,7 +23,7 @@ interface Policy {
 export function OverviewTab({ patient, onBook }: { patient: Patient; onBook: () => void }) {
   const { t } = useTranslation();
   const f = useFormat();
-  const { can, session } = useSession();
+  const { can, hasFeature, session } = useSession();
   const branch = session.branches.find((b) => b.id === patient.primary_branch_id);
 
   return (
@@ -69,8 +69,8 @@ export function OverviewTab({ patient, onBook }: { patient: Patient; onBook: () 
         </div>
 
         <div className="space-y-5">
-          <PortalCard patient={patient} />
-          <InsuranceCard patient={patient} />
+          {hasFeature('patient_portal') && <PortalCard patient={patient} />}
+          {hasFeature('insurance') && <InsuranceCard patient={patient} />}
         </div>
       </div>
     </div>

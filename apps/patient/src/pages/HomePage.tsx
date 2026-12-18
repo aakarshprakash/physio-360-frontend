@@ -29,7 +29,7 @@ export function HomePage() {
   return (
     <div className="space-y-5">
       <header className="flex items-center justify-between">
-        <Logo showTagline={false} />
+        <Logo className="h-8" />
         <span className="max-w-40 truncate text-xs font-medium text-fg-muted">{clinic.name}</span>
       </header>
 

@@ -9,4 +9,5 @@ export * from './components/menu';
 export * from './components/data';
 export * from './components/brand';
 export * from './components/signature-pad';
+export * from './components/smtp-form';
 export { Toaster, toast } from 'sonner';

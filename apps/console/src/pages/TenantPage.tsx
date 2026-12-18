@@ -40,18 +40,18 @@ export function TenantPage() {
       <Link to="/tenants" className="inline-flex items-center gap-1.5 text-[13px] font-medium text-fg-muted hover:text-fg"><ArrowLeft className="size-4 rtl:rotate-180" />Clinics</Link>
       <div className="flex flex-wrap items-start justify-between gap-4">
         <div>
-          <div className="flex items-center gap-2"><h1 className="text-2xl font-bold tracking-tight">{tenant.name}</h1><Badge tone={suspended ? 'danger' : 'success'}>{tenant.status}</Badge></div>
+          <div className="flex items-center gap-2"><h1 className="text-2xl font-bold tracking-tight">{tenant.name}</h1><Badge tone={tenant.status === 'active' ? 'success' : 'danger'}>{tenant.status}</Badge></div>
           <p className="mt-1 text-sm text-fg-muted">{tenant.slug} · {tenant.country_code} · {tenant.currency_code} · {tenant.timezone}</p>
         </div>
         <div className="flex flex-wrap gap-2">
-          <ConfirmDialog
+          {tenant.status !== 'closed' && <ConfirmDialog
             tone={suspended ? 'primary' : 'danger'}
             title={suspended ? 'Reactivate this clinic?' : 'Suspend this clinic?'}
             description={suspended ? 'Staff and patients will be able to sign in again.' : 'All staff and patients of this clinic are signed out and blocked until reactivated. Data is kept.'}
             confirmLabel={suspended ? 'Reactivate' : 'Suspend'}
             onConfirm={() => update.mutateAsync({ status: suspended ? 'active' : 'suspended' })}
             trigger={<Button variant={suspended ? 'primary' : 'danger'}>{suspended ? 'Reactivate' : 'Suspend'}</Button>}
-          />
+          />}
         </div>
       </div>
       <section className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4" aria-label="Usage">

@@ -1,5 +1,15 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useLayoutEffect, useState } from 'react';
 import { useSearchParams } from 'react-router';
+
+/** Sign-in and welcome pages are always light, whatever the OS or saved theme says; the previous theme returns when leaving. */
+export function useLightTheme() {
+  useLayoutEffect(() => {
+    const root = document.documentElement;
+    const previous = root.getAttribute('data-theme');
+    root.setAttribute('data-theme', 'light');
+    return () => (previous ? root.setAttribute('data-theme', previous) : root.removeAttribute('data-theme'));
+  }, []);
+}
 
 export function useDebounced<T>(value: T, delay = 300): T {
   const [debounced, setDebounced] = useState(value);

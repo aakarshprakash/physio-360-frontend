@@ -15,7 +15,7 @@ export interface TenantRow {
   country_code: string;
   currency_code: string;
   timezone: string;
-  status: 'active' | 'suspended';
+  status: 'active' | 'suspended' | 'closed';
   plan: string;
   trial_ends_at: string | null;
   users_count: number | null;
@@ -55,6 +55,7 @@ export function TenantsPage() {
             <option value="">All statuses</option>
             <option value="active">Active</option>
             <option value="suspended">Suspended</option>
+            <option value="closed">Closed</option>
           </Select>
         </div>
         {isLoading ? (

@@ -47,7 +47,7 @@ export const ENQUIRY_SOURCES = ['walk_in', 'phone', 'website', 'whatsapp', 'refe
 export type EnquirySource = (typeof ENQUIRY_SOURCES)[number];
 
 export const PERMISSIONS = [
-  'patients.view', 'patients.manage', 'patients.delete',
+  'patients.view', 'patients.manage', 'patients.delete', 'patients.erase',
   'appointments.view', 'appointments.manage',
   'clinical.view', 'clinical.write', 'exercises.manage',
   'enquiries.manage',

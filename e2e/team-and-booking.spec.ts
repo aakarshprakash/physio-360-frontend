@@ -53,6 +53,9 @@ test('a patient books online and the front desk confirms the request', async ({ 
   await page.locator('section button.tabular').first().click();
   await page.getByLabel('Full name').fill(name);
   await page.getByLabel('Mobile number').fill(`+91 98${String(Date.now()).slice(-8)}`);
+  // Nothing is sent until the visitor agrees to the privacy notice.
+  await expect(page.getByRole('button', { name: 'Request appointment' })).toBeDisabled();
+  await page.getByRole('checkbox').check();
   await page.getByRole('button', { name: 'Request appointment' }).click();
   await expect(page.getByRole('heading', { name: 'Request received' })).toBeVisible();
 

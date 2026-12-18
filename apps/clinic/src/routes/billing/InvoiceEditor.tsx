@@ -38,7 +38,7 @@ export function InvoiceEditor({ invoice, patientId, onClose }: Props) {
   const f = useFormat();
   const navigate = useNavigate();
   const queryClient = useQueryClient();
-  const { session } = useSession();
+  const { session, hasFeature } = useSession();
   const defaultBranch = useDefaultBranchId();
   const { data: services } = useServices();
   const { data: plans } = usePackagePlans();
@@ -160,7 +160,7 @@ export function InvoiceEditor({ invoice, patientId, onClose }: Props) {
                   </Select>
                 </Field>
               )}
-              <div className="flex flex-wrap items-center gap-3">
+              <div className={hasFeature('insurance') || payerType === 'insurance' ? 'flex flex-wrap items-center gap-3' : 'hidden'}>
                 <span className="text-[13px] font-medium">{t('billing.payer')}</span>
                 <Segmented<'self' | 'insurance'> label={t('billing.payer')} value={payerType} onChange={setPayerType} options={[{ value: 'self', label: t('billing.payerSelf') }, { value: 'insurance', label: t('billing.payerInsurance') }]} />
               </div>
@@ -186,7 +186,7 @@ export function InvoiceEditor({ invoice, patientId, onClose }: Props) {
                     {services?.map((s) => <option key={s.id} value={s.id}>{s.name}</option>)}
                   </Select>
                 </div>
-                <div className="relative">
+                <div className={hasFeature('packages') ? 'relative' : 'hidden'}>
                   <Package aria-hidden className="pointer-events-none absolute start-2.5 top-1/2 z-[1] size-4 -translate-y-1/2 text-fg-subtle" />
                   <Select aria-label={t('billing.addPackage')} className="h-9 w-48 ps-8 text-[13px]" value="" onChange={(e) => e.target.value && addPlan(Number(e.target.value))}>
                     <option value="">{t('billing.addPackage')}</option>

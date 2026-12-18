@@ -58,11 +58,7 @@ import { useSession } from '../../lib/session';
 import { PasswordDialog } from './PasswordDialog';
 import { PresenceBadge, ROLE_TONES } from './StaffPage';
 import { StaffFormDialog } from './StaffFormDialog';
-import { useRoleMatrix, useStaffDetail, type StaffDetail } from './staffApi';
-
-function thisMonth(tz: string): string {
-  return new Intl.DateTimeFormat('en-CA', { timeZone: tz, year: 'numeric', month: '2-digit' }).format(new Date()).slice(0, 7);
-}
+import { monthNames, thisMonth, useRoleMatrix, useStaffDetail, type StaffDetail } from './staffApi';
 
 function tenure(joined: string | null | undefined, t: (k: string, o?: Record<string, unknown>) => string): string | null {
   if (!joined) return null;
@@ -74,7 +70,7 @@ function tenure(joined: string | null | undefined, t: (k: string, o?: Record<str
 }
 
 export function StaffProfilePage() {
-  const { t } = useTranslation();
+  const { t, i18n } = useTranslation();
   const { userId } = useParams();
   const id = Number(userId);
   const { session, can } = useSession();
@@ -113,6 +109,10 @@ export function StaffProfilePage() {
   const p = data.profile;
   const self = p.id === session.user.id;
   const wa = (p.phone ?? '').replace(/\D/g, '');
+  const deactivateText = [
+    t('staff.profile.deactivateConfirm', { name: p.name }),
+    ...(data.payroll_due.length > 0 ? [t('staff.profile.payrollDue', { name: p.name, months: monthNames(data.payroll_due, i18n.language) })] : []),
+  ].join('\n\n');
 
   return (
     <div className="space-y-5">
@@ -148,7 +148,7 @@ export function StaffProfilePage() {
                       <DropdownMenuItem onSelect={() => setResetting(true)}><KeyRound className="size-4" />{t('staff.resetPassword')}</DropdownMenuItem>
                       <DropdownMenuItem onSelect={() => signOut.mutate()}><LogOut className="size-4" />{t('staff.signOutEverywhere')}</DropdownMenuItem>
                       {p.is_active ? (
-                        <DropdownMenuItem tone="danger" onSelect={() => { if (window.confirm(t('staff.profile.deactivateConfirm', { name: p.name }))) toggleActive.mutate(false); }}><UserX className="size-4" />{t('staff.profile.deactivate')}</DropdownMenuItem>
+                        <DropdownMenuItem tone="danger" onSelect={() => { if (window.confirm(deactivateText)) toggleActive.mutate(false); }}><UserX className="size-4" />{t('staff.profile.deactivate')}</DropdownMenuItem>
                       ) : (
                         <DropdownMenuItem onSelect={() => toggleActive.mutate(true)}><UserCheck className="size-4" />{t('staff.profile.reactivate')}</DropdownMenuItem>
                       )}

@@ -10,6 +10,7 @@ import { toastError } from '../../lib/errors';
 import { useSession } from '../../lib/session';
 import { AppointmentDialog } from '../appointments/AppointmentDialog';
 import { useCalendarResources } from '../../lib/appointments';
+import { ErasePatient } from './ErasePatient';
 import { PatientFormDialog } from './PatientFormDialog';
 import { PatientPhoto } from './PatientPhoto';
 import { OverviewTab } from './tabs/OverviewTab';
@@ -124,7 +125,7 @@ export function PatientPage() {
                 {t('common:actions.edit')}
               </Button>
             )}
-            {(can('billing.manage') || can('patients.delete')) && (
+            {(can('billing.manage') || can('patients.delete') || can('patients.erase')) && (
               <DropdownMenu>
                 <DropdownMenuTrigger asChild>
                   <Button variant="outline" size="icon" aria-label={t('common:actions.more')}>
@@ -154,6 +155,7 @@ export function PatientPage() {
                       }
                     />
                   )}
+                  {can('patients.erase') && <ErasePatient patient={patient} />}
                 </DropdownMenuContent>
               </DropdownMenu>
             )}

@@ -28,6 +28,8 @@ const schema = z.object({
   preferred_language: z.string(),
   primary_branch_id: z.coerce.number().int().positive(),
   primary_practitioner_id: z.string().optional(),
+  consent_given: z.boolean().optional(),
+  messaging_opted_out: z.boolean().optional(),
 });
 type Values = z.input<typeof schema>;
 
@@ -64,6 +66,8 @@ export function PatientFormDialog({ patient, initial, onClose, onSaved }: Props)
       medical_history: (patient?.medical_history as string | undefined) ?? '',
       allergies: (patient?.allergies as string | undefined) ?? '',
       notes: patient?.notes ?? '',
+      consent_given: Boolean(patient?.privacy_consent_at),
+      messaging_opted_out: Boolean(patient?.messaging_opted_out_at),
       preferred_language: patient?.preferred_language ?? 'en',
       primary_branch_id: patient?.primary_branch_id ?? defaultBranch,
       primary_practitioner_id: patient?.primary_practitioner?.id ? String(patient.primary_practitioner.id) : '',
@@ -213,6 +217,24 @@ export function PatientFormDialog({ patient, initial, onClose, onSaved }: Props)
             <Field label={t('patients.notes')} className={clinical ? '' : 'sm:col-span-2'}>
               <Input {...form.register('notes')} />
             </Field>
+            <div className="space-y-2 sm:col-span-2">
+              <p className="text-sm font-medium">{t('patients.privacyHeading')}</p>
+              <label className="flex items-start gap-2 text-sm">
+                <input type="checkbox" className="mt-0.5 size-4 shrink-0 accent-[var(--color-primary)]" disabled={!!patient?.privacy_consent_at} {...form.register('consent_given')} />
+                <span>
+                  {t('patients.consentGiven')}
+                  {patient?.privacy_consent_at && (
+                    <span className="block text-xs text-fg-muted">
+                      {t('patients.consentRecorded', { date: new Date(patient.privacy_consent_at).toLocaleDateString(), version: patient.privacy_notice_version })}
+                    </span>
+                  )}
+                </span>
+              </label>
+              <label className="flex items-start gap-2 text-sm">
+                <input type="checkbox" className="mt-0.5 size-4 shrink-0 accent-[var(--color-primary)]" {...form.register('messaging_opted_out')} />
+                <span>{t('patients.messagingOptOut')}</span>
+              </label>
+            </div>
           </fieldset>
         </form>
       </DialogContent>

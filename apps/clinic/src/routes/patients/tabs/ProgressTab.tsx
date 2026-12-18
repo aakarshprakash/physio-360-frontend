@@ -25,8 +25,8 @@ export function ProgressTab({ patient }: { patient: Patient }) {
 
   // One point per day: the last pain score recorded that day.
   const pain = Object.values(
-    (data ?? []).filter((e) => e.pain_score != null).reduce<Record<string, { date: string; pain: number }>>((acc, e) => {
-      acc[e.recorded_on] = { date: e.recorded_on, pain: e.pain_score! };
+    (data ?? []).reduce<Record<string, { date: string; pain: number }>>((acc, e) => {
+      if (e.pain_score != null && e.recorded_on) acc[e.recorded_on] = { date: e.recorded_on, pain: e.pain_score };
       return acc;
     }, {}),
   );

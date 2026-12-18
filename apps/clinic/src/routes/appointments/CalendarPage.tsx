@@ -6,6 +6,7 @@ import { useEffect, useMemo, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useSearchParams } from 'react-router';
 import { StatusBadge } from '../../components/common';
+import { LoadFailed } from '../../components/LoadFailed';
 import { useAppointments, useCalendarResources, type CalendarResources } from '../../lib/appointments';
 import { isWithinWorkingHours, layoutDay, snapToGrid, visibleHours } from '../../lib/calendar';
 import { useFormat } from '../../lib/format';
@@ -49,7 +50,7 @@ export function CalendarPage() {
   }, []);
 
   const days = view === 'day' ? [date] : weekDates(date, 1, 7);
-  const { data: resources } = useCalendarResources(branchId);
+  const { data: resources, isLoading: loadingResources } = useCalendarResources(branchId);
   const { data: appointments, isLoading } = useAppointments({
     from: days[0],
     to: days[days.length - 1],
@@ -124,10 +125,12 @@ export function CalendarPage() {
           />
         </div>
 
-        {isLoading || !resources ? (
+        {isLoading || loadingResources ? (
           <div className="p-4">
             <Skeleton className="h-[520px]" />
           </div>
+        ) : !appointments || !resources ? (
+          <LoadFailed /> // an empty-looking day would invite double bookings
         ) : view === 'list' ? (
           <ListView appointments={appointments ?? []} onOpen={(id) => update({ open: String(id) })} />
         ) : (
@@ -312,7 +315,7 @@ function TimeGrid({
               )}
 
               {positioned.map(({ item, top, height, lane, lanes }) => {
-                const color = item.practitioner?.color ?? '#2F7D66';
+                const color = item.practitioner?.color ?? '#0F4C81';
                 const width = 100 / lanes;
                 return (
                   <button

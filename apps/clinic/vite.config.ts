@@ -28,7 +28,6 @@ export default defineConfig({
         manualChunks: {
           react: ['react', 'react-dom', 'react-router'],
           query: ['@tanstack/react-query'],
-          charts: ['recharts'],
           forms: ['react-hook-form', 'zod', '@hookform/resolvers'],
         },
       },

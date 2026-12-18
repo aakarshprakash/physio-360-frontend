@@ -67,7 +67,7 @@ export function Pagination({ page, lastPage, total, onChange, labels }: Paginati
 /* ---------- Avatar ---------- */
 
 // Each passes 4.5:1 with white initials.
-const AVATAR_COLORS = ['#2F7D66', '#3D63B8', '#6E4CB8', '#B8423D', '#8A5A00', '#1F6F7A', '#A3366A', '#4D6B1F'];
+const AVATAR_COLORS = ['#0F4C81', '#3D63B8', '#6E4CB8', '#B8423D', '#8A5A00', '#1F6F7A', '#A3366A', '#4D6B1F'];
 
 function luminance(hex: string): number {
   const v = hex.replace('#', '');
@@ -75,17 +75,17 @@ function luminance(hex: string): number {
   return 0.2126 * rgb[0] + 0.7152 * rgb[1] + 0.0722 * rgb[2];
 }
 
-const MIDNIGHT_L = luminance('#142D36');
+const MIDNIGHT_L = luminance('#0A2540');
 
 /**
  * Background + text colours for initials that meet WCAG AA (4.5:1). Staff colours
  * are user-chosen, so mid-tones are darkened until white text passes.
  */
 export function avatarColors(bg: string): { bg: string; fg: string } {
-  if (!/^#[0-9a-f]{6}$/i.test(bg)) return { bg: '#2F7D66', fg: '#ffffff' };
+  if (!/^#[0-9a-f]{6}$/i.test(bg)) return { bg: '#0F4C81', fg: '#ffffff' };
   const l = luminance(bg);
   if (1.05 / (l + 0.05) >= 4.5) return { bg, fg: '#ffffff' };
-  if ((l + 0.05) / (MIDNIGHT_L + 0.05) >= 4.5) return { bg, fg: '#142D36' };
+  if ((l + 0.05) / (MIDNIGHT_L + 0.05) >= 4.5) return { bg, fg: '#0A2540' };
 
   let [r, g, b] = [0, 2, 4].map((i) => parseInt(bg.slice(1 + i, 3 + i), 16));
   let out = bg;

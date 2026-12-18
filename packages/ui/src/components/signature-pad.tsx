@@ -33,7 +33,7 @@ export function SignaturePad({ onChange, label, clearLabel = 'Clear', hint }: Si
     ctx.lineWidth = 2.4;
     ctx.lineCap = 'round';
     ctx.lineJoin = 'round';
-    ctx.strokeStyle = '#142D36';
+    ctx.strokeStyle = '#0A2540';
   }, []);
 
   useEffect(() => {

@@ -26,6 +26,7 @@ import { useTranslation } from 'react-i18next';
 import { Link } from 'react-router';
 import { useStaff } from '../../lib/catalog';
 import { errorMessage, toastError } from '../../lib/errors';
+import { LoadFailed } from '../../components/LoadFailed';
 import { useFormat } from '../../lib/format';
 import { useUrlState } from '../../lib/hooks';
 import { useSession } from '../../lib/session';
@@ -102,7 +103,9 @@ export function OnlineBookingsPage() {
 
       {isLoading ? (
         <div className="space-y-3">{[0, 1, 2].map((i) => <Skeleton key={i} className="h-36" />)}</div>
-      ) : !data?.data.length ? (
+      ) : !data ? (
+        <LoadFailed />
+      ) : !data.data.length ? (
         <Card>
           <EmptyState
             icon={<Globe />}

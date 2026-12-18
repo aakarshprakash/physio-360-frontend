@@ -12,11 +12,13 @@ import { InvoiceTable, useInvoices } from '../../billing/BillingPage';
 export function BillingTab({ patient }: { patient: Patient }) {
   const { t } = useTranslation();
   const f = useFormat();
-  const { can } = useSession();
+  const { can, hasFeature } = useSession();
+  const hasPackages = hasFeature('packages');
   const { data: invoices, isLoading } = useInvoices({ patient_id: patient.id, per_page: 50 });
 
   const { data: packages } = useQuery({
     queryKey: ['patient', patient.id, 'packages'],
+    enabled: hasPackages,
     queryFn: async () => (await unwrap(api.GET('/patients/{patient}/packages', { params: { path: { patient: patient.id } } }))).data as PatientPackage[],
   });
 
@@ -38,7 +40,7 @@ export function BillingTab({ patient }: { patient: Patient }) {
         />
         <InvoiceTable invoices={invoices?.data} loading={isLoading} hidePatient />
       </Card>
-      <Card>
+      {hasPackages && <Card>
         <CardHeader title={t('billing.packages')} />
         <CardContent>
           {!packages?.length ? (
@@ -60,7 +62,7 @@ export function BillingTab({ patient }: { patient: Patient }) {
             </ul>
           )}
         </CardContent>
-      </Card>
+      </Card>}
     </div>
   );
 }

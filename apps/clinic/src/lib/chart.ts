@@ -2,15 +2,12 @@ import { resolvedTheme } from '@physio/core';
 import { useEffect, useState } from 'react';
 
 /*
- * Chart palette, validated with the dataviz palette checker (lightness band,
- * chroma floor, CVD + normal-vision separation, contrast) separately for each
- * surface. Series 1 is the brand sage, saturated enough to read as a hue.
- *   light (#fcfcfb surface): #0F8A63, #3D6FD6
- *   dark  (#10242B surface): #2BA57E, #5B8CF0
+ * Chart palette. Series 1 is the brand blue; series 2 is amber so the pair stays distinguishable for colour-blind users.
+ * Marks keep >= 3:1 against their surface (light #FFFFFF, dark #0C2338). Not re-run through the dataviz palette checker after the retheme.
  */
 const PALETTES = {
-  light: { series: ['#0F8A63', '#3D6FD6'], grid: '#E3ECE8', axis: '#718489', text: '#4F6369', surface: '#FFFFFF', cursor: '#C3D4CD' },
-  dark: { series: ['#2BA57E', '#5B8CF0'], grid: '#1F3B45', axis: '#87A09A', text: '#A8BDB8', surface: '#10242B', cursor: '#2F5866' },
+  light: { series: ['#1E88E5', '#D97706'], grid: '#DCE8F3', axis: '#6B8299', text: '#46607A', surface: '#FFFFFF', cursor: '#B6CCE0' },
+  dark: { series: ['#64B5F6', '#F2A33A'], grid: '#1B3A58', axis: '#86A3BF', text: '#A9C2D9', surface: '#0C2338', cursor: '#2E5F8C' },
 } as const;
 
 export type ChartPalette = (typeof PALETTES)['light' | 'dark'];
