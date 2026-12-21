@@ -38,8 +38,9 @@ function Shell() {
   useEffect(
     () =>
       onUnauthorized(() => {
-        client.clear();
+        // Not clear(): that drops the 'admin' query while its first check is running, and the loader never ends.
         client.setQueryData(['admin'], null);
+        client.removeQueries({ predicate: (q) => q.queryKey[0] !== 'admin' });
       }),
     [client],
   );

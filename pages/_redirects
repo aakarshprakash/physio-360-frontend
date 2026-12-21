@@ -1,6 +1,2 @@
-# Trailing-slash entry points, then SPA fallbacks (real files under each app are served first).
-/console  /console/  301
-/my       /my/       301
-/console/*  /console/index.html  200
-/my/*       /my/index.html       200
-/*          /index.html          200
+# Deep links of /console/ and /my/ are served by functions/ (see functions/_spa.ts).
+# The clinic app at / needs no rule: Pages serves its index.html for unknown paths.
