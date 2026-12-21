@@ -1,7 +1,7 @@
 import { ExportMenu } from '../../components/ExportMenu';
 import { api, unwrap, type Feedback } from '@physio/api';
 import { addDays, todayInZone } from '@physio/core';
-import { Avatar, Card, CardContent, CardHeader, EmptyState, PageHeader, Segmented, Skeleton, StatCard, Table, Td, Th } from '@physio/ui';
+import { Avatar, Card, CardContent, CardHeader, EmptyState, Input, PageHeader, Segmented, Skeleton, StatCard, Table, Td, Th } from '@physio/ui';
 import { useQuery } from '@tanstack/react-query';
 import { BarChart3, CalendarCheck, CalendarX2, IndianRupee, Star, UserPlus, Wallet } from 'lucide-react';
 import { useState } from 'react';
@@ -11,17 +11,24 @@ import { ChartTooltip, Legend, useAxisProps } from '../../components/charts';
 import { useFormat } from '../../lib/format';
 import { useSession } from '../../lib/session';
 
-type Range = '7' | '30' | '90' | '365';
+type Range = '7' | '30' | '90' | '365' | 'custom';
+
+const MAX_DAYS = 366; // the API refuses longer ranges
+const MONTHLY_AFTER_DAYS = 120;
 
 interface Summary {
   totals: Record<string, number>;
   series: { date: string; invoiced_minor: number; collected_minor: number; appointments_total: number }[];
   breakdown: {
     by_service: { label: string; amount_minor: number; quantity: number }[];
-    by_practitioner: { id: number; name: string; color: string; appointments: number; completed: number; cancelled: number; no_show: number; delivered_minutes: number; revenue_minor: number; avg_rating: number | null; feedback_count: number }[];
+    by_practitioner: { id: number; name: string; color: string; appointments: number; completed: number; cancelled: number; no_show: number; delivered_minutes: number; revenue_minor: number; avg_rating: number | null; feedback_count: number; patients: number; returning_patients: number; packages_sold: number }[];
+    by_treatment: { label: string; sessions: number }[];
   };
+  by_branch: { id: number; name: string; invoiced_minor: number; collected_minor: number; appointments_total: number; appointments_completed: number; appointments_no_show: number; new_patients: number; outstanding_minor: number }[];
   aging: { bucket: string; amount_minor: number }[];
 }
+
+const daysBetween = (from: string, to: string) => Math.round((Date.parse(to) - Date.parse(from)) / 86_400_000);
 
 export function ReportsPage() {
   const { t } = useTranslation();
@@ -29,12 +36,18 @@ export function ReportsPage() {
   const { branchId } = useSession();
   const { palette, axis } = useAxisProps();
   const [range, setRange] = useState<Range>('30');
-  const to = todayInZone(f.tz);
-  const from = addDays(to, -(Number(range) - 1));
+  const today = todayInZone(f.tz);
+  const [custom, setCustom] = useState({ from: addDays(today, -29), to: today });
+  const from = range === 'custom' ? custom.from : addDays(today, -(Number(range) - 1));
+  const to = range === 'custom' ? custom.to : today;
+  const span = daysBetween(from, to);
+  const validRange = Boolean(from && to) && span >= 0 && span <= MAX_DAYS;
+  const monthly = span > MONTHLY_AFTER_DAYS;
 
   const { data, isLoading } = useQuery({
     queryKey: ['reports', from, to, branchId],
     queryFn: async () => (await unwrap(api.GET('/reports/summary', { params: { query: { from, to, branch_id: branchId ?? undefined } as never } })) as unknown as { data: Summary }).data,
+    enabled: validRange,
   });
 
   const feedback = useQuery({
@@ -42,9 +55,9 @@ export function ReportsPage() {
     queryFn: async () => (await unwrap(api.GET('/feedback'))).data as Feedback[],
   });
 
-  // Monthly buckets for the 12-month view keep the chart readable.
+  // Monthly buckets for long ranges keep the chart readable.
   const series =
-    range === '365' && data
+    monthly && data
       ? Object.values(
           data.series.reduce<Record<string, { date: string; invoiced_minor: number; collected_minor: number }>>((acc, d) => {
             const key = d.date.slice(0, 7);
@@ -66,11 +79,20 @@ export function ReportsPage() {
         description={t('reports.subtitle')}
         actions={
           <>
-            <Segmented<Range> label={t('reports.title')} value={range} onChange={setRange} options={(['7', '30', '90', '365'] as Range[]).map((r) => ({ value: r, label: t(`reports.range.${r}`) }))} />
+            <Segmented<Range> label={t('reports.title')} value={range} onChange={setRange} options={(['7', '30', '90', '365', 'custom'] as Range[]).map((r) => ({ value: r, label: t(`reports.range.${r}`) }))} />
+            {range === 'custom' && (
+              <span className="flex items-center gap-2">
+                <Input type="date" aria-label={t('reports.from')} className="w-40" max={custom.to || today} value={custom.from} onChange={(e) => setCustom((c) => ({ ...c, from: e.target.value }))} />
+                <span className="text-fg-subtle" aria-hidden>–</span>
+                <Input type="date" aria-label={t('reports.to')} className="w-40" min={custom.from} max={today} value={custom.to} onChange={(e) => setCustom((c) => ({ ...c, to: e.target.value }))} />
+              </span>
+            )}
             <ExportMenu feature="advanced_reports" path={`/reports/export?from=${from}&to=${to}${branchId ? `&branch_id=${branchId}` : ''}`} filename={`report-${from}-${to}`} />
           </>
         }
       />
+
+      {!validRange && <p role="alert" className="text-sm text-danger">{t('reports.rangeTooLong')}</p>}
 
       <section className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3 2xl:grid-cols-6" aria-label={t('reports.title')}>
         {isLoading ? (
@@ -100,9 +122,9 @@ export function ReportsPage() {
               <ResponsiveContainer>
                 <LineChart data={series} margin={{ top: 8, right: 12, bottom: 0, left: 0 }}>
                   <CartesianGrid vertical={false} stroke={palette.grid} />
-                  <XAxis dataKey="date" {...axis} tickFormatter={(d) => f.local(d, range === '365' ? 'MMM' : 'd MMM')} minTickGap={20} />
+                  <XAxis dataKey="date" {...axis} tickFormatter={(d) => f.local(d, monthly ? 'MMM' : 'd MMM')} minTickGap={20} />
                   <YAxis {...axis} width={68} tickFormatter={(v) => f.moneyCompact(v)} />
-                  <Tooltip cursor={{ stroke: palette.cursor }} content={(p) => <ChartTooltip {...p} formatValue={(v) => f.money(v)} formatLabel={(l) => f.local(l, range === '365' ? 'MMMM yyyy' : 'EEE d MMM')} />} />
+                  <Tooltip cursor={{ stroke: palette.cursor }} content={(p) => <ChartTooltip {...p} formatValue={(v) => f.money(v)} formatLabel={(l) => f.local(l, monthly ? 'MMMM yyyy' : 'EEE d MMM')} />} />
                   <Line type="monotone" dataKey="invoiced_minor" name={t('reports.invoiced')} stroke={palette.series[0]} strokeWidth={2} dot={false} activeDot={{ r: 5, stroke: palette.surface, strokeWidth: 2 }} />
                   <Line type="monotone" dataKey="collected_minor" name={t('reports.collected')} stroke={palette.series[1]} strokeWidth={2} dot={false} activeDot={{ r: 5, stroke: palette.surface, strokeWidth: 2 }} />
                 </LineChart>
@@ -153,6 +175,63 @@ export function ReportsPage() {
         </Card>
       </div>
 
+      {!!data?.by_branch.length && (
+        <Card>
+          <CardHeader title={t('reports.byBranch')} />
+          <Table>
+            <thead>
+              <tr>
+                <Th>{t('reports.branch')}</Th>
+                <Th className="text-end">{t('reports.invoiced')}</Th>
+                <Th className="text-end">{t('reports.collected')}</Th>
+                <Th className="text-end">{t('reports.outstanding')}</Th>
+                <Th className="text-end">{t('reports.appointments')}</Th>
+                <Th className="text-end">{t('reports.completed')}</Th>
+                <Th className="text-end">{t('reports.noShows')}</Th>
+                <Th className="text-end">{t('reports.newPatients')}</Th>
+              </tr>
+            </thead>
+            <tbody>
+              {data.by_branch.map((b) => (
+                <tr key={b.id}>
+                  <Td className="font-medium">{b.name}</Td>
+                  <Td className="tabular text-end font-medium">{f.money(b.invoiced_minor)}</Td>
+                  <Td className="tabular text-end">{f.money(b.collected_minor)}</Td>
+                  <Td className="tabular text-end">{f.money(b.outstanding_minor)}</Td>
+                  <Td className="tabular text-end">{b.appointments_total}</Td>
+                  <Td className="tabular text-end">{b.appointments_completed}</Td>
+                  <Td className="tabular text-end">{b.appointments_no_show}</Td>
+                  <Td className="tabular text-end">{b.new_patients}</Td>
+                </tr>
+              ))}
+            </tbody>
+          </Table>
+        </Card>
+      )}
+
+      <Card>
+        <CardHeader title={t('reports.byTreatment')} description={t('reports.byTreatmentHelp')} />
+        <CardContent>
+          {!data?.breakdown.by_treatment.length ? (
+            <EmptyState title={t('reports.noData')} className="py-8" />
+          ) : (
+            <ul className="grid gap-x-8 gap-y-3 md:grid-cols-2">
+              {data.breakdown.by_treatment.slice(0, 12).map((s) => (
+                <li key={s.label}>
+                  <div className="mb-1 flex justify-between gap-3 text-sm">
+                    <span className="truncate font-medium">{s.label}</span>
+                    <span className="tabular text-fg-muted">{t('reports.sessions', { count: s.sessions })}</span>
+                  </div>
+                  <div className="h-2 rounded-full bg-surface-3" aria-hidden>
+                    <div className="h-full rounded-full" style={{ width: `${(s.sessions / data.breakdown.by_treatment[0]!.sessions) * 100}%`, background: palette.series[1] }} />
+                  </div>
+                </li>
+              ))}
+            </ul>
+          )}
+        </CardContent>
+      </Card>
+
       <Card>
         <CardHeader title={t('reports.byPractitioner')} />
         {!data?.breakdown.by_practitioner.length ? (
@@ -167,6 +246,9 @@ export function ReportsPage() {
                 <Th className="text-end">{t('reports.cancelled')}</Th>
                 <Th className="text-end">{t('reports.noShows')}</Th>
                 <Th className="text-end">{t('reports.delivered')}</Th>
+                <Th className="text-end">{t('reports.patients')}</Th>
+                <Th className="text-end"><abbr title={t('reports.returningHelp')} className="no-underline">{t('reports.returning')}</abbr></Th>
+                <Th className="text-end"><abbr title={t('reports.packagesSoldHelp')} className="no-underline">{t('reports.packagesSold')}</abbr></Th>
                 <Th className="text-end">{t('reports.invoiced')}</Th>
                 <Th className="text-end">{t('reports.rating')}</Th>
               </tr>
@@ -180,6 +262,9 @@ export function ReportsPage() {
                   <Td className="tabular text-end">{p.cancelled}</Td>
                   <Td className="tabular text-end">{p.no_show}</Td>
                   <Td className="tabular text-end">{(p.delivered_minutes / 60).toFixed(1)}</Td>
+                  <Td className="tabular text-end">{p.patients}</Td>
+                  <Td className="tabular text-end">{p.patients ? `${p.returning_patients} (${Math.round((p.returning_patients / p.patients) * 100)}%)` : '—'}</Td>
+                  <Td className="tabular text-end">{p.packages_sold}</Td>
                   <Td className="tabular text-end font-medium">{f.money(p.revenue_minor)}</Td>
                   <Td className="tabular text-end">{p.avg_rating ? <span className="inline-flex items-center gap-1"><Star className="size-3.5 fill-current text-warning" />{p.avg_rating} <span className="text-fg-subtle">({p.feedback_count})</span></span> : '—'}</Td>
                 </tr>

@@ -1,6 +1,7 @@
 export { cn, initials } from './utils';
 export * from './components/button';
 export * from './components/form';
+export * from './components/select';
 export * from './components/card';
 export * from './components/badge';
 export * from './components/feedback';

@@ -1,6 +1,6 @@
 import { expect, test, type Page } from '@playwright/test';
 import { readFileSync } from 'node:fs';
-import { expectAccessible, PASSWORD, signInClinic, signInConsole, STAFF, URLS } from './helpers';
+import { expectAccessible, PASSWORD, signInClinic, signInConsole, STAFF, URLS, pickOption } from './helpers';
 
 const emailedCode = () => [...readFileSync('../physio-360-backend/storage/logs/laravel.log', 'utf8').matchAll(/Subject: (\d{6}) is your Physio360 code/g)].at(-1)?.[1];
 
@@ -69,7 +69,7 @@ test('operator sets up, tests and removes the SYSNAC mail server', async ({ page
   await expectAccessible(page, 'console email');
 
   await page.getByLabel('Mail server (host)').fill('127.0.0.1');
-  await page.getByLabel('Port').selectOption('2525');
+  await pickOption(page.getByLabel('Port'), '2525');
   await page.getByLabel('Username').fill('mailer');
   await page.getByRole('textbox', { name: 'Password' }).fill('not-a-real-password');
   await page.getByLabel('From address').fill('no-reply@example.test');

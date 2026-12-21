@@ -2,7 +2,8 @@ import { useState } from 'react';
 import { Button } from './button';
 import { ConfirmDialog } from './dialog';
 import { Alert } from './feedback';
-import { Field, Input, Select } from './form';
+import { Field, Input } from './form';
+import { Select } from './select';
 
 export interface SmtpSettings {
   host: string;

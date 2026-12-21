@@ -1,8 +1,8 @@
-import { api, unwrap, type Invoice, type PaymentMethodCode } from '@physio/api';
+import { api, MESSAGE_CHANNELS, unwrap, type Invoice, type Message, type MessageChannel, type PaymentMethodCode } from '@physio/api';
 import { todayInZone } from '@physio/core';
 import { Alert, Button, Card, CardContent, CardHeader, ConfirmDialog, Dialog, DialogContent, DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger, ErrorState, Field, Input, PageLoader, Select, Table, Td, Textarea, Th, toast } from '@physio/ui';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
-import { ArrowLeft, Ban, CreditCard, Download, FileMinus, Link2, MoreHorizontal, Pencil, Printer, RotateCcw, Send, ShieldCheck, Trash2 } from 'lucide-react';
+import { ArrowLeft, Ban, CreditCard, Download, FileMinus, Link2, MessageSquareShare, MoreHorizontal, Pencil, Printer, RotateCcw, Send, ShieldCheck, Trash2 } from 'lucide-react';
 import { useState, type ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Link, useNavigate, useParams } from 'react-router';
@@ -15,6 +15,57 @@ import { useSession } from '../../lib/session';
 import { InvoiceEditor } from './InvoiceEditor';
 
 type DialogKind = 'pay' | 'refund' | 'credit' | 'void' | 'claim' | 'edit' | null;
+
+/** The share routes are newer than the generated API types. */
+const loose = api as unknown as { POST: (path: string, init: { body: unknown }) => Promise<never> };
+
+/**
+ * Sends a bill or receipt to the patient with a download link. Without a connected
+ * WhatsApp/SMS gateway the message comes back "manual": we then offer to open it
+ * on the clinic's own phone.
+ */
+function SendMenu({ path, label, compact = false }: { path: string; label: string; compact?: boolean }) {
+  const { t } = useTranslation();
+  const send = useMutation({
+    mutationFn: async (channel: MessageChannel) => ((await unwrap(loose.POST(path, { body: { channel } }))) as unknown as { data: Message }).data,
+    onSuccess: (message) => {
+      if (message.share_url) {
+        const url = message.share_url;
+        toast.success(t('billing.readyToSend'), {
+          duration: 15_000,
+          action: { label: message.channel === 'whatsapp' ? t('messages.openWhatsApp') : t('messages.openSms'), onClick: () => window.open(url, '_blank', 'noopener,noreferrer') },
+        });
+      } else {
+        toast.success(t('billing.sent'));
+      }
+    },
+    onError: toastError,
+  });
+
+  return (
+    <DropdownMenu>
+      <DropdownMenuTrigger asChild>
+        {compact ? (
+          <Button variant="ghost" size="icon-sm" aria-label={label} title={label} disabled={send.isPending}>
+            <MessageSquareShare />
+          </Button>
+        ) : (
+          <Button variant="outline" disabled={send.isPending}>
+            <MessageSquareShare />
+            {label}
+          </Button>
+        )}
+      </DropdownMenuTrigger>
+      <DropdownMenuContent>
+        {MESSAGE_CHANNELS.map((channel) => (
+          <DropdownMenuItem key={channel} onSelect={() => send.mutate(channel)}>
+            {t(`billing.sendVia.${channel}`)}
+          </DropdownMenuItem>
+        ))}
+      </DropdownMenuContent>
+    </DropdownMenu>
+  );
+}
 
 export function InvoicePage() {
   const { t } = useTranslation();
@@ -76,6 +127,7 @@ export function InvoicePage() {
   const manage = can('billing.manage');
   const reverse = can('billing.void');
   const balance = Math.max(0, invoice.balance_minor);
+  const canSend = can('messages.send') && hasFeature('messaging');
 
   return (
     <div className="space-y-5">
@@ -143,6 +195,7 @@ export function InvoicePage() {
             </Button>
           )}
           {!isDraft && <PdfButton path={`/invoices/${id}/pdf`} label={t('billing.downloadPdf')} icon={<Download />} />}
+          {!isDraft && invoice.status !== 'void' && canSend && <SendMenu path={`/invoices/${id}/share`} label={t('billing.sendToPatient')} />}
           {isPosted && <DropdownMenu>
             <DropdownMenuTrigger asChild>
               <Button variant="outline" size="icon" aria-label={t('common:actions.more')}>
@@ -252,6 +305,7 @@ export function InvoicePage() {
                         <Button variant="ghost" size="icon-sm" aria-label={`${t('billing.printReceipt')} ${p.receipt_number ?? ''}`} title={t('billing.printReceipt')} onClick={() => openPdf(`/payments/${p.id}/receipt`)}>
                           <Printer />
                         </Button>
+                        {p.type !== 'refund' && canSend && <SendMenu compact path={`/payments/${p.id}/share`} label={`${t('billing.sendReceipt')} ${p.receipt_number ?? ''}`} />}
                       </span>
                     </li>
                   ))}

@@ -8,6 +8,7 @@ import { useTranslation } from 'react-i18next';
 import { Link } from 'react-router';
 import { z } from 'zod';
 import { applyServerErrors, errorMessage } from '../../lib/errors';
+import { useSignupOpen } from '../../lib/hooks';
 import { AuthLayout } from './AuthLayout';
 import { SignupCodeStep } from './SignupCodeStep';
 import { SignupSteps } from './SignupSteps';
@@ -60,6 +61,7 @@ export function SignupPage() {
   const { t } = useTranslation();
   const [error, setError] = useState<string | null>(null);
   const [sentTo, setSentTo] = useState<string | null>(null);
+  const signupOpen = useSignupOpen();
 
   const form = useForm<Values>({
     resolver: zodResolver(schema),
@@ -81,6 +83,16 @@ export function SignupPage() {
       if (!applyServerErrors(e, form.setError, FIELDS)) setError(e instanceof ApiError ? e.message : errorMessage(e));
     }
   });
+
+  if (signupOpen === false) {
+    return (
+      <AuthLayout title={t('signup.closedTitle')} subtitle={t('signup.closedText')}>
+        <Link to="/login" className="font-semibold text-primary hover:underline">
+          {t('auth.submit')}
+        </Link>
+      </AuthLayout>
+    );
+  }
 
   if (sentTo) {
     return (

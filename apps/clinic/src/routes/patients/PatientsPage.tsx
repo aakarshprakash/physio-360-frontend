@@ -12,22 +12,25 @@ import { useStaff } from '../../lib/catalog';
 import { useFormat } from '../../lib/format';
 import { useDebounced, useUrlState } from '../../lib/hooks';
 import { useSession } from '../../lib/session';
-import { PatientFormDialog } from './PatientFormDialog';
 
 export function PatientsPage() {
   const { t } = useTranslation();
   const f = useFormat();
   const navigate = useNavigate();
   const { can, branchId } = useSession();
-  const [params, setParams] = useSearchParams();
+  const [params] = useSearchParams();
   const [search, setSearch] = useUrlState('q');
   const [status, setStatus] = useUrlState('status');
   const [practitioner, setPractitioner] = useUrlState('practitioner');
   const [pageParam, setPage] = useUrlState('page', '1');
   const [searchText, setSearchText] = useState(search);
   const debounced = useDebounced(searchText, 300);
-  const [creating, setCreating] = useState(params.get('new') === '1');
   const { data: practitioners } = useStaff({ practitionersOnly: true });
+
+  useEffect(() => {
+    if (params.get('new') === '1') navigate('/patients/new', { replace: true }); // old link
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
 
   useEffect(() => {
     if (debounced !== search) setSearch(debounced);
@@ -66,7 +69,7 @@ export function PatientsPage() {
               <ExportMenu path="/exports/patients" filename="patients" label={t('reports.exportPatients')} />
             )}
             {can('patients.manage') && (
-              <Button onClick={() => setCreating(true)}>
+              <Button onClick={() => navigate('/patients/new')}>
                 <UserPlus />
                 {t('patients.new')}
               </Button>
@@ -109,7 +112,7 @@ export function PatientsPage() {
             icon={<Users />}
             title={t('patients.empty')}
             description={search ? undefined : t('patients.emptyHint')}
-            action={can('patients.manage') && !search && <Button onClick={() => setCreating(true)}>{t('patients.new')}</Button>}
+            action={can('patients.manage') && !search && <Button onClick={() => navigate('/patients/new')}>{t('patients.new')}</Button>}
           />
         ) : (
           <div className={isFetching ? 'opacity-70 transition-opacity' : undefined}>
@@ -167,18 +170,6 @@ export function PatientsPage() {
         )}
       </Card>
 
-      {creating && (
-        <PatientFormDialog
-          onClose={() => {
-            setCreating(false);
-            setParams((p) => {
-              p.delete('new');
-              return p;
-            });
-          }}
-          onSaved={(p) => navigate(`/patients/${p.id}`)}
-        />
-      )}
     </div>
   );
 }

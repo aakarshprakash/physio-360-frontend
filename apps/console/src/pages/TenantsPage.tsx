@@ -1,5 +1,5 @@
 import { api, ApiError, unwrap } from '@physio/api';
-import { Alert, Badge, Button, Card, Dialog, DialogContent, EmptyState, Field, Input, PageHeader, Pagination, SearchInput, Select, Skeleton, Table, Td, Th, toast, Tr } from '@physio/ui';
+import { Alert, Badge, Button, Card, Checkbox, Dialog, DialogContent, EmptyState, Field, Input, PageHeader, Pagination, SearchInput, Select, Skeleton, Table, Td, Th, toast, Tr } from '@physio/ui';
 import { keepPreviousData, useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { Building2, Plus } from 'lucide-react';
 import { useEffect, useState } from 'react';
@@ -48,6 +48,7 @@ export function TenantsPage() {
   return (
     <div>
       <PageHeader title="Clinics" description="Provision, monitor and suspend clinic tenants." actions={<Button onClick={() => setCreating(true)}><Plus />New clinic</Button>} />
+      <SignupSwitch />
       <Card>
         <div className="flex flex-wrap gap-3 border-b border-border p-4">
           <SearchInput className="min-w-60 flex-1" placeholder="Name, code or email" aria-label="Search clinics" value={search} onChange={(e) => setSearch(e.target.value)} />
@@ -94,6 +95,36 @@ export function TenantsPage() {
       </Card>
       {creating && <CreateTenantDialog onClose={() => setCreating(false)} onCreated={(id) => navigate(`/tenants/${id}`)} />}
     </div>
+  );
+}
+
+// Routes newer than the generated API types go through a loose client.
+const loose = api as unknown as { GET: (path: string) => Promise<never>; PUT: (path: string, init: { body: unknown }) => Promise<never> };
+type SignupSetting = { data: { enabled: boolean } };
+
+/** Opens or closes "Start your free trial" on the clinic app. */
+function SignupSwitch() {
+  const client = useQueryClient();
+  const { data } = useQuery({ queryKey: ['signup-setting'], queryFn: async () => (await unwrap(loose.GET('/auth/signup'))) as unknown as SignupSetting });
+  const save = useMutation({
+    mutationFn: async (enabled: boolean) => (await unwrap(loose.PUT('/platform/signup', { body: { enabled } }))) as unknown as SignupSetting,
+    onSuccess: (saved) => {
+      client.setQueryData(['signup-setting'], saved);
+      toast.success(saved.data.enabled ? 'Free-trial sign-up is on' : 'Free-trial sign-up is off');
+    },
+    onError: (e) => toast.error(e instanceof ApiError ? e.message : 'Could not save'),
+  });
+
+  return (
+    <Card className="mb-4 p-4">
+      <label className="flex items-start gap-3">
+        <Checkbox className="mt-0.5" checked={data?.data.enabled ?? false} disabled={!data || save.isPending} onCheckedChange={(v) => save.mutate(v === true)} />
+        <span>
+          <span className="block text-sm font-semibold">Free-trial sign-up</span>
+          <span className="block text-sm text-fg-muted">When off, the clinic app hides “Start a free trial” and its sign-up form accepts no new clinics.</span>
+        </span>
+      </label>
+    </Card>
   );
 }
 

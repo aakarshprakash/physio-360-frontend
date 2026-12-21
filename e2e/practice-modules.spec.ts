@@ -1,5 +1,5 @@
 import { expect, test, type Page } from '@playwright/test';
-import { signInClinic, signInConsole, STAFF, URLS } from './helpers';
+import { signInClinic, signInConsole, STAFF, URLS, pickOption } from './helpers';
 
 /** YYYY-MM-DD of a Monday a few weeks ahead (clinic time), clear of seeded leave. */
 function mondayInWeeks(weeks: number): string {
@@ -75,7 +75,7 @@ test('applies for leave and gets it approved', async ({ page }) => {
   await page.goto(`${URLS.clinic}/leave`);
   await page.getByRole('button', { name: 'Apply for leave' }).click();
   const dialog = page.getByRole('dialog', { name: 'Apply for leave' });
-  await dialog.getByLabel('Leave type').selectOption({ label: 'Casual Leave' });
+  await pickOption(dialog.getByLabel('Leave type'), 'Casual Leave');
   await dialog.getByLabel('From').fill(day);
   await dialog.getByLabel('To').fill(day);
   await dialog.getByLabel('Reason').fill('E2E: cousin wedding');
@@ -133,7 +133,7 @@ test('raises a support request that SYSNAC answers from the console', async ({ p
   await page.getByRole('button', { name: 'New support request' }).click();
   const dialog = page.getByRole('dialog', { name: 'New support request' });
   await dialog.getByLabel('Subject').fill('E2E: export patients to Excel');
-  await dialog.getByLabel('Category').selectOption('data');
+  await pickOption(dialog.getByLabel('Category'), /Data import/);
   await dialog.getByLabel('Describe the issue').fill('Where do we export the patient list?');
   await dialog.getByRole('button', { name: 'Submit request' }).click();
   await expect(page.getByText(/Request SUP-\d{5} submitted/)).toBeVisible();

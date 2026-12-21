@@ -1,5 +1,5 @@
 import { expect, test } from '@playwright/test';
-import { signInClinic, STAFF, URLS } from './helpers';
+import { signInClinic, STAFF, URLS, pickOption } from './helpers';
 
 test('captures an enquiry, logs a call and converts it to a patient', async ({ page }) => {
   await signInClinic(page, STAFF.frontDesk);
@@ -9,7 +9,7 @@ test('captures an enquiry, logs a call and converts it to a patient', async ({ p
   const form = page.getByRole('dialog', { name: 'New enquiry' });
   await form.getByLabel('Name').fill('Lakshmi Rao');
   await form.getByLabel('Phone').fill('+91 98111 22334');
-  await form.getByLabel('Source').selectOption('whatsapp');
+  await pickOption(form.getByLabel('Source'), /WhatsApp/);
   await form.getByLabel('Condition / reason').fill('Neck pain after long drives');
   await form.getByRole('button', { name: 'Save' }).click();
 

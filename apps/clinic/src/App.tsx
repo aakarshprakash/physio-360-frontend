@@ -16,6 +16,8 @@ const page = (loader: () => Promise<Record<string, unknown>>, name: string) =>
 
 const LoginPage = page(() => import('./routes/auth/LoginPage'), 'LoginPage');
 const SignupPage = page(() => import('./routes/auth/SignupPage'), 'SignupPage');
+const NewAppointmentPage = page(() => import('./routes/appointments/NewAppointmentPage'), 'NewAppointmentPage');
+const NewPatientPage = page(() => import('./routes/patients/NewPatientPage'), 'NewPatientPage');
 const WelcomePage = page(() => import('./routes/welcome/WelcomePage'), 'WelcomePage');
 const ForgotPasswordPage = page(() => import('./routes/auth/ForgotPasswordPage'), 'ForgotPasswordPage');
 const ResetPasswordPage = page(() => import('./routes/auth/ResetPasswordPage'), 'ResetPasswordPage');
@@ -115,7 +117,9 @@ const router = createBrowserRouter([
     children: [
       { index: true, element: <DashboardPage /> },
       { path: 'welcome', element: <WelcomePage /> },
+      { path: 'appointments/new', element: <RequirePermission any={['appointments.manage']}><NewAppointmentPage /></RequirePermission> },
       { path: 'appointments', element: <RequirePermission any={['appointments.view']}><CalendarPage /></RequirePermission> },
+      { path: 'patients/new', element: <RequirePermission any={['patients.manage']}><NewPatientPage /></RequirePermission> },
       { path: 'patients', element: <RequirePermission any={['patients.view']}><PatientsPage /></RequirePermission> },
       { path: 'patients/:patientId', element: <RequirePermission any={['patients.view']}><PatientPage /></RequirePermission> },
       { path: 'enquiries', element: <RequirePermission any={['enquiries.manage']}><EnquiriesPage /></RequirePermission> },

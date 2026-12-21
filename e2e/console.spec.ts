@@ -1,5 +1,5 @@
 import { expect, test } from '@playwright/test';
-import { consolePassword, signInConsole, totp } from './helpers';
+import { consolePassword, signInConsole, totp, pickOption } from './helpers';
 
 test('every later console sign-in asks for a code from the same app', async ({ page }) => {
   const secret = await signInConsole(page); // sets the app up
@@ -24,7 +24,7 @@ test('SYSNAC operator provisions a new clinic', async ({ page }) => {
   await page.getByRole('button', { name: 'New clinic' }).click();
   const dialog = page.getByRole('dialog', { name: 'Provision a new clinic' });
   await dialog.getByLabel('Clinic name').fill('Muscat Motion Physio');
-  await dialog.getByLabel('Country').selectOption('OM');
+  await pickOption(dialog.getByLabel('Country'), /Oman/);
   await dialog.getByLabel('Branch code').fill('MCT');
   await dialog.getByLabel('Owner name').fill('Dr. Salim');
   await dialog.getByLabel('Owner email').fill('salim@motion.test');

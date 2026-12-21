@@ -1,5 +1,5 @@
 import AxeBuilder from '@axe-core/playwright';
-import { expect, type Page } from '@playwright/test';
+import { expect, type Locator, type Page } from '@playwright/test';
 import { execSync } from 'node:child_process';
 import { createHmac } from 'node:crypto';
 import { backendEnv, URLS } from '../playwright.config';
@@ -76,4 +76,10 @@ export async function expectAccessible(page: Page, label: string) {
     blocking.map((v) => `${v.id} (${v.impact}): ${v.help} -> ${v.nodes.slice(0, 3).map((n) => n.target.join(' ')).join(' | ')}`),
     `Accessibility violations on ${label}`,
   ).toEqual([]);
+}
+
+/** Pick an option in the searchable dropdown (it replaced the native <select>). */
+export async function pickOption(trigger: Locator, option: string | RegExp): Promise<void> {
+  await trigger.click();
+  await trigger.page().getByRole('option', { name: option }).first().click();
 }

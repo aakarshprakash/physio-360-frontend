@@ -1,5 +1,5 @@
 import { expect, test, type Page } from '@playwright/test';
-import { nextWeekday, signInClinic, STAFF, URLS } from './helpers';
+import { nextWeekday, signInClinic, STAFF, URLS, pickOption } from './helpers';
 
 async function registerPatient(page: Page, first: string, phone: string) {
   await page.goto(`${URLS.clinic}/patients?new=1`);
@@ -18,7 +18,7 @@ test('front desk registers a patient, books a free slot, and double-booking is r
   await registerPatient(page, 'Meera', '+91 90000 11111');
   await page.getByRole('button', { name: 'New appointment' }).click();
   let dialog = page.getByRole('dialog', { name: 'New Appointment' });
-  await dialog.getByLabel('Physiotherapist').selectOption({ label: 'Dr. Arjun Menon' });
+  await pickOption(dialog.getByLabel('Physiotherapist'), 'Dr. Arjun Menon');
   await dialog.getByLabel('Date').fill(date);
 
   // Take the first slot the server offers.
@@ -33,10 +33,10 @@ test('front desk registers a patient, books a free slot, and double-booking is r
   await registerPatient(page, 'Ravi', '+91 90000 22222');
   await page.getByRole('button', { name: 'New appointment' }).click();
   dialog = page.getByRole('dialog', { name: 'New Appointment' });
-  await dialog.getByLabel('Physiotherapist').selectOption({ label: 'Dr. Arjun Menon' });
+  await pickOption(dialog.getByLabel('Physiotherapist'), 'Dr. Arjun Menon');
   await dialog.getByLabel('Date').fill(date);
   await expect(dialog.getByRole('button', { name: time, exact: true })).toHaveCount(0); // no longer offered
-  await dialog.getByLabel('Start time').selectOption({ label: `${time} ·` });
+  await pickOption(dialog.getByLabel('Start time'), `${time} ·`);
   await dialog.getByRole('button', { name: 'Book appointment' }).click();
   await expect(dialog.getByText('That time is not available')).toBeVisible();
   await expect(dialog.getByText(/already has an appointment/)).toBeVisible();

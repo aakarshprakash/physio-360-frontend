@@ -28,7 +28,8 @@ describe('SmtpForm', () => {
   it('keeps the saved password when the field is left empty', async () => {
     const on = handlers();
     render(<SmtpForm saved={saved} canTest labels={labels} {...on} />);
-    await userEvent.selectOptions(screen.getByLabelText(/^Port/), '465');
+    await userEvent.click(screen.getByLabelText(/^Port/));
+    await userEvent.click(screen.getByRole('option', { name: /465/ }));
     await userEvent.click(screen.getByRole('button', { name: 'Save' }));
     expect(on.onSave).toHaveBeenCalledWith({ ...saved, port: 465, password: null });
   });

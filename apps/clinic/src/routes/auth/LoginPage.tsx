@@ -8,6 +8,7 @@ import { useTranslation } from 'react-i18next';
 import { Link, useNavigate, useSearchParams } from 'react-router';
 import { z } from 'zod';
 import { errorMessage } from '../../lib/errors';
+import { useSignupOpen } from '../../lib/hooks';
 import { sessionQueryKey, type Session } from '../../lib/session';
 import { AuthLayout } from './AuthLayout';
 
@@ -19,6 +20,7 @@ export function LoginPage() {
   const navigate = useNavigate();
   const [params] = useSearchParams();
   const queryClient = useQueryClient();
+  const signupOpen = useSignupOpen();
   const [error, setError] = useState<string | null>(null);
 
   const form = useForm<Values>({ resolver: zodResolver(schema), defaultValues: { email: '', password: '', remember: false } });
@@ -60,12 +62,14 @@ export function LoginPage() {
         <Button type="submit" size="lg" className="w-full" loading={form.formState.isSubmitting}>
           {t('auth.submit')}
         </Button>
-        <p className="border-t border-border pt-4 text-center text-sm text-fg-muted">
-          {t('signup.newClinic')}{' '}
-          <Link to="/signup" className="font-semibold text-primary hover:underline">
-            {t('signup.cta')}
-          </Link>
-        </p>
+        {signupOpen && (
+          <p className="border-t border-border pt-4 text-center text-sm text-fg-muted">
+            {t('signup.newClinic')}{' '}
+            <Link to="/signup" className="font-semibold text-primary hover:underline">
+              {t('signup.cta')}
+            </Link>
+          </p>
+        )}
       </form>
     </AuthLayout>
   );

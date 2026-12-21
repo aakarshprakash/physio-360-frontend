@@ -1,5 +1,5 @@
 import { api, unwrap, type Enquiry, type PatientSummary } from '@physio/api';
-import { Alert, Avatar, Badge, Button, ConfirmDialog, DetailList, Dialog, DialogContent, Field, Input, PageLoader, Segmented, SheetContent, Textarea, toast } from '@physio/ui';
+import { Alert, Avatar, Badge, Button, ConfirmDialog, DetailList, Dialog, DialogContent, Field, Input, PageLoader, Segmented, Select, SheetContent, Textarea, toast } from '@physio/ui';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { CalendarPlus, CheckCircle2, Mail, MessageCircle, NotebookPen, Pencil, Phone, RotateCcw, UserCheck, XCircle } from 'lucide-react';
 import { useState } from 'react';
@@ -280,10 +280,10 @@ function ConvertDialog({ enquiry, matches, onClose, onDone }: { enquiry: Enquiry
                 <Input type="date" value={form.date_of_birth} onChange={(e) => setForm({ ...form, date_of_birth: e.target.value })} />
               </Field>
               <Field label={t('patients.gender')}>
-                <select className="h-10 rounded-lg border border-border-strong bg-surface px-3 text-sm" value={form.gender} onChange={(e) => setForm({ ...form, gender: e.target.value })}>
+                <Select value={form.gender} onChange={(e) => setForm({ ...form, gender: e.target.value })}>
                   <option value="">—</option>
                   {['male', 'female', 'other', 'undisclosed'].map((g) => <option key={g} value={g}>{t(`common:gender.${g}`)}</option>)}
-                </select>
+                </Select>
               </Field>
             </div>
           )}
