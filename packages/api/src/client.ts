@@ -66,6 +66,7 @@ export function ensureCsrfCookie(force = false): Promise<void> {
 }
 
 const UNSAFE = new Set(['POST', 'PUT', 'PATCH', 'DELETE']);
+const unsent = new WeakMap<Request, Request>();
 
 const csrfMiddleware: Middleware = {
   async onRequest({ request }) {
@@ -75,6 +76,7 @@ const csrfMiddleware: Middleware = {
       await ensureCsrfCookie();
       const token = readCookie('XSRF-TOKEN');
       if (token) request.headers.set('X-XSRF-TOKEN', token);
+      unsent.set(request, request.clone()); // sending consumes the body, so a 419 retry needs its own copy
     }
     return request;
   },
@@ -103,14 +105,14 @@ export function apiErrorFrom(response: Response, parsed: unknown): ApiError {
 }
 
 const errorMiddleware: Middleware = {
-  async onResponse({ request, response }) {
-    if (response.status === 419 && !request.headers.has('X-Retried')) {
+  async onResponse({ request, response: first }) {
+    let response = first;
+    const retry = unsent.get(request);
+    if (response.status === 419 && retry) {
       await ensureCsrfCookie(true);
-      const retry = new Request(request, { headers: new Headers(request.headers) });
-      retry.headers.set('X-Retried', '1');
       const token = readCookie('XSRF-TOKEN');
       if (token) retry.headers.set('X-XSRF-TOKEN', token);
-      return fetch(retry);
+      response = await fetch(retry);
     }
     if (response.status === 401) {
       const error = await toApiError(response);

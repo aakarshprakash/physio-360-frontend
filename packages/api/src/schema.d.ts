@@ -4,6 +4,22 @@
  */
 
 export interface paths {
+    "/settings/clinic/closure": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["clinicClosure.show"];
+        put?: never;
+        post: operations["clinicClosure.store"];
+        delete: operations["clinicClosure.destroy"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/patient/me": {
         parameters: {
             query?: never;
@@ -391,7 +407,28 @@ export interface paths {
         };
         get?: never;
         put?: never;
+        /**
+         * First step: email and password. Signs nobody in; the answer says whether to ask for a code
+         *     ("required") or to show the authenticator app setup first ("setup", with the secret and its QR code)
+         */
         post: operations["platform.login"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/platform/auth/two-factor": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Second step: the code from the authenticator app signs the operator in */
+        post: operations["platform.twoFactor"];
         delete?: never;
         options?: never;
         head?: never;
@@ -490,6 +527,254 @@ export interface paths {
         get: operations["platform.showTenant"];
         put: operations["platform.updateTenant"];
         post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/platform/plans": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["platformSubscription.plans"];
+        put?: never;
+        post: operations["platformSubscription.storePlan"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/platform/plans/{plan}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /** Price and limit changes apply to new terms and renewals, not to terms already running */
+        put: operations["platformSubscription.updatePlan"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/platform/addons": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["platformSubscription.addons"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/platform/addons/{addon}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /** Price, unit and availability of an add-on. A price change applies to new purchases and renewals, not terms already running */
+        put: operations["platformSubscription.updateAddon"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/platform/tenants/{tenant}/billing": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** A clinic's standing, usage against its limits, term history and payments */
+        get: operations["platformSubscription.billing"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/platform/tenants/{tenant}/subscription": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Assign a plan, or change it. Without dates it starts today and runs one billing cycle */
+        post: operations["platformSubscription.subscribe"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/platform/tenants/{tenant}/subscription/renew": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["platformSubscription.renew"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/platform/tenants/{tenant}/payments": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Record money received. It does not change the subscription dates */
+        post: operations["platformSubscription.storePayment"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/platform/payments/{payment}/void": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Mark a payment as entered in error. It stays on record */
+        post: operations["platformSubscription.voidPayment"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/platform/orders": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["platformOrder.index"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/platform/orders/{order}/approve": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** The money has arrived: start or extend the clinic's plan and record the payment */
+        post: operations["platformOrder.approve"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/platform/orders/{order}/reject": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["platformOrder.reject"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/platform/payment-details": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["platformOrder.paymentDetails"];
+        put: operations["platformOrder.updatePaymentDetails"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/platform/email": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["platformEmail.show"];
+        put: operations["platformEmail.update"];
+        post?: never;
+        delete: operations["platformEmail.destroy"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/platform/email/test": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Send a test email to the signed-in operator */
+        post: operations["platformEmail.test"];
         delete?: never;
         options?: never;
         head?: never;
@@ -710,7 +995,7 @@ export interface paths {
         put?: never;
         /**
          * @description ⚠️ Cannot generate request documentation: Cannot evaluate validation rules (1 evaluators failed):
-         *       [NodeRulesEvaluator] Cannot access private constant App\Http\Controllers\Api\Staff\AttendanceController::LOCATION_RULES (at D:\physio-360\backend\vendor\dedoc\scramble\src\Support\OperationExtensions\RulesEvaluator\ConstFetchEvaluator.php:42)
+         *       [NodeRulesEvaluator] Cannot access private constant App\Http\Controllers\Api\Staff\AttendanceController::LOCATION_RULES (at D:\physio-360\physio-360-backend\vendor\dedoc\scramble\src\Support\OperationExtensions\RulesEvaluator\ConstFetchEvaluator.php:42)
          */
         post: operations["attendance.checkIn"];
         delete?: never;
@@ -730,7 +1015,7 @@ export interface paths {
         put?: never;
         /**
          * @description ⚠️ Cannot generate request documentation: Cannot evaluate validation rules (1 evaluators failed):
-         *       [NodeRulesEvaluator] Cannot access private constant App\Http\Controllers\Api\Staff\AttendanceController::LOCATION_RULES (at D:\physio-360\backend\vendor\dedoc\scramble\src\Support\OperationExtensions\RulesEvaluator\ConstFetchEvaluator.php:42)
+         *       [NodeRulesEvaluator] Cannot access private constant App\Http\Controllers\Api\Staff\AttendanceController::LOCATION_RULES (at D:\physio-360\physio-360-backend\vendor\dedoc\scramble\src\Support\OperationExtensions\RulesEvaluator\ConstFetchEvaluator.php:42)
          */
         post: operations["attendance.checkOut"];
         delete?: never;
@@ -785,6 +1070,43 @@ export interface paths {
         put?: never;
         /** Mobile app sign-in: returns a bearer token (send as "Authorization: Bearer …") */
         post: operations["auth.token"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/auth/signup": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Start a free trial, step one: emails a code to the owner. Send the same form again for a new code.
+         *     The answer is the same for an address that already has an account. Call GET /sanctum/csrf-cookie first
+         */
+        post: operations["auth.signup"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/auth/signup/verify": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Start a free trial, step two: the emailed code creates the clinic with its owner and signs them in */
+        post: operations["auth.verifySignup"];
         delete?: never;
         options?: never;
         head?: never;
@@ -1278,6 +1600,23 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/treatment-options": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Treatments to offer as quick choices: the common list plus this clinic's own recent ones */
+        get: operations["clinical.treatmentOptions"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/consultations": {
         parameters: {
             query?: never;
@@ -1335,7 +1674,7 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        /** CSV export of daily figures */
+        /** Daily figures for a date range as CSV, Excel or PDF (?format=csv|xlsx|pdf) */
         get: operations["report.exportSummary"];
         put?: never;
         post?: never;
@@ -1973,6 +2312,26 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/patients/{patient}/erase": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Erase a patient's personal data on request (irreversible). Owners and admins only.
+         *     Typing the patient's MRN confirms it is the right person
+         */
+        post: operations["patient.erase"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/patients/{patient}/portal-invite": {
         parameters: {
             query?: never;
@@ -2018,6 +2377,22 @@ export interface paths {
         };
         /** Everything that happened to the patient, newest first, filtered to what the viewer may see */
         get: operations["staff.patientTimeline"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/patients/{patient}/journey": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["staff.patientJourney"];
         put?: never;
         post?: never;
         delete?: never;
@@ -2254,6 +2629,88 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/subscription": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["subscription.show"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/subscription/quote": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Price, dates and an itemised total before paying */
+        post: operations["subscription.quote"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/subscription/orders": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["subscription.order"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/subscription/orders/{order}/refresh": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Re-check an online payment after returning from the payment page */
+        post: operations["subscription.refresh"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/subscription/orders/{order}/cancel": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["subscription.cancel"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/settings/clinic": {
         parameters: {
             query?: never;
@@ -2282,6 +2739,59 @@ export interface paths {
         /** Letterhead logo used on invoices, receipts and the public booking page */
         post: operations["settings.uploadLogo"];
         delete: operations["settings.deleteLogo"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/settings/email": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["clinicEmail.show"];
+        put: operations["clinicEmail.update"];
+        post?: never;
+        delete: operations["clinicEmail.destroy"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/settings/email/test": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Send a test email to whoever asks, through the saved mail server */
+        post: operations["clinicEmail.test"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/settings/booking-qr": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * QR code (SVG) for the clinic's booking link, for posters, reception
+         *     desks and social media. Only links to this clinic's booking page
+         */
+        get: operations["settings.bookingQr"];
+        put?: never;
+        post?: never;
+        delete?: never;
         options?: never;
         head?: never;
         patch?: never;
@@ -2807,6 +3317,40 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/webhooks/sysnac-razorpay": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** SYSNAC's own Razorpay account: a clinic paid for its plan online */
+        post: operations["webhook.subscription"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/webhooks/upi-gateway": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** SYSNAC's UPI Gateway: a clinic paid for its plan by UPI */
+        post: operations["webhook.upiGateway"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
 }
 export type webhooks = Record<string, never>;
 export interface components {
@@ -2834,17 +3378,19 @@ export interface components {
                 count?: number | null;
                 /** Format: date */
                 until?: string | null;
-            };
+            } | null;
             /** @enum {string} */
             on_conflict?: "fail" | "skip";
         };
         /** AppointmentResource */
         AppointmentResource: {
             id: number;
-            status: string;
-            type: string;
-            starts_at: string;
-            ends_at: string;
+            /** @enum {string} */
+            status: "scheduled" | "confirmed" | "checked_in" | "in_progress" | "completed" | "cancelled" | "no_show";
+            /** @enum {string} */
+            type: "clinic" | "home_visit" | "telehealth";
+            starts_at: string | null;
+            ends_at: string | null;
             local_start: string;
             local_end: string;
             timezone: string;
@@ -2875,11 +3421,11 @@ export interface components {
             notes: string | null;
             booked_via: string;
             cancellation_reason: string | null;
-            checked_in_at: string;
-            completed_at: string;
-            cancelled_at: string;
+            checked_in_at: string | null;
+            completed_at: string | null;
+            cancelled_at: string | null;
             allowed_transitions: unknown[];
-            created_at: string;
+            created_at: string | null;
         };
         /**
          * AppointmentStatus
@@ -2900,7 +3446,7 @@ export interface components {
                 id: number;
                 name: string;
             };
-            assessed_at: string;
+            assessed_at: string | null;
             chief_complaint: string;
             history: string | null;
             pain_score: number | null;
@@ -2908,8 +3454,9 @@ export interface components {
             findings: unknown[] | string;
             diagnosis: string | null;
             goals: string | null;
-            status: string;
-            signed_at: string;
+            /** @enum {string} */
+            status: "draft" | "signed";
+            signed_at: string | null;
         };
         /**
          * AttendanceStatus
@@ -2928,8 +3475,13 @@ export interface components {
             old_values: unknown[] | null;
             new_values: unknown[] | null;
             ip_address: string | null;
-            created_at: string;
+            created_at: string | null;
         };
+        /**
+         * BillingCycle
+         * @enum {string}
+         */
+        BillingCycle: "monthly" | "yearly";
         /** BranchResource */
         BranchResource: {
             id: number;
@@ -2950,6 +3502,15 @@ export interface components {
             id: number;
             patient_id: number;
             appointment_id: number | null;
+            treatment_plan_id: number | null;
+            treatment_plan?: {
+                id: number;
+                title: string;
+                planned_sessions: number;
+            } | null;
+            /** @description Position of this session within its plan (1 = first). */
+            session_number: unknown;
+            treatments: unknown[];
             author?: {
                 id: number;
                 name: string;
@@ -2959,17 +3520,18 @@ export interface components {
             assessment: string | null;
             plan: string | null;
             pain_score: number | null;
-            status: string;
-            signed_at: string;
+            /** @enum {string} */
+            status: "draft" | "signed";
+            signed_at: string | null;
             content_hash: string | null;
             addenda?: {
                 id: number;
                 body: string;
                 author: string;
-                created_at: string;
+                created_at: string | null;
             }[];
-            created_at: string;
-            updated_at: string;
+            created_at: string | null;
+            updated_at: string | null;
         };
         /** ConsentSignatureResource */
         ConsentSignatureResource: {
@@ -2983,7 +3545,7 @@ export interface components {
             signed_via: string;
             witness?: string | null;
             content_hash: string;
-            signed_at: string;
+            signed_at: string | null;
         };
         /** ConsentTemplateResource */
         ConsentTemplateResource: {
@@ -3010,7 +3572,7 @@ export interface components {
             mime: string;
             size: number;
             uploaded_by?: string | null;
-            created_at: string;
+            created_at: string | null;
         };
         /** EnquiryResource */
         EnquiryResource: {
@@ -3027,21 +3589,22 @@ export interface components {
             } | null;
             message: string | null;
             preferred_contact_time: string | null;
-            status: string;
+            /** @enum {string} */
+            status: "new" | "contacted" | "follow_up" | "converted" | "lost";
             lost_reason: string | null;
             assignee?: {
                 id: number;
                 name: string;
             } | null;
-            next_follow_up_at: string;
-            is_overdue: string;
-            last_contacted_at: string;
+            next_follow_up_at: string | null;
+            is_overdue: boolean;
+            last_contacted_at: string | null;
             converted_patient?: {
                 id: number;
                 full_name: string;
                 mrn: string;
             } | null;
-            converted_at: string;
+            converted_at: string | null;
             allowed_transitions: unknown[];
             activities?: {
                 id: number;
@@ -3049,9 +3612,9 @@ export interface components {
                 body: string | null;
                 meta: unknown[] | null;
                 user: string | null;
-                created_at: string;
+                created_at: string | null;
             }[];
-            created_at: string;
+            created_at: string | null;
         };
         /**
          * EnquiryStatus
@@ -3088,7 +3651,7 @@ export interface components {
             };
             rating: number;
             comment: string | null;
-            created_at: string;
+            created_at: string | null;
         };
         /**
          * Gender
@@ -3133,7 +3696,8 @@ export interface components {
         InvoiceResource: {
             id: number;
             number: string | null;
-            status: string;
+            /** @enum {string} */
+            status: "draft" | "posted" | "void" | "credited";
             /** @enum {string|null} */
             payment_status: "partially_paid" | "unpaid" | "paid" | null;
             currency: string;
@@ -3143,8 +3707,8 @@ export interface components {
                 full_name: string;
                 mrn: string;
             };
-            issue_date: string;
-            due_date: string;
+            issue_date: string | null;
+            due_date: string | null;
             subtotal_minor: number;
             discount_minor: number;
             tax_minor: number;
@@ -3158,9 +3722,9 @@ export interface components {
             claim_reference: string | null;
             notes: string | null;
             void_reason: string | null;
-            posted_at: string;
-            voided_at: string;
-            created_at: string;
+            posted_at: string | null;
+            voided_at: string | null;
+            created_at: string | null;
             items?: {
                 id: number;
                 service_id: number | null;
@@ -3180,7 +3744,7 @@ export interface components {
                 number: string;
                 amount_minor: number;
                 reason: string;
-                issued_at: string;
+                issued_at: string | null;
             }[];
         };
         /**
@@ -3205,18 +3769,19 @@ export interface components {
                 color: string;
                 is_paid: boolean;
             };
-            start_date: string;
-            end_date: string;
+            start_date: string | null;
+            end_date: string | null;
             half_day: string | null;
             days: number;
             reason: string | null;
-            status: string;
+            /** @enum {string} */
+            status: "pending" | "approved" | "rejected" | "cancelled";
             decided_by?: string | null;
-            decided_at: string;
+            decided_at: string | null;
             decision_note: string | null;
             /** @description Blocking appointments the practitioner has in the range (pending requests only). */
             conflicting_appointments?: number;
-            created_at: string;
+            created_at: string | null;
         };
         /**
          * LeaveStatus
@@ -3232,12 +3797,14 @@ export interface components {
         /** MessageResource */
         MessageResource: {
             id: number;
-            channel: string;
+            /** @enum {string} */
+            channel: "sms" | "whatsapp" | "email";
             purpose: string;
             recipient: string;
             subject: string | null;
             body: string;
-            status: string;
+            /** @enum {string} */
+            status: "queued" | "sent" | "delivered" | "failed" | "manual";
             provider: string | null;
             error: string | null;
             patient?: {
@@ -3253,8 +3820,8 @@ export interface components {
             sent_by?: string | null;
             /** @description Prefilled WhatsApp / SMS link for "manual" messages. */
             share_url: string;
-            sent_at: string;
-            created_at: string;
+            sent_at: string | null;
+            created_at: string | null;
         };
         /**
          * MessageStatus
@@ -3267,7 +3834,8 @@ export interface components {
             id: number;
             name: string;
             purpose: string;
-            channel: string;
+            /** @enum {string} */
+            channel: "sms" | "whatsapp" | "email";
             subject: string | null;
             body: string;
             locale: string;
@@ -3290,7 +3858,8 @@ export interface components {
             mrn: string;
             full_name: string;
             age: string | null;
-            gender: string | null;
+            /** @enum {string|null} */
+            gender: "male" | "female" | "other" | "undisclosed" | null;
             phone: string | null;
             city: string | null;
             status: string;
@@ -3301,7 +3870,7 @@ export interface components {
             } | null;
             last_visit_at: string | null;
             next_visit_at: string | null;
-            created_at: string;
+            created_at: string | null;
         };
         /** PatientPackageResource */
         PatientPackageResource: {
@@ -3311,16 +3880,18 @@ export interface components {
             invoice_id: number | null;
             sessions_total: number;
             sessions_remaining: number;
-            purchased_on: string;
-            expires_on: string;
-            status: string;
+            purchased_on: string | null;
+            expires_on: string | null;
+            /** @enum {string} */
+            status: "active" | "exhausted" | "expired" | "cancelled";
             ledger?: {
                 id: number;
-                entry_type: string;
+                /** @enum {string} */
+                entry_type: "purchase_credit" | "session_debit" | "expiry_debit" | "cancel_debit" | "adjustment";
                 sessions: number;
                 appointment_id: number | null;
                 note: string | null;
-                created_at: string;
+                created_at: string | null;
             }[];
         };
         /** PatientRequest */
@@ -3344,6 +3915,10 @@ export interface components {
             notes?: string | null;
             /** @enum {string|null} */
             preferred_language?: "en" | "ar" | "hi" | "ml" | "ta" | null;
+            consent_given?: boolean;
+            /** @description the patient has been given the privacy notice and agrees */
+            messaging_opted_out?: boolean;
+            /** @description the patient does not want SMS / WhatsApp / email from the clinic */
             primary_branch_id: number;
             primary_practitioner_id?: number | null;
             /** @enum {string} */
@@ -3356,9 +3931,10 @@ export interface components {
             first_name: string;
             last_name: string | null;
             full_name: string;
-            date_of_birth: string;
+            date_of_birth: string | null;
             age: string | null;
-            gender: string | null;
+            /** @enum {string|null} */
+            gender: "male" | "female" | "other" | "undisclosed" | null;
             phone: string | null;
             email: string | null;
             address: string | null;
@@ -3368,6 +3944,10 @@ export interface components {
             emergency_contact_name: string | null;
             emergency_contact_phone: string | null;
             preferred_language: string;
+            privacy_consent_at: string | null;
+            privacy_notice_version: string | null;
+            messaging_opted_out_at: string | null;
+            erased_at: string | null;
             medical_history?: string | null;
             allergies?: string | null;
             notes: string | null;
@@ -3379,7 +3959,7 @@ export interface components {
             status: string;
             portal_enabled: boolean;
             photo_url: string | null;
-            created_at: string;
+            created_at: string | null;
         };
         /**
          * PaymentMethod
@@ -3398,10 +3978,11 @@ export interface components {
             type: string;
             receipt_number: string | null;
             amount_minor: number;
-            method: string;
+            /** @enum {string} */
+            method: "cash" | "card" | "upi" | "bank_transfer" | "insurance" | "online";
             reference: string | null;
             gateway: string | null;
-            received_at: string;
+            received_at: string | null;
             received_by?: string | null;
             notes: string | null;
         };
@@ -3409,7 +3990,8 @@ export interface components {
         PayrollRunResource: {
             id: number;
             period: string;
-            status: string;
+            /** @enum {string} */
+            status: "draft" | "finalized" | "paid";
             currency_code: string;
             working_days: number;
             total_gross_minor: number;
@@ -3417,16 +3999,17 @@ export interface components {
             total_net_minor: number;
             payslips_count?: number;
             payslips?: components["schemas"]["PayslipResource"][];
-            finalized_at: string;
-            paid_at: string;
-            created_at: string;
+            finalized_at: string | null;
+            paid_at: string | null;
+            created_at: string | null;
         };
         /** PayslipResource */
         PayslipResource: {
             id: number;
             payroll_run_id: number;
             period?: string;
-            run_status?: string;
+            /** @enum {string} */
+            run_status?: "draft" | "finalized" | "paid";
             user?: {
                 id: number;
                 name: string;
@@ -3478,7 +4061,7 @@ export interface components {
             };
             assessment_id: number | null;
             treatment_plan_id: number | null;
-            issued_on: string;
+            issued_on: string | null;
             diagnosis: string | null;
             modalities: {
                 name: string;
@@ -3493,15 +4076,15 @@ export interface components {
             }[];
             advice: string | null;
             precautions: string | null;
-            review_on: string;
+            review_on: string | null;
             can_edit: boolean;
-            created_at: string;
+            created_at: string | null;
         };
         /** ProgressEntryResource */
         ProgressEntryResource: {
             id: number;
             treatment_plan_id: number | null;
-            recorded_on: string;
+            recorded_on: string | null;
             pain_score: number | null;
             function_score: number | null;
             measure: string | null;
@@ -3541,20 +4124,21 @@ export interface components {
             subject: string;
             category: string;
             priority: string;
-            status: string;
+            /** @enum {string} */
+            status: "open" | "in_progress" | "waiting_on_clinic" | "resolved" | "closed";
             created_by?: string;
             last_reply_by: string;
-            last_reply_at: string;
-            resolved_at: string;
+            last_reply_at: string | null;
+            resolved_at: string | null;
             messages_count?: number;
             messages?: {
                 id: number;
                 author_type: string;
                 author_name: string;
                 body: string;
-                created_at: string;
+                created_at: string | null;
             }[];
-            created_at: string;
+            created_at: string | null;
         };
         /**
          * SupportTicketStatus
@@ -3574,7 +4158,8 @@ export interface components {
             country_code: string;
             timezone: string;
             locale: string;
-            status: string;
+            /** @enum {string} */
+            status: "active" | "suspended" | "closed";
             plan: string;
             logo_url: string | null;
             currency: {
@@ -3628,7 +4213,7 @@ export interface components {
          * TenantStatus
          * @enum {string}
          */
-        TenantStatus: "active" | "suspended";
+        TenantStatus: "active" | "suspended" | "closed";
         /** TreatmentPlanResource */
         TreatmentPlanResource: {
             id: number;
@@ -3644,15 +4229,20 @@ export interface components {
             title: string;
             diagnosis: string | null;
             goals: string | null;
-            start_date: string;
+            start_date: string | null;
             duration_weeks: number;
             frequency_per_week: number;
+            planned_sessions: number;
+            sessions_done?: number;
+            completed_on: string | null;
+            outcome: string | null;
             current_week: number;
-            status: string;
+            /** @enum {string} */
+            status: "draft" | "active" | "completed" | "cancelled";
             notes: string | null;
             exercises_count?: number;
             exercises?: (components["schemas"]["PlanExerciseResource"] & Record<string, never>)[];
-            created_at: string;
+            created_at: string | null;
         };
         /**
          * TreatmentPlanStatus
@@ -3673,7 +4263,7 @@ export interface components {
             locale: string;
             roles?: unknown[];
             branch_ids?: unknown[];
-            last_login_at: string;
+            last_login_at: string | null;
             must_change_password?: boolean;
         };
     };
@@ -3691,6 +4281,18 @@ export interface components {
                     errors: {
                         [key: string]: string[];
                     };
+                };
+            };
+        };
+        /** @description Not found */
+        ModelNotFoundException: {
+            headers: {
+                [name: string]: unknown;
+            };
+            content: {
+                "application/json": {
+                    /** @description Error overview. */
+                    message: string;
                 };
             };
         };
@@ -3718,18 +4320,6 @@ export interface components {
                 };
             };
         };
-        /** @description Not found */
-        ModelNotFoundException: {
-            headers: {
-                [name: string]: unknown;
-            };
-            content: {
-                "application/json": {
-                    /** @description Error overview. */
-                    message: string;
-                };
-            };
-        };
     };
     parameters: never;
     requestBodies: never;
@@ -3743,6 +4333,7 @@ export type AppointmentType = components['schemas']['AppointmentType'];
 export type AssessmentResource = components['schemas']['AssessmentResource'];
 export type AttendanceStatus = components['schemas']['AttendanceStatus'];
 export type AuditLogResource = components['schemas']['AuditLogResource'];
+export type BillingCycle = components['schemas']['BillingCycle'];
 export type BranchResource = components['schemas']['BranchResource'];
 export type ClinicalNoteResource = components['schemas']['ClinicalNoteResource'];
 export type ConsentSignatureResource = components['schemas']['ConsentSignatureResource'];
@@ -3787,11 +4378,139 @@ export type TreatmentPlanResource = components['schemas']['TreatmentPlanResource
 export type TreatmentPlanStatus = components['schemas']['TreatmentPlanStatus'];
 export type UserResource = components['schemas']['UserResource'];
 export type ResponseValidationException = components['responses']['ValidationException'];
+export type ResponseModelNotFoundException = components['responses']['ModelNotFoundException'];
 export type ResponseAuthenticationException = components['responses']['AuthenticationException'];
 export type ResponseAuthorizationException = components['responses']['AuthorizationException'];
-export type ResponseModelNotFoundException = components['responses']['ModelNotFoundException'];
 export type $defs = Record<string, never>;
 export interface operations {
+    "clinicClosure.show": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: {
+                            closed: boolean;
+                            closes_at: string | null;
+                            immediate: boolean;
+                            /** @constant */
+                            grace_days: 30;
+                        };
+                    };
+                };
+            };
+            401: components["responses"]["AuthenticationException"];
+            /** @description Too many requests */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @description Error overview. */
+                        message: string;
+                    };
+                };
+            };
+        };
+    };
+    "clinicClosure.store": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    password: string;
+                    confirm_name: string;
+                };
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: {
+                            closed: boolean;
+                            closes_at: string | null;
+                            immediate: boolean;
+                            /** @constant */
+                            grace_days: 30;
+                        };
+                    };
+                };
+            };
+            401: components["responses"]["AuthenticationException"];
+            422: components["responses"]["ValidationException"];
+            /** @description Too many requests */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @description Error overview. */
+                        message: string;
+                    };
+                };
+            };
+        };
+    };
+    "clinicClosure.destroy": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: {
+                            closed: boolean;
+                            closes_at: string | null;
+                            immediate: boolean;
+                            /** @constant */
+                            grace_days: 30;
+                        };
+                    };
+                };
+            };
+            401: components["responses"]["AuthenticationException"];
+            /** @description Too many requests */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @description Error overview. */
+                        message: string;
+                    };
+                };
+            };
+        };
+    };
     "portal.me": {
         parameters: {
             query?: never;
@@ -3823,6 +4542,18 @@ export interface operations {
                 };
             };
             401: components["responses"]["AuthenticationException"];
+            /** @description Too many requests */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @description Error overview. */
+                        message: string;
+                    };
+                };
+            };
         };
     };
     "portal.catalog": {
@@ -3856,6 +4587,18 @@ export interface operations {
                 };
             };
             401: components["responses"]["AuthenticationException"];
+            /** @description Too many requests */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @description Error overview. */
+                        message: string;
+                    };
+                };
+            };
         };
     };
     "portal.availability": {
@@ -3887,6 +4630,18 @@ export interface operations {
             };
             401: components["responses"]["AuthenticationException"];
             422: components["responses"]["ValidationException"];
+            /** @description Too many requests */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @description Error overview. */
+                        message: string;
+                    };
+                };
+            };
         };
     };
     "portal.appointments": {
@@ -3912,6 +4667,18 @@ export interface operations {
                 };
             };
             401: components["responses"]["AuthenticationException"];
+            /** @description Too many requests */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @description Error overview. */
+                        message: string;
+                    };
+                };
+            };
         };
     };
     "portal.book": {
@@ -3946,6 +4713,18 @@ export interface operations {
             };
             401: components["responses"]["AuthenticationException"];
             422: components["responses"]["ValidationException"];
+            /** @description Too many requests */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @description Error overview. */
+                        message: string;
+                    };
+                };
+            };
         };
     };
     "portal.cancel": {
@@ -3980,6 +4759,18 @@ export interface operations {
             401: components["responses"]["AuthenticationException"];
             404: components["responses"]["ModelNotFoundException"];
             422: components["responses"]["ValidationException"];
+            /** @description Too many requests */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @description Error overview. */
+                        message: string;
+                    };
+                };
+            };
         };
     };
     "portal.treatmentPlans": {
@@ -4002,6 +4793,18 @@ export interface operations {
                 };
             };
             401: components["responses"]["AuthenticationException"];
+            /** @description Too many requests */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @description Error overview. */
+                        message: string;
+                    };
+                };
+            };
         };
     };
     "portal.exerciseProgramPdf": {
@@ -4027,6 +4830,18 @@ export interface operations {
             };
             401: components["responses"]["AuthenticationException"];
             404: components["responses"]["ModelNotFoundException"];
+            /** @description Too many requests */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @description Error overview. */
+                        message: string;
+                    };
+                };
+            };
         };
     };
     "portal.logExercise": {
@@ -4073,6 +4888,18 @@ export interface operations {
             };
             401: components["responses"]["AuthenticationException"];
             422: components["responses"]["ValidationException"];
+            /** @description Too many requests */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @description Error overview. */
+                        message: string;
+                    };
+                };
+            };
         };
     };
     "portal.progress": {
@@ -4095,6 +4922,18 @@ export interface operations {
                 };
             };
             401: components["responses"]["AuthenticationException"];
+            /** @description Too many requests */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @description Error overview. */
+                        message: string;
+                    };
+                };
+            };
         };
     };
     "portal.reportPain": {
@@ -4125,6 +4964,18 @@ export interface operations {
             };
             401: components["responses"]["AuthenticationException"];
             422: components["responses"]["ValidationException"];
+            /** @description Too many requests */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @description Error overview. */
+                        message: string;
+                    };
+                };
+            };
         };
     };
     "portal.invoices": {
@@ -4147,6 +4998,18 @@ export interface operations {
                 };
             };
             401: components["responses"]["AuthenticationException"];
+            /** @description Too many requests */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @description Error overview. */
+                        message: string;
+                    };
+                };
+            };
         };
     };
     "portal.invoicePdf": {
@@ -4172,6 +5035,18 @@ export interface operations {
             };
             401: components["responses"]["AuthenticationException"];
             404: components["responses"]["ModelNotFoundException"];
+            /** @description Too many requests */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @description Error overview. */
+                        message: string;
+                    };
+                };
+            };
         };
     };
     "portal.payInvoice": {
@@ -4200,6 +5075,18 @@ export interface operations {
             };
             401: components["responses"]["AuthenticationException"];
             404: components["responses"]["ModelNotFoundException"];
+            /** @description Too many requests */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @description Error overview. */
+                        message: string;
+                    };
+                };
+            };
         };
     };
     "portal.consents": {
@@ -4225,6 +5112,18 @@ export interface operations {
                 };
             };
             401: components["responses"]["AuthenticationException"];
+            /** @description Too many requests */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @description Error overview. */
+                        message: string;
+                    };
+                };
+            };
         };
     };
     "portal.signConsent": {
@@ -4264,6 +5163,18 @@ export interface operations {
             401: components["responses"]["AuthenticationException"];
             404: components["responses"]["ModelNotFoundException"];
             422: components["responses"]["ValidationException"];
+            /** @description Too many requests */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @description Error overview. */
+                        message: string;
+                    };
+                };
+            };
         };
     };
     "portal.feedback": {
@@ -4296,6 +5207,18 @@ export interface operations {
             };
             401: components["responses"]["AuthenticationException"];
             422: components["responses"]["ValidationException"];
+            /** @description Too many requests */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @description Error overview. */
+                        message: string;
+                    };
+                };
+            };
         };
     };
     "portalAuth.clinic": {
@@ -4319,11 +5242,24 @@ export interface operations {
                             name: string;
                             slug: string;
                             locale: string;
+                            portal_available: string;
                         };
                     };
                 };
             };
             404: components["responses"]["ModelNotFoundException"];
+            /** @description Too many requests */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @description Error overview. */
+                        message: string;
+                    };
+                };
+            };
         };
     };
     "portalAuth.login": {
@@ -4353,6 +5289,18 @@ export interface operations {
                 };
             };
             422: components["responses"]["ValidationException"];
+            /** @description Too many requests */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @description Error overview. */
+                        message: string;
+                    };
+                };
+            };
         };
     };
     "portalAuth.activate": {
@@ -4382,6 +5330,18 @@ export interface operations {
                 };
             };
             422: components["responses"]["ValidationException"];
+            /** @description Too many requests */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @description Error overview. */
+                        message: string;
+                    };
+                };
+            };
         };
     };
     "portalAuth.logout": {
@@ -4405,6 +5365,18 @@ export interface operations {
                 };
             };
             401: components["responses"]["AuthenticationException"];
+            /** @description Too many requests */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @description Error overview. */
+                        message: string;
+                    };
+                };
+            };
         };
     };
     "publicEnquiry.store": {
@@ -4427,6 +5399,9 @@ export interface operations {
                     message?: string | null;
                     preferred_contact_time?: string | null;
                     branch_code?: string | null;
+                    /** @enum {unknown} */
+                    consent?: "yes" | "on" | "1" | 1 | "true" | true;
+                    /** @description agreement to the clinic's privacy notice */
                     website?: string | null;
                 };
             };
@@ -4443,8 +5418,35 @@ export interface operations {
                     };
                 };
             };
+            /** @description An error */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /**
+                         * @description Error overview.
+                         * @example This form is unavailable at the moment. Please call the clinic.
+                         */
+                        message: string;
+                    };
+                };
+            };
             404: components["responses"]["ModelNotFoundException"];
             422: components["responses"]["ValidationException"];
+            /** @description Too many requests */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @description Error overview. */
+                        message: string;
+                    };
+                };
+            };
         };
     };
     "publicBooking.show": {
@@ -4464,6 +5466,18 @@ export interface operations {
                 };
                 content: {
                     "application/json": Record<string, never>;
+                };
+            };
+            /** @description Too many requests */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @description Error overview. */
+                        message: string;
+                    };
                 };
             };
         };
@@ -4492,6 +5506,9 @@ export interface operations {
                     age?: number | null;
                     message?: string | null;
                     source?: string | null;
+                    /** @enum {unknown} */
+                    consent?: "yes" | "on" | "1" | 1 | "true" | true;
+                    /** @description agreement to the clinic's privacy notice */
                     website?: string | null;
                 };
             };
@@ -4505,7 +5522,34 @@ export interface operations {
                     "application/json": Record<string, never>;
                 };
             };
+            /** @description An error */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /**
+                         * @description Error overview.
+                         * @example Online booking is unavailable at the moment. Please call the clinic.
+                         */
+                        message: string;
+                    };
+                };
+            };
             422: components["responses"]["ValidationException"];
+            /** @description Too many requests */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @description Error overview. */
+                        message: string;
+                    };
+                };
+            };
         };
     };
     "publicBooking.slots": {
@@ -4533,6 +5577,18 @@ export interface operations {
                 };
             };
             422: components["responses"]["ValidationException"];
+            /** @description Too many requests */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @description Error overview. */
+                        message: string;
+                    };
+                };
+            };
         };
     };
     "publicBooking.logo": {
@@ -4556,6 +5612,18 @@ export interface operations {
                 };
             };
             404: components["responses"]["ModelNotFoundException"];
+            /** @description Too many requests */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @description Error overview. */
+                        message: string;
+                    };
+                };
+            };
         };
     };
     "platform.login": {
@@ -4582,6 +5650,54 @@ export interface operations {
                 content: {
                     "application/json": {
                         data: {
+                            /** @constant */
+                            two_factor: "setup";
+                            secret: string | null;
+                            qr: string;
+                        } | {
+                            /** @constant */
+                            two_factor: "required";
+                        };
+                    };
+                };
+            };
+            422: components["responses"]["ValidationException"];
+            /** @description Too many requests */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @description Error overview. */
+                        message: string;
+                    };
+                };
+            };
+        };
+    };
+    "platform.twoFactor": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    code: string;
+                };
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: {
                             id: number;
                             name: string;
                             email: string;
@@ -4590,6 +5706,18 @@ export interface operations {
                 };
             };
             422: components["responses"]["ValidationException"];
+            /** @description Too many requests */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @description Error overview. */
+                        message: string;
+                    };
+                };
+            };
         };
     };
     "platform.logout": {
@@ -4613,6 +5741,18 @@ export interface operations {
                 };
             };
             401: components["responses"]["AuthenticationException"];
+            /** @description Too many requests */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @description Error overview. */
+                        message: string;
+                    };
+                };
+            };
         };
     };
     "platform.me": {
@@ -4639,6 +5779,18 @@ export interface operations {
                 };
             };
             401: components["responses"]["AuthenticationException"];
+            /** @description Too many requests */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @description Error overview. */
+                        message: string;
+                    };
+                };
+            };
         };
     };
     "platform.metrics": {
@@ -4663,13 +5815,28 @@ export interface operations {
                             staff_total: number;
                             patients_total: number;
                             appointments_30d: number;
-                            by_plan: unknown[];
+                            by_plan: {
+                                [key: string]: number;
+                            };
+                            pending_orders: number;
                             by_country: unknown[];
                         };
                     };
                 };
             };
             401: components["responses"]["AuthenticationException"];
+            /** @description Too many requests */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @description Error overview. */
+                        message: string;
+                    };
+                };
+            };
         };
     };
     "platform.currencies": {
@@ -4692,6 +5859,18 @@ export interface operations {
                 };
             };
             401: components["responses"]["AuthenticationException"];
+            /** @description Too many requests */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @description Error overview. */
+                        message: string;
+                    };
+                };
+            };
         };
     };
     "platform.tenants": {
@@ -4712,23 +5891,7 @@ export interface operations {
                 };
                 content: {
                     "application/json": {
-                        data: {
-                            id: number;
-                            name: string;
-                            slug: string;
-                            email: string | null;
-                            phone: string | null;
-                            country_code: string;
-                            currency_code: string;
-                            timezone: string;
-                            status: string;
-                            plan: string;
-                            trial_ends_at: string | null;
-                            users_count: number | null;
-                            patients_count: number | null;
-                            branches_count: number | null;
-                            created_at: string | null;
-                        }[];
+                        data: unknown[][];
                         meta: {
                             current_page: number;
                             last_page: number;
@@ -4740,6 +5903,18 @@ export interface operations {
             };
             401: components["responses"]["AuthenticationException"];
             422: components["responses"]["ValidationException"];
+            /** @description Too many requests */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @description Error overview. */
+                        message: string;
+                    };
+                };
+            };
         };
     };
     "platform.createTenant": {
@@ -4758,8 +5933,11 @@ export interface operations {
                     country_code: "IN" | "AE" | "SA" | "KW" | "BH" | "OM" | "QA";
                     currency_code: string;
                     timezone: string;
-                    /** @enum {string} */
-                    plan: "trial" | "standard" | "premium";
+                    /**
+                     * @description "trial" or the code of a plan on sale ("standard"/"premium" without such a plan mean unmanaged).
+                     * @enum {string}
+                     */
+                    plan: "trial" | "standard" | "premium" | "free" | "starter" | "growth" | "pro";
                     /** Format: email */
                     email?: string | null;
                     phone?: string | null;
@@ -4789,7 +5967,8 @@ export interface operations {
                             country_code: string;
                             currency_code: string;
                             timezone: string;
-                            status: string;
+                            /** @enum {string} */
+                            status: "active" | "suspended" | "closed";
                             plan: string;
                             trial_ends_at: string | null;
                             users_count: number | null;
@@ -4802,6 +5981,18 @@ export interface operations {
             };
             401: components["responses"]["AuthenticationException"];
             422: components["responses"]["ValidationException"];
+            /** @description Too many requests */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @description Error overview. */
+                        message: string;
+                    };
+                };
+            };
         };
     };
     "platform.showTenant": {
@@ -4828,6 +6019,18 @@ export interface operations {
             };
             401: components["responses"]["AuthenticationException"];
             404: components["responses"]["ModelNotFoundException"];
+            /** @description Too many requests */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @description Error overview. */
+                        message: string;
+                    };
+                };
+            };
         };
     };
     "platform.updateTenant": {
@@ -4844,9 +6047,8 @@ export interface operations {
             content: {
                 "application/json": {
                     name?: string;
-                    status?: components["schemas"]["TenantStatus"];
                     /** @enum {string} */
-                    plan?: "trial" | "standard" | "premium";
+                    status?: "active" | "suspended";
                     /** Format: date-time */
                     trial_ends_at?: string | null;
                 };
@@ -4860,15 +6062,16 @@ export interface operations {
                 content: {
                     "application/json": {
                         data: {
-                            id: number;
+                            id: string;
                             name: string;
                             slug: string;
-                            email: string | null;
-                            phone: string | null;
+                            email: string;
+                            phone: string;
                             country_code: string;
                             currency_code: string;
                             timezone: string;
-                            status: string;
+                            /** @enum {string} */
+                            status: "active" | "suspended" | "closed";
                             plan: string;
                             trial_ends_at: string | null;
                             users_count: number | null;
@@ -4882,6 +6085,1105 @@ export interface operations {
             401: components["responses"]["AuthenticationException"];
             404: components["responses"]["ModelNotFoundException"];
             422: components["responses"]["ValidationException"];
+            /** @description Too many requests */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @description Error overview. */
+                        message: string;
+                    };
+                };
+            };
+        };
+    };
+    "platformSubscription.plans": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: {
+                            id: number;
+                            name: string;
+                            code: string;
+                            description: string | null;
+                            currency_code: string;
+                            price_minor: number;
+                            annual_price_minor: number | null;
+                            pricing: string;
+                            /** @enum {string} */
+                            billing_cycle: "monthly" | "yearly";
+                            max_branches: number | null;
+                            max_staff: number | null;
+                            max_patients: number | null;
+                            max_appointments_per_month: number | null;
+                            storage_mb: number | null;
+                            api_requests_daily: number | null;
+                            features: unknown[] | null;
+                            sort_order: number;
+                            is_recommended: boolean;
+                            is_active: boolean;
+                            clinics_count: string | 0;
+                        }[];
+                    };
+                };
+            };
+            401: components["responses"]["AuthenticationException"];
+            /** @description Too many requests */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @description Error overview. */
+                        message: string;
+                    };
+                };
+            };
+        };
+    };
+    "platformSubscription.storePlan": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: {
+                            id: number;
+                            name: string;
+                            code: string;
+                            description: string | null;
+                            currency_code: string;
+                            price_minor: number;
+                            annual_price_minor: number | null;
+                            pricing: string;
+                            /** @enum {string} */
+                            billing_cycle: "monthly" | "yearly";
+                            max_branches: number | null;
+                            max_staff: number | null;
+                            max_patients: number | null;
+                            max_appointments_per_month: number | null;
+                            storage_mb: number | null;
+                            api_requests_daily: number | null;
+                            features: unknown[] | null;
+                            sort_order: number;
+                            is_recommended: boolean;
+                            is_active: boolean;
+                            /** @constant */
+                            clinics_count: 0;
+                        };
+                    };
+                };
+            };
+            401: components["responses"]["AuthenticationException"];
+            /** @description Too many requests */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @description Error overview. */
+                        message: string;
+                    };
+                };
+            };
+        };
+    };
+    "platformSubscription.updatePlan": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description The plan ID */
+                plan: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: {
+                            id: number;
+                            name: string;
+                            code: string;
+                            description: string | null;
+                            currency_code: string;
+                            price_minor: number;
+                            annual_price_minor: number | null;
+                            pricing: string;
+                            /** @enum {string} */
+                            billing_cycle: "monthly" | "yearly";
+                            max_branches: number | null;
+                            max_staff: number | null;
+                            max_patients: number | null;
+                            max_appointments_per_month: number | null;
+                            storage_mb: number | null;
+                            api_requests_daily: number | null;
+                            features: unknown[] | null;
+                            sort_order: number;
+                            is_recommended: boolean;
+                            is_active: boolean;
+                            clinics_count: number;
+                        };
+                    };
+                };
+            };
+            401: components["responses"]["AuthenticationException"];
+            404: components["responses"]["ModelNotFoundException"];
+            /** @description Too many requests */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @description Error overview. */
+                        message: string;
+                    };
+                };
+            };
+        };
+    };
+    "platformSubscription.addons": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: {
+                            id: number;
+                            code: string;
+                            name: string;
+                            description: string | null;
+                            kind: string;
+                            resource: string | null;
+                            feature: string | null;
+                            unit_size: number;
+                            unit_label: string;
+                            currency_code: string;
+                            price_minor: number;
+                            is_active: boolean;
+                        }[];
+                    };
+                };
+            };
+            401: components["responses"]["AuthenticationException"];
+            /** @description Too many requests */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @description Error overview. */
+                        message: string;
+                    };
+                };
+            };
+        };
+    };
+    "platformSubscription.updateAddon": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description The addon ID */
+                addon: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: {
+            content: {
+                "application/json": {
+                    name?: string;
+                    description?: string | null;
+                    unit_label?: string;
+                    unit_size?: number;
+                    price_minor?: number;
+                    is_active?: boolean;
+                };
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: {
+                            id: number;
+                            code: string;
+                            name: string;
+                            description: string | null;
+                            kind: string;
+                            resource: string | null;
+                            feature: string | null;
+                            unit_size: number;
+                            unit_label: string;
+                            currency_code: string;
+                            price_minor: number;
+                            is_active: boolean;
+                        };
+                    };
+                };
+            };
+            401: components["responses"]["AuthenticationException"];
+            404: components["responses"]["ModelNotFoundException"];
+            422: components["responses"]["ValidationException"];
+            /** @description Too many requests */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @description Error overview. */
+                        message: string;
+                    };
+                };
+            };
+        };
+    };
+    "platformSubscription.billing": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description The tenant ID */
+                tenant: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: {
+                            status: {
+                                /** @enum {string} */
+                                state: "none" | "active" | "expiring" | "grace" | "expired";
+                                is_trial: boolean;
+                                is_free: boolean;
+                                plan_name: null;
+                                ends_on: null;
+                                read_only_from: null;
+                                days_left: null;
+                                max_branches: null;
+                                max_staff: null;
+                            } | {
+                                /** @enum {string} */
+                                state: "none" | "active" | "expiring" | "grace" | "expired";
+                                is_trial: boolean;
+                                is_free: boolean;
+                                /** @constant */
+                                plan_name: "Trial";
+                                ends_on: string;
+                                read_only_from: string;
+                                days_left: number;
+                                max_branches: number | null;
+                                max_staff: number | null;
+                            } | {
+                                /** @enum {string} */
+                                state: "none" | "active" | "expiring" | "grace" | "expired";
+                                is_trial: boolean;
+                                is_free: boolean;
+                                plan_name: string | null;
+                                ends_on: null;
+                                read_only_from: null;
+                                days_left: null;
+                                max_branches: number | null;
+                                max_staff: number | null;
+                            } | {
+                                /** @enum {string} */
+                                state: "none" | "active" | "expiring" | "grace" | "expired";
+                                is_trial: boolean;
+                                is_free: boolean;
+                                plan_name: string;
+                                ends_on: string;
+                                read_only_from: string;
+                                days_left: number;
+                                max_branches: number | null;
+                                max_staff: number | null;
+                            } | {
+                                /** @enum {string} */
+                                state: "none" | "active" | "expiring" | "grace" | "expired";
+                                is_trial: boolean;
+                                is_free: boolean;
+                                plan_name: string;
+                                ends_on: null;
+                                read_only_from: null;
+                                days_left: null;
+                                max_branches: number | null;
+                                max_staff: number | null;
+                            };
+                            usage: {
+                                branches: number;
+                                staff: number;
+                                patients: number;
+                                appointments_per_month: number;
+                                storage_bytes: number;
+                            };
+                            current: {
+                                id: number;
+                                plan_id: number;
+                                plan_name: string;
+                                currency_code: string;
+                                price_minor: number;
+                                /** @enum {string} */
+                                billing_cycle: "monthly" | "yearly";
+                                max_branches: number | null;
+                                max_staff: number | null;
+                                max_patients: number | null;
+                                storage_mb: number | null;
+                                addons: unknown[];
+                                recurring_minor: number;
+                                seats: number | null;
+                                starts_on: string;
+                                ends_on: string;
+                                action: string;
+                                created_at: string | null;
+                            } | null;
+                            renewal: {
+                                starts_on: string;
+                                ends_on: string;
+                                price_minor: number;
+                            };
+                            history: {
+                                id: number;
+                                plan_id: number;
+                                plan_name: string;
+                                currency_code: string;
+                                price_minor: number;
+                                /** @enum {string} */
+                                billing_cycle: "monthly" | "yearly";
+                                max_branches: number | null;
+                                max_staff: number | null;
+                                max_patients: number | null;
+                                storage_mb: number | null;
+                                addons: unknown[];
+                                recurring_minor: number;
+                                seats: number | null;
+                                starts_on: string;
+                                ends_on: string;
+                                action: string;
+                                created_at: string | null;
+                            }[];
+                            payments: {
+                                id: number;
+                                currency_code: string;
+                                amount_minor: number;
+                                paid_on: string;
+                                method: string;
+                                reference: string | null;
+                                notes: string | null;
+                                voided_at: string | null;
+                            }[];
+                            orders: {
+                                id: number;
+                                kind: string;
+                                plan_id: number;
+                                plan_name: string;
+                                seats: number | null;
+                                addons: unknown[][];
+                                currency_code: string;
+                                tax_minor: number;
+                                amount_minor: number;
+                                /** @enum {string} */
+                                billing_cycle: "monthly" | "yearly";
+                                method: string;
+                                status: string;
+                                reference: string | null;
+                                note: string | null;
+                                payment_url: string | null;
+                                review_note: string | null;
+                                reviewed_at: string | null;
+                                created_at: string | null;
+                            }[];
+                        };
+                    };
+                };
+            };
+            401: components["responses"]["AuthenticationException"];
+            404: components["responses"]["ModelNotFoundException"];
+            /** @description Too many requests */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @description Error overview. */
+                        message: string;
+                    };
+                };
+            };
+        };
+    };
+    "platformSubscription.subscribe": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description The tenant ID */
+                tenant: number;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    plan_id: number;
+                    /** Format: date */
+                    starts_on?: string | null;
+                    /** Format: date */
+                    ends_on?: string | null;
+                    seats?: number | null;
+                    billing_cycle?: components["schemas"]["BillingCycle"] | null;
+                    addons?: number[] | null;
+                };
+            };
+        };
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: {
+                            id: number;
+                            plan_id: number;
+                            plan_name: string;
+                            currency_code: string;
+                            price_minor: number;
+                            /** @enum {string} */
+                            billing_cycle: "monthly" | "yearly";
+                            max_branches: number | null;
+                            max_staff: number | null;
+                            max_patients: number | null;
+                            storage_mb: number | null;
+                            addons: unknown[];
+                            recurring_minor: number;
+                            seats: number | null;
+                            starts_on: string;
+                            ends_on: string;
+                            action: string;
+                            created_at: string | null;
+                        };
+                    };
+                };
+            };
+            401: components["responses"]["AuthenticationException"];
+            404: components["responses"]["ModelNotFoundException"];
+            422: components["responses"]["ValidationException"];
+            /** @description Too many requests */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @description Error overview. */
+                        message: string;
+                    };
+                };
+            };
+        };
+    };
+    "platformSubscription.renew": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description The tenant ID */
+                tenant: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: {
+                            id: number;
+                            plan_id: number;
+                            plan_name: string;
+                            currency_code: string;
+                            price_minor: number;
+                            /** @enum {string} */
+                            billing_cycle: "monthly" | "yearly";
+                            max_branches: number | null;
+                            max_staff: number | null;
+                            max_patients: number | null;
+                            storage_mb: number | null;
+                            addons: unknown[];
+                            recurring_minor: number;
+                            seats: number | null;
+                            starts_on: string;
+                            ends_on: string;
+                            action: string;
+                            created_at: string | null;
+                        };
+                    };
+                };
+            };
+            401: components["responses"]["AuthenticationException"];
+            404: components["responses"]["ModelNotFoundException"];
+            /** @description Too many requests */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @description Error overview. */
+                        message: string;
+                    };
+                };
+            };
+        };
+    };
+    "platformSubscription.storePayment": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description The tenant ID */
+                tenant: number;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    amount_minor: number;
+                    /** Format: date */
+                    paid_on: string;
+                    /** @enum {string} */
+                    method: "bank_transfer" | "upi" | "cash" | "cheque" | "card" | "online" | "other";
+                    reference?: string | null;
+                    notes?: string | null;
+                };
+            };
+        };
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: {
+                            id: number;
+                            currency_code: string;
+                            amount_minor: number;
+                            paid_on: string;
+                            method: string;
+                            reference: string | null;
+                            notes: string | null;
+                            voided_at: string | null;
+                        };
+                    };
+                };
+            };
+            401: components["responses"]["AuthenticationException"];
+            404: components["responses"]["ModelNotFoundException"];
+            422: components["responses"]["ValidationException"];
+            /** @description Too many requests */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @description Error overview. */
+                        message: string;
+                    };
+                };
+            };
+        };
+    };
+    "platformSubscription.voidPayment": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                payment: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: {
+                            id: number;
+                            currency_code: string;
+                            amount_minor: number;
+                            paid_on: string;
+                            method: string;
+                            reference: string | null;
+                            notes: string | null;
+                            voided_at: string | null;
+                        };
+                    };
+                };
+            };
+            401: components["responses"]["AuthenticationException"];
+            /** @description Too many requests */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @description Error overview. */
+                        message: string;
+                    };
+                };
+            };
+        };
+    };
+    "platformOrder.index": {
+        parameters: {
+            query?: {
+                status?: "pending" | "paid" | "rejected" | "cancelled" | null;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: unknown[][];
+                        meta: {
+                            pending: number;
+                        };
+                    };
+                };
+            };
+            401: components["responses"]["AuthenticationException"];
+            422: components["responses"]["ValidationException"];
+            /** @description Too many requests */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @description Error overview. */
+                        message: string;
+                    };
+                };
+            };
+        };
+    };
+    "platformOrder.approve": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                order: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: {
+                            id: number;
+                            kind: string;
+                            plan_id: number;
+                            plan_name: string;
+                            seats: number | null;
+                            addons: unknown[][];
+                            currency_code: string;
+                            tax_minor: number;
+                            amount_minor: number;
+                            /** @enum {string} */
+                            billing_cycle: "monthly" | "yearly";
+                            method: string;
+                            status: string;
+                            reference: string | null;
+                            note: string | null;
+                            payment_url: string | null;
+                            review_note: string | null;
+                            reviewed_at: string | null;
+                            created_at: string | null;
+                        };
+                    };
+                };
+            };
+            401: components["responses"]["AuthenticationException"];
+            /** @description Too many requests */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @description Error overview. */
+                        message: string;
+                    };
+                };
+            };
+        };
+    };
+    "platformOrder.reject": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                order: number;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    reason: string;
+                };
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: {
+                            id: number;
+                            kind: string;
+                            plan_id: number;
+                            plan_name: string;
+                            seats: number | null;
+                            addons: unknown[][];
+                            currency_code: string;
+                            tax_minor: number;
+                            amount_minor: number;
+                            /** @enum {string} */
+                            billing_cycle: "monthly" | "yearly";
+                            method: string;
+                            status: string;
+                            reference: string | null;
+                            note: string | null;
+                            payment_url: string | null;
+                            review_note: string | null;
+                            reviewed_at: string | null;
+                            created_at: string | null;
+                        };
+                    };
+                };
+            };
+            401: components["responses"]["AuthenticationException"];
+            422: components["responses"]["ValidationException"];
+            /** @description Too many requests */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @description Error overview. */
+                        message: string;
+                    };
+                };
+            };
+        };
+    };
+    "platformOrder.paymentDetails": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: unknown[];
+                    };
+                };
+            };
+            401: components["responses"]["AuthenticationException"];
+            /** @description Too many requests */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @description Error overview. */
+                        message: string;
+                    };
+                };
+            };
+        };
+    };
+    "platformOrder.updatePaymentDetails": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: {
+            content: {
+                "application/json": {
+                    account_name?: string | null;
+                    bank_name?: string | null;
+                    account_number?: string | null;
+                    ifsc?: string | null;
+                    upi_id?: string | null;
+                    instructions?: string | null;
+                };
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: unknown[];
+                    };
+                };
+            };
+            401: components["responses"]["AuthenticationException"];
+            422: components["responses"]["ValidationException"];
+            /** @description Too many requests */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @description Error overview. */
+                        message: string;
+                    };
+                };
+            };
+        };
+    };
+    "platformEmail.show": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: {
+                            smtp: {
+                                [key: string]: string;
+                            } | null;
+                            can_send: boolean;
+                        };
+                    };
+                };
+            };
+            401: components["responses"]["AuthenticationException"];
+            /** @description Too many requests */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @description Error overview. */
+                        message: string;
+                    };
+                };
+            };
+        };
+    };
+    "platformEmail.update": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: {
+                            smtp: {
+                                [key: string]: string;
+                            } | null;
+                            can_send: boolean;
+                        };
+                    };
+                };
+            };
+            401: components["responses"]["AuthenticationException"];
+            /** @description Too many requests */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @description Error overview. */
+                        message: string;
+                    };
+                };
+            };
+        };
+    };
+    "platformEmail.destroy": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: {
+                            smtp: {
+                                [key: string]: string;
+                            } | null;
+                            can_send: boolean;
+                        };
+                    };
+                };
+            };
+            401: components["responses"]["AuthenticationException"];
+            /** @description Too many requests */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @description Error overview. */
+                        message: string;
+                    };
+                };
+            };
+        };
+    };
+    "platformEmail.test": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: {
+                            sent_to: string;
+                        };
+                    };
+                };
+            };
+            401: components["responses"]["AuthenticationException"];
+            /** @description Too many requests */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @description Error overview. */
+                        message: string;
+                    };
+                };
+            };
         };
     };
     "platform.audit": {
@@ -4930,6 +7232,18 @@ export interface operations {
                 };
             };
             401: components["responses"]["AuthenticationException"];
+            /** @description Too many requests */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @description Error overview. */
+                        message: string;
+                    };
+                };
+            };
         };
     };
     "platformSupport.index": {
@@ -4968,6 +7282,18 @@ export interface operations {
             };
             401: components["responses"]["AuthenticationException"];
             422: components["responses"]["ValidationException"];
+            /** @description Too many requests */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @description Error overview. */
+                        message: string;
+                    };
+                };
+            };
         };
     };
     "platformSupport.show": {
@@ -4992,6 +7318,18 @@ export interface operations {
                 };
             };
             401: components["responses"]["AuthenticationException"];
+            /** @description Too many requests */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @description Error overview. */
+                        message: string;
+                    };
+                };
+            };
         };
     };
     "platformSupport.reply": {
@@ -5024,6 +7362,18 @@ export interface operations {
             };
             401: components["responses"]["AuthenticationException"];
             422: components["responses"]["ValidationException"];
+            /** @description Too many requests */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @description Error overview. */
+                        message: string;
+                    };
+                };
+            };
         };
     };
     "platformSupport.status": {
@@ -5055,6 +7405,18 @@ export interface operations {
             };
             401: components["responses"]["AuthenticationException"];
             422: components["responses"]["ValidationException"];
+            /** @description Too many requests */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @description Error overview. */
+                        message: string;
+                    };
+                };
+            };
         };
     };
     "appointment.index": {
@@ -5063,9 +7425,9 @@ export interface operations {
                 from: string;
                 to: string;
                 branch_id?: number | null;
-                "practitioner_ids[]"?: number[];
+                "practitioner_ids[]"?: number[] | null;
                 patient_id?: number | null;
-                "statuses[]"?: components["schemas"]["AppointmentStatus"][];
+                "statuses[]"?: components["schemas"]["AppointmentStatus"][] | null;
             };
             header?: never;
             path?: never;
@@ -5087,6 +7449,18 @@ export interface operations {
             401: components["responses"]["AuthenticationException"];
             403: components["responses"]["AuthorizationException"];
             422: components["responses"]["ValidationException"];
+            /** @description Too many requests */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @description Error overview. */
+                        message: string;
+                    };
+                };
+            };
         };
     };
     "appointment.store": {
@@ -5119,7 +7493,20 @@ export interface operations {
             };
             401: components["responses"]["AuthenticationException"];
             403: components["responses"]["AuthorizationException"];
+            404: components["responses"]["ModelNotFoundException"];
             422: components["responses"]["ValidationException"];
+            /** @description Too many requests */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @description Error overview. */
+                        message: string;
+                    };
+                };
+            };
         };
     };
     "appointment.show": {
@@ -5148,6 +7535,18 @@ export interface operations {
             401: components["responses"]["AuthenticationException"];
             403: components["responses"]["AuthorizationException"];
             404: components["responses"]["ModelNotFoundException"];
+            /** @description Too many requests */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @description Error overview. */
+                        message: string;
+                    };
+                };
+            };
         };
     };
     "appointment.update": {
@@ -5181,6 +7580,18 @@ export interface operations {
             403: components["responses"]["AuthorizationException"];
             404: components["responses"]["ModelNotFoundException"];
             422: components["responses"]["ValidationException"];
+            /** @description Too many requests */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @description Error overview. */
+                        message: string;
+                    };
+                };
+            };
         };
     };
     "appointment.transition": {
@@ -5217,6 +7628,18 @@ export interface operations {
             403: components["responses"]["AuthorizationException"];
             404: components["responses"]["ModelNotFoundException"];
             422: components["responses"]["ValidationException"];
+            /** @description Too many requests */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @description Error overview. */
+                        message: string;
+                    };
+                };
+            };
         };
     };
     "appointment.invoice": {
@@ -5245,6 +7668,18 @@ export interface operations {
             401: components["responses"]["AuthenticationException"];
             403: components["responses"]["AuthorizationException"];
             404: components["responses"]["ModelNotFoundException"];
+            /** @description Too many requests */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @description Error overview. */
+                        message: string;
+                    };
+                };
+            };
         };
     };
     "appointment.availability": {
@@ -5279,6 +7714,18 @@ export interface operations {
             403: components["responses"]["AuthorizationException"];
             404: components["responses"]["ModelNotFoundException"];
             422: components["responses"]["ValidationException"];
+            /** @description Too many requests */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @description Error overview. */
+                        message: string;
+                    };
+                };
+            };
         };
     };
     "appointment.resources": {
@@ -5318,6 +7765,18 @@ export interface operations {
             401: components["responses"]["AuthenticationException"];
             403: components["responses"]["AuthorizationException"];
             422: components["responses"]["ValidationException"];
+            /** @description Too many requests */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @description Error overview. */
+                        message: string;
+                    };
+                };
+            };
         };
     };
     "attendance.today": {
@@ -5337,7 +7796,8 @@ export interface operations {
                     "application/json": {
                         data: {
                             date: string;
-                            status: string;
+                            /** @enum {string|null} */
+                            status: "present" | "half_day" | "absent" | "leave" | "holiday" | null;
                             check_in: string | null;
                             check_out: string | null;
                             check_in_at: string | null;
@@ -5363,6 +7823,18 @@ export interface operations {
                 };
             };
             401: components["responses"]["AuthenticationException"];
+            /** @description Too many requests */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @description Error overview. */
+                        message: string;
+                    };
+                };
+            };
         };
     };
     "attendance.checkIn": {
@@ -5382,7 +7854,8 @@ export interface operations {
                     "application/json": {
                         data: {
                             date: string;
-                            status: string;
+                            /** @enum {string|null} */
+                            status: "present" | "half_day" | "absent" | "leave" | "holiday" | null;
                             check_in: string | null;
                             check_out: string | null;
                             check_in_at: string | null;
@@ -5409,6 +7882,18 @@ export interface operations {
             };
             401: components["responses"]["AuthenticationException"];
             422: components["responses"]["ValidationException"];
+            /** @description Too many requests */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @description Error overview. */
+                        message: string;
+                    };
+                };
+            };
         };
     };
     "attendance.checkOut": {
@@ -5428,7 +7913,8 @@ export interface operations {
                     "application/json": {
                         data: {
                             date: string;
-                            status: string;
+                            /** @enum {string|null} */
+                            status: "present" | "half_day" | "absent" | "leave" | "holiday" | null;
                             check_in: string | null;
                             check_out: string | null;
                             check_in_at: string | null;
@@ -5455,6 +7941,18 @@ export interface operations {
             };
             401: components["responses"]["AuthenticationException"];
             422: components["responses"]["ValidationException"];
+            /** @description Too many requests */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @description Error overview. */
+                        message: string;
+                    };
+                };
+            };
         };
     };
     "attendance.register": {
@@ -5513,6 +8011,18 @@ export interface operations {
             };
             401: components["responses"]["AuthenticationException"];
             422: components["responses"]["ValidationException"];
+            /** @description Too many requests */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @description Error overview. */
+                        message: string;
+                    };
+                };
+            };
         };
     };
     "attendance.store": {
@@ -5546,7 +8056,8 @@ export interface operations {
                             id: number;
                             user_id: number;
                             work_date: string;
-                            status: string;
+                            /** @enum {string} */
+                            status: "present" | "half_day" | "absent" | "leave" | "holiday";
                         };
                     };
                 };
@@ -5554,6 +8065,18 @@ export interface operations {
             401: components["responses"]["AuthenticationException"];
             403: components["responses"]["AuthorizationException"];
             422: components["responses"]["ValidationException"];
+            /** @description Too many requests */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @description Error overview. */
+                        message: string;
+                    };
+                };
+            };
         };
     };
     "auth.login": {
@@ -5583,6 +8106,18 @@ export interface operations {
                 };
             };
             422: components["responses"]["ValidationException"];
+            /** @description Too many requests */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @description Error overview. */
+                        message: string;
+                    };
+                };
+            };
         };
     };
     "auth.token": {
@@ -5612,6 +8147,126 @@ export interface operations {
                 };
             };
             422: components["responses"]["ValidationException"];
+            /** @description Too many requests */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @description Error overview. */
+                        message: string;
+                    };
+                };
+            };
+        };
+    };
+    "auth.signup": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    clinic_name: string;
+                    city?: string | null;
+                    name: string;
+                    /** Format: email */
+                    email: string;
+                    phone: string;
+                    password: string;
+                    /** @enum {unknown} */
+                    terms?: "yes" | "on" | "1" | 1 | "true" | true;
+                    /** @description terms of service and privacy policy */
+                    website?: string | null;
+                };
+            };
+        };
+        responses: {
+            202: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: {
+                            email: string;
+                            /** @constant */
+                            expires_in_minutes: 15;
+                        };
+                    };
+                };
+            };
+            404: components["responses"]["ModelNotFoundException"];
+            422: components["responses"]["ValidationException"];
+            /** @description Too many requests */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @description Error overview. */
+                        message: string;
+                    };
+                };
+            };
+            /** @description An error */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /**
+                         * @description Error overview.
+                         * @example Sign-up is not available right now. Please try again later.
+                         */
+                        message: string;
+                    };
+                };
+            };
+        };
+    };
+    "auth.verifySignup": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    code: string;
+                };
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": Record<string, never>;
+                };
+            };
+            422: components["responses"]["ValidationException"];
+            /** @description Too many requests */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @description Error overview. */
+                        message: string;
+                    };
+                };
+            };
         };
     };
     "auth.forgotPassword": {
@@ -5642,6 +8297,18 @@ export interface operations {
                 };
             };
             422: components["responses"]["ValidationException"];
+            /** @description Too many requests */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @description Error overview. */
+                        message: string;
+                    };
+                };
+            };
         };
     };
     "auth.resetPassword": {
@@ -5675,6 +8342,18 @@ export interface operations {
                 };
             };
             422: components["responses"]["ValidationException"];
+            /** @description Too many requests */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @description Error overview. */
+                        message: string;
+                    };
+                };
+            };
         };
     };
     "auth.logout": {
@@ -5698,6 +8377,18 @@ export interface operations {
                 };
             };
             401: components["responses"]["AuthenticationException"];
+            /** @description Too many requests */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @description Error overview. */
+                        message: string;
+                    };
+                };
+            };
         };
     };
     "auth.me": {
@@ -5721,11 +8412,26 @@ export interface operations {
                             branches: components["schemas"]["BranchResource"][];
                             permissions: unknown[];
                             must_change_password: boolean;
+                            subscription: string;
+                            /** @description What the plan includes, resolved on the server: web and mobile only show it, the API enforces it. */
+                            entitlements: string;
                         };
                     };
                 };
             };
             401: components["responses"]["AuthenticationException"];
+            /** @description Too many requests */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @description Error overview. */
+                        message: string;
+                    };
+                };
+            };
         };
     };
     "auth.updateProfile": {
@@ -5758,12 +8464,27 @@ export interface operations {
                             branches: components["schemas"]["BranchResource"][];
                             permissions: unknown[];
                             must_change_password: boolean;
+                            subscription: string;
+                            /** @description What the plan includes, resolved on the server: web and mobile only show it, the API enforces it. */
+                            entitlements: string;
                         };
                     };
                 };
             };
             401: components["responses"]["AuthenticationException"];
             422: components["responses"]["ValidationException"];
+            /** @description Too many requests */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @description Error overview. */
+                        message: string;
+                    };
+                };
+            };
         };
     };
     "auth.changePassword": {
@@ -5796,6 +8517,18 @@ export interface operations {
             };
             401: components["responses"]["AuthenticationException"];
             422: components["responses"]["ValidationException"];
+            /** @description Too many requests */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @description Error overview. */
+                        message: string;
+                    };
+                };
+            };
         };
     };
     "invoice.patientPackages": {
@@ -5824,6 +8557,18 @@ export interface operations {
             401: components["responses"]["AuthenticationException"];
             403: components["responses"]["AuthorizationException"];
             404: components["responses"]["ModelNotFoundException"];
+            /** @description Too many requests */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @description Error overview. */
+                        message: string;
+                    };
+                };
+            };
         };
     };
     "invoice.index": {
@@ -5883,6 +8628,18 @@ export interface operations {
             401: components["responses"]["AuthenticationException"];
             403: components["responses"]["AuthorizationException"];
             422: components["responses"]["ValidationException"];
+            /** @description Too many requests */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @description Error overview. */
+                        message: string;
+                    };
+                };
+            };
         };
     };
     "invoice.store": {
@@ -5912,6 +8669,18 @@ export interface operations {
             401: components["responses"]["AuthenticationException"];
             403: components["responses"]["AuthorizationException"];
             422: components["responses"]["ValidationException"];
+            /** @description Too many requests */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @description Error overview. */
+                        message: string;
+                    };
+                };
+            };
         };
     };
     "invoice.show": {
@@ -5940,6 +8709,18 @@ export interface operations {
             401: components["responses"]["AuthenticationException"];
             403: components["responses"]["AuthorizationException"];
             404: components["responses"]["ModelNotFoundException"];
+            /** @description Too many requests */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @description Error overview. */
+                        message: string;
+                    };
+                };
+            };
         };
     };
     "invoice.update": {
@@ -5973,6 +8754,18 @@ export interface operations {
             403: components["responses"]["AuthorizationException"];
             404: components["responses"]["ModelNotFoundException"];
             422: components["responses"]["ValidationException"];
+            /** @description Too many requests */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @description Error overview. */
+                        message: string;
+                    };
+                };
+            };
         };
     };
     "invoice.destroy": {
@@ -5997,6 +8790,18 @@ export interface operations {
             401: components["responses"]["AuthenticationException"];
             403: components["responses"]["AuthorizationException"];
             404: components["responses"]["ModelNotFoundException"];
+            /** @description Too many requests */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @description Error overview. */
+                        message: string;
+                    };
+                };
+            };
         };
     };
     "invoice.post": {
@@ -6033,6 +8838,18 @@ export interface operations {
             403: components["responses"]["AuthorizationException"];
             404: components["responses"]["ModelNotFoundException"];
             422: components["responses"]["ValidationException"];
+            /** @description Too many requests */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @description Error overview. */
+                        message: string;
+                    };
+                };
+            };
         };
     };
     "invoice.void": {
@@ -6068,6 +8885,18 @@ export interface operations {
             403: components["responses"]["AuthorizationException"];
             404: components["responses"]["ModelNotFoundException"];
             422: components["responses"]["ValidationException"];
+            /** @description Too many requests */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @description Error overview. */
+                        message: string;
+                    };
+                };
+            };
         };
     };
     "invoice.creditNote": {
@@ -6104,6 +8933,18 @@ export interface operations {
             403: components["responses"]["AuthorizationException"];
             404: components["responses"]["ModelNotFoundException"];
             422: components["responses"]["ValidationException"];
+            /** @description Too many requests */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @description Error overview. */
+                        message: string;
+                    };
+                };
+            };
         };
     };
     "invoice.recordPayment": {
@@ -6126,6 +8967,7 @@ export interface operations {
                     notes?: string | null;
                     /** Format: date-time */
                     received_at?: string | null;
+                    idempotency_key?: string | null;
                 };
             };
         };
@@ -6145,6 +8987,18 @@ export interface operations {
             403: components["responses"]["AuthorizationException"];
             404: components["responses"]["ModelNotFoundException"];
             422: components["responses"]["ValidationException"];
+            /** @description Too many requests */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @description Error overview. */
+                        message: string;
+                    };
+                };
+            };
         };
     };
     "invoice.refund": {
@@ -6163,6 +9017,7 @@ export interface operations {
                     amount_minor: number;
                     method: components["schemas"]["PaymentMethod"];
                     reason: string;
+                    idempotency_key?: string | null;
                 };
             };
         };
@@ -6182,6 +9037,18 @@ export interface operations {
             403: components["responses"]["AuthorizationException"];
             404: components["responses"]["ModelNotFoundException"];
             422: components["responses"]["ValidationException"];
+            /** @description Too many requests */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @description Error overview. */
+                        message: string;
+                    };
+                };
+            };
         };
     };
     "invoice.updateClaim": {
@@ -6219,6 +9086,18 @@ export interface operations {
             403: components["responses"]["AuthorizationException"];
             404: components["responses"]["ModelNotFoundException"];
             422: components["responses"]["ValidationException"];
+            /** @description Too many requests */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @description Error overview. */
+                        message: string;
+                    };
+                };
+            };
         };
     };
     "invoice.paymentLink": {
@@ -6264,6 +9143,18 @@ export interface operations {
                     };
                 };
             };
+            /** @description Too many requests */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @description Error overview. */
+                        message: string;
+                    };
+                };
+            };
         };
     };
     "invoice.pdf": {
@@ -6292,6 +9183,18 @@ export interface operations {
             401: components["responses"]["AuthenticationException"];
             403: components["responses"]["AuthorizationException"];
             404: components["responses"]["ModelNotFoundException"];
+            /** @description Too many requests */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @description Error overview. */
+                        message: string;
+                    };
+                };
+            };
         };
     };
     "invoice.payments": {
@@ -6346,6 +9249,18 @@ export interface operations {
             401: components["responses"]["AuthenticationException"];
             403: components["responses"]["AuthorizationException"];
             422: components["responses"]["ValidationException"];
+            /** @description Too many requests */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @description Error overview. */
+                        message: string;
+                    };
+                };
+            };
         };
     };
     "invoice.uninvoiced": {
@@ -6386,6 +9301,18 @@ export interface operations {
             };
             401: components["responses"]["AuthenticationException"];
             403: components["responses"]["AuthorizationException"];
+            /** @description Too many requests */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @description Error overview. */
+                        message: string;
+                    };
+                };
+            };
         };
     };
     "invoice.adjustPackage": {
@@ -6436,6 +9363,18 @@ export interface operations {
             };
             404: components["responses"]["ModelNotFoundException"];
             422: components["responses"]["ValidationException"];
+            /** @description Too many requests */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @description Error overview. */
+                        message: string;
+                    };
+                };
+            };
         };
     };
     "staff.receipt": {
@@ -6464,6 +9403,18 @@ export interface operations {
             401: components["responses"]["AuthenticationException"];
             403: components["responses"]["AuthorizationException"];
             404: components["responses"]["ModelNotFoundException"];
+            /** @description Too many requests */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @description Error overview. */
+                        message: string;
+                    };
+                };
+            };
         };
     };
     "clinical.notes": {
@@ -6517,6 +9468,18 @@ export interface operations {
             401: components["responses"]["AuthenticationException"];
             403: components["responses"]["AuthorizationException"];
             404: components["responses"]["ModelNotFoundException"];
+            /** @description Too many requests */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @description Error overview. */
+                        message: string;
+                    };
+                };
+            };
         };
     };
     "clinical.storeNote": {
@@ -6545,6 +9508,18 @@ export interface operations {
             401: components["responses"]["AuthenticationException"];
             403: components["responses"]["AuthorizationException"];
             404: components["responses"]["ModelNotFoundException"];
+            /** @description Too many requests */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @description Error overview. */
+                        message: string;
+                    };
+                };
+            };
         };
     };
     "clinical.assessments": {
@@ -6573,6 +9548,18 @@ export interface operations {
             401: components["responses"]["AuthenticationException"];
             403: components["responses"]["AuthorizationException"];
             404: components["responses"]["ModelNotFoundException"];
+            /** @description Too many requests */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @description Error overview. */
+                        message: string;
+                    };
+                };
+            };
         };
     };
     "clinical.storeAssessment": {
@@ -6601,6 +9588,18 @@ export interface operations {
             401: components["responses"]["AuthenticationException"];
             403: components["responses"]["AuthorizationException"];
             404: components["responses"]["ModelNotFoundException"];
+            /** @description Too many requests */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @description Error overview. */
+                        message: string;
+                    };
+                };
+            };
         };
     };
     "clinical.progress": {
@@ -6629,6 +9628,18 @@ export interface operations {
             401: components["responses"]["AuthenticationException"];
             403: components["responses"]["AuthorizationException"];
             404: components["responses"]["ModelNotFoundException"];
+            /** @description Too many requests */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @description Error overview. */
+                        message: string;
+                    };
+                };
+            };
         };
     };
     "clinical.storeProgress": {
@@ -6672,6 +9683,18 @@ export interface operations {
             403: components["responses"]["AuthorizationException"];
             404: components["responses"]["ModelNotFoundException"];
             422: components["responses"]["ValidationException"];
+            /** @description Too many requests */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @description Error overview. */
+                        message: string;
+                    };
+                };
+            };
         };
     };
     "clinical.updateNote": {
@@ -6700,6 +9723,18 @@ export interface operations {
             401: components["responses"]["AuthenticationException"];
             403: components["responses"]["AuthorizationException"];
             404: components["responses"]["ModelNotFoundException"];
+            /** @description Too many requests */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @description Error overview. */
+                        message: string;
+                    };
+                };
+            };
         };
     };
     "clinical.destroyNote": {
@@ -6724,6 +9759,18 @@ export interface operations {
             401: components["responses"]["AuthenticationException"];
             403: components["responses"]["AuthorizationException"];
             404: components["responses"]["ModelNotFoundException"];
+            /** @description Too many requests */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @description Error overview. */
+                        message: string;
+                    };
+                };
+            };
         };
     };
     "clinical.signNote": {
@@ -6752,6 +9799,18 @@ export interface operations {
             401: components["responses"]["AuthenticationException"];
             403: components["responses"]["AuthorizationException"];
             404: components["responses"]["ModelNotFoundException"];
+            /** @description Too many requests */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @description Error overview. */
+                        message: string;
+                    };
+                };
+            };
         };
     };
     "clinical.addAddendum": {
@@ -6787,6 +9846,18 @@ export interface operations {
             403: components["responses"]["AuthorizationException"];
             404: components["responses"]["ModelNotFoundException"];
             422: components["responses"]["ValidationException"];
+            /** @description Too many requests */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @description Error overview. */
+                        message: string;
+                    };
+                };
+            };
         };
     };
     "clinical.updateAssessment": {
@@ -6815,6 +9886,18 @@ export interface operations {
             401: components["responses"]["AuthenticationException"];
             403: components["responses"]["AuthorizationException"];
             404: components["responses"]["ModelNotFoundException"];
+            /** @description Too many requests */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @description Error overview. */
+                        message: string;
+                    };
+                };
+            };
         };
     };
     "clinical.signAssessment": {
@@ -6843,6 +9926,18 @@ export interface operations {
             401: components["responses"]["AuthenticationException"];
             403: components["responses"]["AuthorizationException"];
             404: components["responses"]["ModelNotFoundException"];
+            /** @description Too many requests */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @description Error overview. */
+                        message: string;
+                    };
+                };
+            };
         };
     };
     "clinical.destroyProgress": {
@@ -6867,6 +9962,53 @@ export interface operations {
             401: components["responses"]["AuthenticationException"];
             403: components["responses"]["AuthorizationException"];
             404: components["responses"]["ModelNotFoundException"];
+            /** @description Too many requests */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @description Error overview. */
+                        message: string;
+                    };
+                };
+            };
+        };
+    };
+    "clinical.treatmentOptions": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: string;
+                    };
+                };
+            };
+            401: components["responses"]["AuthenticationException"];
+            403: components["responses"]["AuthorizationException"];
+            /** @description Too many requests */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @description Error overview. */
+                        message: string;
+                    };
+                };
+            };
         };
     };
     "consultation.index": {
@@ -6897,7 +10039,8 @@ export interface operations {
                                 full_name: string;
                                 mrn: string;
                                 age: string | null;
-                                gender: string | null;
+                                /** @enum {string|null} */
+                                gender: "male" | "female" | "other" | "undisclosed" | null;
                             };
                             practitioner: {
                                 id: number;
@@ -6908,7 +10051,8 @@ export interface operations {
                             chief_complaint: string;
                             pain_score: number | null;
                             diagnosis: string | null;
-                            status: string;
+                            /** @enum {string} */
+                            status: "draft" | "signed";
                             prescription_id: string;
                         }[];
                         meta: {
@@ -6928,6 +10072,18 @@ export interface operations {
             401: components["responses"]["AuthenticationException"];
             403: components["responses"]["AuthorizationException"];
             422: components["responses"]["ValidationException"];
+            /** @description Too many requests */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @description Error overview. */
+                        message: string;
+                    };
+                };
+            };
         };
     };
     "report.dashboard": {
@@ -6957,14 +10113,12 @@ export interface operations {
                                     value: number;
                                     change_pct: number | null;
                                 };
+                                today: unknown[];
                                 patient_progress: {
                                     weeks: {
-                                        /** @constant */
-                                        week: 1;
-                                        /** @constant */
-                                        label: "Week 1";
-                                        /** @constant */
-                                        improved: 0;
+                                        week: number;
+                                        label: string;
+                                        improved: number;
                                     }[];
                                     improved: string | 0;
                                     tracked: string;
@@ -6977,6 +10131,18 @@ export interface operations {
                 };
             };
             401: components["responses"]["AuthenticationException"];
+            /** @description Too many requests */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @description Error overview. */
+                        message: string;
+                    };
+                };
+            };
         };
     };
     "report.summary": {
@@ -7047,6 +10213,18 @@ export interface operations {
             };
             401: components["responses"]["AuthenticationException"];
             403: components["responses"]["AuthorizationException"];
+            /** @description Too many requests */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @description Error overview. */
+                        message: string;
+                    };
+                };
+            };
         };
     };
     "report.exportSummary": {
@@ -7060,15 +10238,31 @@ export interface operations {
         responses: {
             200: {
                 headers: {
-                    "Transfer-Encoding": "chunked";
+                    "Transfer-Encoding"?: "chunked";
+                    "Content-Disposition"?: string;
+                    "Cache-Control"?: "no-store, private";
                     [name: string]: unknown;
                 };
                 content: {
+                    "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet": string;
+                    "application/pdf": string;
                     "text/csv; charset=UTF-8": string;
                 };
             };
             401: components["responses"]["AuthenticationException"];
             403: components["responses"]["AuthorizationException"];
+            /** @description Too many requests */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @description Error overview. */
+                        message: string;
+                    };
+                };
+            };
         };
     };
     "report.exportPatients": {
@@ -7082,15 +10276,31 @@ export interface operations {
         responses: {
             200: {
                 headers: {
-                    "Transfer-Encoding": "chunked";
+                    "Transfer-Encoding"?: "chunked";
+                    "Content-Disposition"?: "attachment; filename=\"physio360-patients.pdf\"";
+                    "Cache-Control"?: "no-store, private";
                     [name: string]: unknown;
                 };
                 content: {
+                    "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet": string;
+                    "application/pdf": string;
                     "text/csv; charset=UTF-8": string;
                 };
             };
             401: components["responses"]["AuthenticationException"];
             403: components["responses"]["AuthorizationException"];
+            /** @description Too many requests */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @description Error overview. */
+                        message: string;
+                    };
+                };
+            };
         };
     };
     "report.exportInvoices": {
@@ -7104,15 +10314,31 @@ export interface operations {
         responses: {
             200: {
                 headers: {
-                    "Transfer-Encoding": "chunked";
+                    "Transfer-Encoding"?: "chunked";
+                    "Content-Disposition"?: string;
+                    "Cache-Control"?: "no-store, private";
                     [name: string]: unknown;
                 };
                 content: {
+                    "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet": string;
+                    "application/pdf": string;
                     "text/csv; charset=UTF-8": string;
                 };
             };
             401: components["responses"]["AuthenticationException"];
             403: components["responses"]["AuthorizationException"];
+            /** @description Too many requests */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @description Error overview. */
+                        message: string;
+                    };
+                };
+            };
         };
     };
     "report.feedback": {
@@ -7178,6 +10404,18 @@ export interface operations {
                     };
                 };
             };
+            /** @description Too many requests */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @description Error overview. */
+                        message: string;
+                    };
+                };
+            };
         };
     };
     "report.audit": {
@@ -7233,6 +10471,18 @@ export interface operations {
             401: components["responses"]["AuthenticationException"];
             403: components["responses"]["AuthorizationException"];
             422: components["responses"]["ValidationException"];
+            /** @description Too many requests */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @description Error overview. */
+                        message: string;
+                    };
+                };
+            };
         };
     };
     "document.index": {
@@ -7261,6 +10511,18 @@ export interface operations {
             401: components["responses"]["AuthenticationException"];
             403: components["responses"]["AuthorizationException"];
             404: components["responses"]["ModelNotFoundException"];
+            /** @description Too many requests */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @description Error overview. */
+                        message: string;
+                    };
+                };
+            };
         };
     };
     "document.store": {
@@ -7302,6 +10564,18 @@ export interface operations {
             403: components["responses"]["AuthorizationException"];
             404: components["responses"]["ModelNotFoundException"];
             422: components["responses"]["ValidationException"];
+            /** @description Too many requests */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @description Error overview. */
+                        message: string;
+                    };
+                };
+            };
         };
     };
     "document.photo": {
@@ -7328,6 +10602,18 @@ export interface operations {
             401: components["responses"]["AuthenticationException"];
             403: components["responses"]["AuthorizationException"];
             404: components["responses"]["ModelNotFoundException"];
+            /** @description Too many requests */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @description Error overview. */
+                        message: string;
+                    };
+                };
+            };
         };
     };
     "document.uploadPhoto": {
@@ -7368,6 +10654,18 @@ export interface operations {
             403: components["responses"]["AuthorizationException"];
             404: components["responses"]["ModelNotFoundException"];
             422: components["responses"]["ValidationException"];
+            /** @description Too many requests */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @description Error overview. */
+                        message: string;
+                    };
+                };
+            };
         };
     };
     "document.deletePhoto": {
@@ -7392,6 +10690,18 @@ export interface operations {
             401: components["responses"]["AuthenticationException"];
             403: components["responses"]["AuthorizationException"];
             404: components["responses"]["ModelNotFoundException"];
+            /** @description Too many requests */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @description Error overview. */
+                        message: string;
+                    };
+                };
+            };
         };
     };
     "document.consents": {
@@ -7422,6 +10732,18 @@ export interface operations {
             401: components["responses"]["AuthenticationException"];
             403: components["responses"]["AuthorizationException"];
             404: components["responses"]["ModelNotFoundException"];
+            /** @description Too many requests */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @description Error overview. */
+                        message: string;
+                    };
+                };
+            };
         };
     };
     "document.signConsent": {
@@ -7461,6 +10783,18 @@ export interface operations {
             403: components["responses"]["AuthorizationException"];
             404: components["responses"]["ModelNotFoundException"];
             422: components["responses"]["ValidationException"];
+            /** @description Too many requests */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @description Error overview. */
+                        message: string;
+                    };
+                };
+            };
         };
     };
     "document.download": {
@@ -7487,6 +10821,18 @@ export interface operations {
             401: components["responses"]["AuthenticationException"];
             403: components["responses"]["AuthorizationException"];
             404: components["responses"]["ModelNotFoundException"];
+            /** @description Too many requests */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @description Error overview. */
+                        message: string;
+                    };
+                };
+            };
         };
     };
     "document.destroy": {
@@ -7526,6 +10872,18 @@ export interface operations {
                     };
                 };
             };
+            /** @description Too many requests */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @description Error overview. */
+                        message: string;
+                    };
+                };
+            };
         };
     };
     "document.consentSignature": {
@@ -7552,6 +10910,18 @@ export interface operations {
             401: components["responses"]["AuthenticationException"];
             403: components["responses"]["AuthorizationException"];
             404: components["responses"]["ModelNotFoundException"];
+            /** @description Too many requests */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @description Error overview. */
+                        message: string;
+                    };
+                };
+            };
         };
     };
     "enquiry.index": {
@@ -7617,6 +10987,18 @@ export interface operations {
             401: components["responses"]["AuthenticationException"];
             403: components["responses"]["AuthorizationException"];
             422: components["responses"]["ValidationException"];
+            /** @description Too many requests */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @description Error overview. */
+                        message: string;
+                    };
+                };
+            };
         };
     };
     "enquiry.store": {
@@ -7642,6 +11024,18 @@ export interface operations {
             };
             401: components["responses"]["AuthenticationException"];
             403: components["responses"]["AuthorizationException"];
+            /** @description Too many requests */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @description Error overview. */
+                        message: string;
+                    };
+                };
+            };
         };
     };
     "enquiry.show": {
@@ -7670,6 +11064,18 @@ export interface operations {
             };
             401: components["responses"]["AuthenticationException"];
             404: components["responses"]["ModelNotFoundException"];
+            /** @description Too many requests */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @description Error overview. */
+                        message: string;
+                    };
+                };
+            };
         };
     };
     "enquiry.update": {
@@ -7697,6 +11103,18 @@ export interface operations {
             };
             401: components["responses"]["AuthenticationException"];
             404: components["responses"]["ModelNotFoundException"];
+            /** @description Too many requests */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @description Error overview. */
+                        message: string;
+                    };
+                };
+            };
         };
     };
     "enquiry.logActivity": {
@@ -7735,6 +11153,18 @@ export interface operations {
             401: components["responses"]["AuthenticationException"];
             404: components["responses"]["ModelNotFoundException"];
             422: components["responses"]["ValidationException"];
+            /** @description Too many requests */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @description Error overview. */
+                        message: string;
+                    };
+                };
+            };
         };
     };
     "enquiry.transition": {
@@ -7770,6 +11200,18 @@ export interface operations {
             401: components["responses"]["AuthenticationException"];
             404: components["responses"]["ModelNotFoundException"];
             422: components["responses"]["ValidationException"];
+            /** @description Too many requests */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @description Error overview. */
+                        message: string;
+                    };
+                };
+            };
         };
     };
     "enquiry.convert": {
@@ -7811,6 +11253,18 @@ export interface operations {
             403: components["responses"]["AuthorizationException"];
             404: components["responses"]["ModelNotFoundException"];
             422: components["responses"]["ValidationException"];
+            /** @description Too many requests */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @description Error overview. */
+                        message: string;
+                    };
+                };
+            };
         };
     };
     "exercise.index": {
@@ -7855,6 +11309,18 @@ export interface operations {
                 };
             };
             422: components["responses"]["ValidationException"];
+            /** @description Too many requests */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @description Error overview. */
+                        message: string;
+                    };
+                };
+            };
         };
     };
     "exercise.store": {
@@ -7879,6 +11345,18 @@ export interface operations {
             };
             401: components["responses"]["AuthenticationException"];
             403: components["responses"]["AuthorizationException"];
+            /** @description Too many requests */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @description Error overview. */
+                        message: string;
+                    };
+                };
+            };
         };
     };
     "exercise.update": {
@@ -7907,6 +11385,18 @@ export interface operations {
             401: components["responses"]["AuthenticationException"];
             403: components["responses"]["AuthorizationException"];
             404: components["responses"]["ModelNotFoundException"];
+            /** @description Too many requests */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @description Error overview. */
+                        message: string;
+                    };
+                };
+            };
         };
     };
     "insurancePolicy.index": {
@@ -7947,6 +11437,18 @@ export interface operations {
             401: components["responses"]["AuthenticationException"];
             403: components["responses"]["AuthorizationException"];
             404: components["responses"]["ModelNotFoundException"];
+            /** @description Too many requests */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @description Error overview. */
+                        message: string;
+                    };
+                };
+            };
         };
     };
     "insurancePolicy.store": {
@@ -7987,6 +11489,18 @@ export interface operations {
             401: components["responses"]["AuthenticationException"];
             403: components["responses"]["AuthorizationException"];
             404: components["responses"]["ModelNotFoundException"];
+            /** @description Too many requests */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @description Error overview. */
+                        message: string;
+                    };
+                };
+            };
         };
     };
     "insurancePolicy.update": {
@@ -8029,6 +11543,18 @@ export interface operations {
             401: components["responses"]["AuthenticationException"];
             403: components["responses"]["AuthorizationException"];
             404: components["responses"]["ModelNotFoundException"];
+            /** @description Too many requests */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @description Error overview. */
+                        message: string;
+                    };
+                };
+            };
         };
     };
     "leave.index": {
@@ -8078,17 +11604,7 @@ export interface operations {
                             /** @description Total number of items being paginated. */
                             total: number;
                         };
-                        balances: {
-                            leave_type_id: number;
-                            name: string;
-                            code: string;
-                            color: string;
-                            is_paid: boolean;
-                            quota: number;
-                            used: number;
-                            pending: number;
-                            remaining: unknown;
-                        }[];
+                        balances: string[];
                         pending_approvals: number;
                         can_approve: boolean;
                         year: string;
@@ -8097,6 +11613,18 @@ export interface operations {
             };
             401: components["responses"]["AuthenticationException"];
             422: components["responses"]["ValidationException"];
+            /** @description Too many requests */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @description Error overview. */
+                        message: string;
+                    };
+                };
+            };
         };
     };
     "leave.store": {
@@ -8137,6 +11665,18 @@ export interface operations {
             403: components["responses"]["AuthorizationException"];
             404: components["responses"]["ModelNotFoundException"];
             422: components["responses"]["ValidationException"];
+            /** @description Too many requests */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @description Error overview. */
+                        message: string;
+                    };
+                };
+            };
         };
     };
     "leave.approve": {
@@ -8172,6 +11712,18 @@ export interface operations {
             403: components["responses"]["AuthorizationException"];
             404: components["responses"]["ModelNotFoundException"];
             422: components["responses"]["ValidationException"];
+            /** @description Too many requests */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @description Error overview. */
+                        message: string;
+                    };
+                };
+            };
         };
     };
     "leave.reject": {
@@ -8207,6 +11759,18 @@ export interface operations {
             403: components["responses"]["AuthorizationException"];
             404: components["responses"]["ModelNotFoundException"];
             422: components["responses"]["ValidationException"];
+            /** @description Too many requests */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @description Error overview. */
+                        message: string;
+                    };
+                };
+            };
         };
     };
     "leave.cancel": {
@@ -8249,6 +11813,18 @@ export interface operations {
                 };
             };
             404: components["responses"]["ModelNotFoundException"];
+            /** @description Too many requests */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @description Error overview. */
+                        message: string;
+                    };
+                };
+            };
         };
     };
     "leave.balances": {
@@ -8269,17 +11845,7 @@ export interface operations {
                 };
                 content: {
                     "application/json": {
-                        data: {
-                            leave_type_id: number;
-                            name: string;
-                            code: string;
-                            color: string;
-                            is_paid: boolean;
-                            quota: number;
-                            used: number;
-                            pending: number;
-                            remaining: unknown;
-                        }[];
+                        data: string[];
                     };
                 };
             };
@@ -8300,6 +11866,18 @@ export interface operations {
                 };
             };
             422: components["responses"]["ValidationException"];
+            /** @description Too many requests */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @description Error overview. */
+                        message: string;
+                    };
+                };
+            };
         };
     };
     "leave.types": {
@@ -8330,6 +11908,18 @@ export interface operations {
                 };
             };
             401: components["responses"]["AuthenticationException"];
+            /** @description Too many requests */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @description Error overview. */
+                        message: string;
+                    };
+                };
+            };
         };
     };
     "leave.storeType": {
@@ -8361,6 +11951,18 @@ export interface operations {
             };
             401: components["responses"]["AuthenticationException"];
             403: components["responses"]["AuthorizationException"];
+            /** @description Too many requests */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @description Error overview. */
+                        message: string;
+                    };
+                };
+            };
         };
     };
     "leave.updateType": {
@@ -8382,13 +11984,13 @@ export interface operations {
                 content: {
                     "application/json": {
                         data: {
-                            id: number;
+                            id: string;
                             name: string;
                             code: string;
-                            annual_quota: number;
-                            is_paid: boolean;
+                            annual_quota: string;
+                            is_paid: string;
                             color: string;
-                            is_active: boolean;
+                            is_active: string;
                         };
                     };
                 };
@@ -8396,6 +11998,18 @@ export interface operations {
             401: components["responses"]["AuthenticationException"];
             403: components["responses"]["AuthorizationException"];
             404: components["responses"]["ModelNotFoundException"];
+            /** @description Too many requests */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @description Error overview. */
+                        message: string;
+                    };
+                };
+            };
         };
     };
     "message.index": {
@@ -8463,6 +12077,18 @@ export interface operations {
             401: components["responses"]["AuthenticationException"];
             403: components["responses"]["AuthorizationException"];
             422: components["responses"]["ValidationException"];
+            /** @description Too many requests */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @description Error overview. */
+                        message: string;
+                    };
+                };
+            };
         };
     };
     "message.store": {
@@ -8509,6 +12135,18 @@ export interface operations {
             401: components["responses"]["AuthenticationException"];
             403: components["responses"]["AuthorizationException"];
             422: components["responses"]["ValidationException"];
+            /** @description Too many requests */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @description Error overview. */
+                        message: string;
+                    };
+                };
+            };
         };
     };
     "message.preview": {
@@ -8543,6 +12181,18 @@ export interface operations {
             401: components["responses"]["AuthenticationException"];
             403: components["responses"]["AuthorizationException"];
             422: components["responses"]["ValidationException"];
+            /** @description Too many requests */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @description Error overview. */
+                        message: string;
+                    };
+                };
+            };
         };
     };
     "message.templates": {
@@ -8587,6 +12237,18 @@ export interface operations {
             };
             401: components["responses"]["AuthenticationException"];
             403: components["responses"]["AuthorizationException"];
+            /** @description Too many requests */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @description Error overview. */
+                        message: string;
+                    };
+                };
+            };
         };
     };
     "message.storeTemplate": {
@@ -8611,6 +12273,18 @@ export interface operations {
             };
             401: components["responses"]["AuthenticationException"];
             403: components["responses"]["AuthorizationException"];
+            /** @description Too many requests */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @description Error overview. */
+                        message: string;
+                    };
+                };
+            };
         };
     };
     "message.updateTemplate": {
@@ -8639,6 +12313,18 @@ export interface operations {
             401: components["responses"]["AuthenticationException"];
             403: components["responses"]["AuthorizationException"];
             404: components["responses"]["ModelNotFoundException"];
+            /** @description Too many requests */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @description Error overview. */
+                        message: string;
+                    };
+                };
+            };
         };
     };
     "paymentReminder.index": {
@@ -8702,6 +12388,18 @@ export interface operations {
             401: components["responses"]["AuthenticationException"];
             403: components["responses"]["AuthorizationException"];
             422: components["responses"]["ValidationException"];
+            /** @description Too many requests */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @description Error overview. */
+                        message: string;
+                    };
+                };
+            };
         };
     };
     "paymentReminder.send": {
@@ -8740,6 +12438,18 @@ export interface operations {
             401: components["responses"]["AuthenticationException"];
             403: components["responses"]["AuthorizationException"];
             422: components["responses"]["ValidationException"];
+            /** @description Too many requests */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @description Error overview. */
+                        message: string;
+                    };
+                };
+            };
         };
     };
     "onlineBooking.index": {
@@ -8747,6 +12457,7 @@ export interface operations {
             query?: {
                 status?: "pending" | "confirmed" | "declined" | "cancelled" | "all" | null;
                 page?: number | null;
+                count_only?: boolean;
             };
             header?: never;
             path?: never;
@@ -8804,12 +12515,35 @@ export interface operations {
                             total: number;
                             counts: string[];
                         };
+                    } | {
+                        data: string[];
+                        meta: {
+                            /** @constant */
+                            current_page: 1;
+                            /** @constant */
+                            last_page: 1;
+                            /** @constant */
+                            total: 0;
+                            counts: string[];
+                        };
                     };
                 };
             };
             401: components["responses"]["AuthenticationException"];
             403: components["responses"]["AuthorizationException"];
             422: components["responses"]["ValidationException"];
+            /** @description Too many requests */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @description Error overview. */
+                        message: string;
+                    };
+                };
+            };
         };
     };
     "onlineBooking.matches": {
@@ -8842,6 +12576,18 @@ export interface operations {
             401: components["responses"]["AuthenticationException"];
             403: components["responses"]["AuthorizationException"];
             404: components["responses"]["ModelNotFoundException"];
+            /** @description Too many requests */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @description Error overview. */
+                        message: string;
+                    };
+                };
+            };
         };
     };
     "onlineBooking.confirm": {
@@ -8860,6 +12606,7 @@ export interface operations {
                     patient_id?: number | null;
                     practitioner_id?: number | null;
                     local_start?: string | null;
+                    new_patient?: boolean;
                 };
             };
         };
@@ -8915,6 +12662,18 @@ export interface operations {
             403: components["responses"]["AuthorizationException"];
             404: components["responses"]["ModelNotFoundException"];
             422: components["responses"]["ValidationException"];
+            /** @description Too many requests */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @description Error overview. */
+                        message: string;
+                    };
+                };
+            };
         };
     };
     "onlineBooking.decline": {
@@ -8986,6 +12745,18 @@ export interface operations {
             403: components["responses"]["AuthorizationException"];
             404: components["responses"]["ModelNotFoundException"];
             422: components["responses"]["ValidationException"];
+            /** @description Too many requests */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @description Error overview. */
+                        message: string;
+                    };
+                };
+            };
         };
     };
     "package.index": {
@@ -9007,21 +12778,22 @@ export interface operations {
                 content: {
                     "application/json": {
                         data: {
-                            id: number | string;
+                            id: number;
                             name: string;
                             patient: {
-                                id: number | string;
+                                id: number;
                                 full_name: string;
                                 mrn: string;
                                 phone: string | null;
                             };
-                            invoice_id: number | null | string;
-                            sessions_total: number | string;
+                            invoice_id: number | null;
+                            sessions_total: number;
                             sessions_remaining: number;
-                            purchased_on: string | null;
-                            expires_on: string | null;
-                            expiring_soon: string;
-                            status: string;
+                            purchased_on: string;
+                            expires_on: string;
+                            expiring_soon: boolean;
+                            /** @enum {string} */
+                            status: "active" | "exhausted" | "expired" | "cancelled";
                         }[];
                         meta: {
                             current_page: number;
@@ -9041,6 +12813,18 @@ export interface operations {
             401: components["responses"]["AuthenticationException"];
             403: components["responses"]["AuthorizationException"];
             422: components["responses"]["ValidationException"];
+            /** @description Too many requests */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @description Error overview. */
+                        message: string;
+                    };
+                };
+            };
         };
     };
     "patients.index": {
@@ -9098,6 +12882,18 @@ export interface operations {
             401: components["responses"]["AuthenticationException"];
             403: components["responses"]["AuthorizationException"];
             422: components["responses"]["ValidationException"];
+            /** @description Too many requests */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @description Error overview. */
+                        message: string;
+                    };
+                };
+            };
         };
     };
     "patients.store": {
@@ -9127,6 +12923,18 @@ export interface operations {
             401: components["responses"]["AuthenticationException"];
             403: components["responses"]["AuthorizationException"];
             422: components["responses"]["ValidationException"];
+            /** @description Too many requests */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @description Error overview. */
+                        message: string;
+                    };
+                };
+            };
         };
     };
     "patients.show": {
@@ -9155,6 +12963,18 @@ export interface operations {
             401: components["responses"]["AuthenticationException"];
             403: components["responses"]["AuthorizationException"];
             404: components["responses"]["ModelNotFoundException"];
+            /** @description Too many requests */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @description Error overview. */
+                        message: string;
+                    };
+                };
+            };
         };
     };
     "patients.update": {
@@ -9188,6 +13008,18 @@ export interface operations {
             403: components["responses"]["AuthorizationException"];
             404: components["responses"]["ModelNotFoundException"];
             422: components["responses"]["ValidationException"];
+            /** @description Too many requests */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @description Error overview. */
+                        message: string;
+                    };
+                };
+            };
         };
     };
     "patients.destroy": {
@@ -9212,6 +13044,68 @@ export interface operations {
             401: components["responses"]["AuthenticationException"];
             403: components["responses"]["AuthorizationException"];
             404: components["responses"]["ModelNotFoundException"];
+            /** @description Too many requests */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @description Error overview. */
+                        message: string;
+                    };
+                };
+            };
+        };
+    };
+    "patient.erase": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description The patient ID */
+                patient: number;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    reason: string;
+                    /** @description kept in the audit log: do not put personal details here */
+                    confirm_mrn: string;
+                };
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: {
+                            erased_at: string;
+                        };
+                    };
+                };
+            };
+            401: components["responses"]["AuthenticationException"];
+            403: components["responses"]["AuthorizationException"];
+            404: components["responses"]["ModelNotFoundException"];
+            422: components["responses"]["ValidationException"];
+            /** @description Too many requests */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @description Error overview. */
+                        message: string;
+                    };
+                };
+            };
         };
     };
     "patient.portalInvite": {
@@ -9242,6 +13136,18 @@ export interface operations {
             401: components["responses"]["AuthenticationException"];
             403: components["responses"]["AuthorizationException"];
             404: components["responses"]["ModelNotFoundException"];
+            /** @description Too many requests */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @description Error overview. */
+                        message: string;
+                    };
+                };
+            };
         };
     };
     "patient.disablePortal": {
@@ -9271,12 +13177,24 @@ export interface operations {
             401: components["responses"]["AuthenticationException"];
             403: components["responses"]["AuthorizationException"];
             404: components["responses"]["ModelNotFoundException"];
+            /** @description Too many requests */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @description Error overview. */
+                        message: string;
+                    };
+                };
+            };
         };
     };
     "staff.patientTimeline": {
         parameters: {
             query?: {
-                "types[]"?: "registered" | "appointment" | "assessment" | "note" | "plan" | "prescription" | "progress" | "document" | "consent" | "invoice" | "payment" | "message";
+                "types[]"?: ("registered" | "appointment" | "assessment" | "note" | "plan" | "prescription" | "progress" | "document" | "consent" | "invoice" | "payment" | "message")[] | null;
             };
             header?: never;
             path: {
@@ -9302,6 +13220,96 @@ export interface operations {
             403: components["responses"]["AuthorizationException"];
             404: components["responses"]["ModelNotFoundException"];
             422: components["responses"]["ValidationException"];
+            /** @description Too many requests */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @description Error overview. */
+                        message: string;
+                    };
+                };
+            };
+        };
+    };
+    "staff.patientJourney": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description The patient ID */
+                patient: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: {
+                            registered_on: string | null;
+                            appointments: {
+                                total: number;
+                                completed: number;
+                                next: {
+                                    id: number;
+                                    starts_at: string;
+                                } | null;
+                                in_clinic: {
+                                    id: number;
+                                    starts_at: string;
+                                } | null;
+                            };
+                            billing: {
+                                balance_minor: number;
+                                unbilled_visits: unknown;
+                            };
+                            clinical: {
+                                assessments: number;
+                                first_assessment_id: number | null;
+                                latest_assessment_id: number | null;
+                                plan: {
+                                    id: number;
+                                    title: string;
+                                    /** @enum {string} */
+                                    status: "draft" | "active" | "completed" | "cancelled";
+                                    planned_sessions: number;
+                                    sessions_done: number;
+                                    completed_on: string | null;
+                                } | null;
+                                sessions: number;
+                                pain: {
+                                    first: unknown;
+                                    latest: unknown;
+                                    readings: number;
+                                };
+                                discharged: boolean;
+                            };
+                        };
+                    };
+                };
+            };
+            401: components["responses"]["AuthenticationException"];
+            403: components["responses"]["AuthorizationException"];
+            404: components["responses"]["ModelNotFoundException"];
+            /** @description Too many requests */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @description Error overview. */
+                        message: string;
+                    };
+                };
+            };
         };
     };
     "payroll.runs": {
@@ -9326,6 +13334,18 @@ export interface operations {
             };
             401: components["responses"]["AuthenticationException"];
             403: components["responses"]["AuthorizationException"];
+            /** @description Too many requests */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @description Error overview. */
+                        message: string;
+                    };
+                };
+            };
         };
     };
     "payroll.storeRun": {
@@ -9357,6 +13377,18 @@ export interface operations {
             401: components["responses"]["AuthenticationException"];
             403: components["responses"]["AuthorizationException"];
             422: components["responses"]["ValidationException"];
+            /** @description Too many requests */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @description Error overview. */
+                        message: string;
+                    };
+                };
+            };
         };
     };
     "payroll.showRun": {
@@ -9379,16 +13411,25 @@ export interface operations {
                 content: {
                     "application/json": {
                         data: components["schemas"]["PayrollRunResource"] & Record<string, never>;
-                        staff_without_salary: {
-                            id: number;
-                            name: string;
-                        }[];
+                        staff_without_salary: string[];
                     };
                 };
             };
             401: components["responses"]["AuthenticationException"];
             403: components["responses"]["AuthorizationException"];
             404: components["responses"]["ModelNotFoundException"];
+            /** @description Too many requests */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @description Error overview. */
+                        message: string;
+                    };
+                };
+            };
         };
     };
     "payroll.destroyRun": {
@@ -9413,6 +13454,18 @@ export interface operations {
             401: components["responses"]["AuthenticationException"];
             403: components["responses"]["AuthorizationException"];
             404: components["responses"]["ModelNotFoundException"];
+            /** @description Too many requests */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @description Error overview. */
+                        message: string;
+                    };
+                };
+            };
         };
     };
     "payroll.recalculate": {
@@ -9441,6 +13494,18 @@ export interface operations {
             401: components["responses"]["AuthenticationException"];
             403: components["responses"]["AuthorizationException"];
             404: components["responses"]["ModelNotFoundException"];
+            /** @description Too many requests */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @description Error overview. */
+                        message: string;
+                    };
+                };
+            };
         };
     };
     "payroll.finalize": {
@@ -9469,6 +13534,18 @@ export interface operations {
             401: components["responses"]["AuthenticationException"];
             403: components["responses"]["AuthorizationException"];
             404: components["responses"]["ModelNotFoundException"];
+            /** @description Too many requests */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @description Error overview. */
+                        message: string;
+                    };
+                };
+            };
         };
     };
     "payroll.markPaid": {
@@ -9497,6 +13574,18 @@ export interface operations {
             401: components["responses"]["AuthenticationException"];
             403: components["responses"]["AuthorizationException"];
             404: components["responses"]["ModelNotFoundException"];
+            /** @description Too many requests */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @description Error overview. */
+                        message: string;
+                    };
+                };
+            };
         };
     };
     "payroll.updatePayslip": {
@@ -9540,6 +13629,18 @@ export interface operations {
             403: components["responses"]["AuthorizationException"];
             404: components["responses"]["ModelNotFoundException"];
             422: components["responses"]["ValidationException"];
+            /** @description Too many requests */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @description Error overview. */
+                        message: string;
+                    };
+                };
+            };
         };
     };
     "payroll.payslipPdf": {
@@ -9582,6 +13683,18 @@ export interface operations {
                 };
             };
             404: components["responses"]["ModelNotFoundException"];
+            /** @description Too many requests */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @description Error overview. */
+                        message: string;
+                    };
+                };
+            };
         };
     };
     "payroll.myPayslips": {
@@ -9605,6 +13718,18 @@ export interface operations {
                 };
             };
             401: components["responses"]["AuthenticationException"];
+            /** @description Too many requests */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @description Error overview. */
+                        message: string;
+                    };
+                };
+            };
         };
     };
     "payroll.salaries": {
@@ -9645,6 +13770,18 @@ export interface operations {
             };
             401: components["responses"]["AuthenticationException"];
             403: components["responses"]["AuthorizationException"];
+            /** @description Too many requests */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @description Error overview. */
+                        message: string;
+                    };
+                };
+            };
         };
     };
     "payroll.updateSalary": {
@@ -9684,7 +13821,7 @@ export interface operations {
                 content: {
                     "application/json": {
                         data: {
-                            user_id: number;
+                            user_id: string;
                             monthly_gross_minor: number;
                         };
                     };
@@ -9694,6 +13831,18 @@ export interface operations {
             403: components["responses"]["AuthorizationException"];
             404: components["responses"]["ModelNotFoundException"];
             422: components["responses"]["ValidationException"];
+            /** @description Too many requests */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @description Error overview. */
+                        message: string;
+                    };
+                };
+            };
         };
     };
     "prescription.index": {
@@ -9749,6 +13898,18 @@ export interface operations {
             401: components["responses"]["AuthenticationException"];
             403: components["responses"]["AuthorizationException"];
             422: components["responses"]["ValidationException"];
+            /** @description Too many requests */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @description Error overview. */
+                        message: string;
+                    };
+                };
+            };
         };
     };
     "prescription.show": {
@@ -9777,6 +13938,18 @@ export interface operations {
             401: components["responses"]["AuthenticationException"];
             403: components["responses"]["AuthorizationException"];
             404: components["responses"]["ModelNotFoundException"];
+            /** @description Too many requests */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @description Error overview. */
+                        message: string;
+                    };
+                };
+            };
         };
     };
     "prescription.update": {
@@ -9805,6 +13978,18 @@ export interface operations {
             401: components["responses"]["AuthenticationException"];
             403: components["responses"]["AuthorizationException"];
             404: components["responses"]["ModelNotFoundException"];
+            /** @description Too many requests */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @description Error overview. */
+                        message: string;
+                    };
+                };
+            };
         };
     };
     "prescription.pdf": {
@@ -9833,6 +14018,18 @@ export interface operations {
             401: components["responses"]["AuthenticationException"];
             403: components["responses"]["AuthorizationException"];
             404: components["responses"]["ModelNotFoundException"];
+            /** @description Too many requests */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @description Error overview. */
+                        message: string;
+                    };
+                };
+            };
         };
     };
     "prescription.forPatient": {
@@ -9861,6 +14058,18 @@ export interface operations {
             401: components["responses"]["AuthenticationException"];
             403: components["responses"]["AuthorizationException"];
             404: components["responses"]["ModelNotFoundException"];
+            /** @description Too many requests */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @description Error overview. */
+                        message: string;
+                    };
+                };
+            };
         };
     };
     "prescription.store": {
@@ -9889,6 +14098,452 @@ export interface operations {
             401: components["responses"]["AuthenticationException"];
             403: components["responses"]["AuthorizationException"];
             404: components["responses"]["ModelNotFoundException"];
+            /** @description Too many requests */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @description Error overview. */
+                        message: string;
+                    };
+                };
+            };
+        };
+    };
+    "subscription.show": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: {
+                            status: {
+                                /** @enum {string} */
+                                state: "none" | "active" | "expiring" | "grace" | "expired";
+                                is_trial: boolean;
+                                is_free: boolean;
+                                plan_name: null;
+                                ends_on: null;
+                                read_only_from: null;
+                                days_left: null;
+                                max_branches: null;
+                                max_staff: null;
+                            } | {
+                                /** @enum {string} */
+                                state: "none" | "active" | "expiring" | "grace" | "expired";
+                                is_trial: boolean;
+                                is_free: boolean;
+                                /** @constant */
+                                plan_name: "Trial";
+                                ends_on: string;
+                                read_only_from: string;
+                                days_left: number;
+                                max_branches: number | null;
+                                max_staff: number | null;
+                            } | {
+                                /** @enum {string} */
+                                state: "none" | "active" | "expiring" | "grace" | "expired";
+                                is_trial: boolean;
+                                is_free: boolean;
+                                plan_name: string | null;
+                                ends_on: null;
+                                read_only_from: null;
+                                days_left: null;
+                                max_branches: number | null;
+                                max_staff: number | null;
+                            } | {
+                                /** @enum {string} */
+                                state: "none" | "active" | "expiring" | "grace" | "expired";
+                                is_trial: boolean;
+                                is_free: boolean;
+                                plan_name: string;
+                                ends_on: string;
+                                read_only_from: string;
+                                days_left: number;
+                                max_branches: number | null;
+                                max_staff: number | null;
+                            } | {
+                                /** @enum {string} */
+                                state: "none" | "active" | "expiring" | "grace" | "expired";
+                                is_trial: boolean;
+                                is_free: boolean;
+                                plan_name: string;
+                                ends_on: null;
+                                read_only_from: null;
+                                days_left: null;
+                                max_branches: number | null;
+                                max_staff: number | null;
+                            };
+                            usage: {
+                                branches: number;
+                                staff: number;
+                                patients: number;
+                                appointments_per_month: number;
+                                storage_bytes: number;
+                            };
+                            entitlements: {
+                                restricted: boolean;
+                                plan_name: null;
+                                is_trial: boolean;
+                                is_free: boolean;
+                                limits: unknown[];
+                                included: unknown[];
+                                features: {
+                                    patient_portal: boolean;
+                                    payment_links: boolean;
+                                    packages: boolean;
+                                    insurance: boolean;
+                                    messaging: boolean;
+                                    advanced_reports: boolean;
+                                    /** @constant */
+                                    data_exports: "full";
+                                    /** @constant */
+                                    audit_logs: "advanced";
+                                    hr_payroll: boolean;
+                                    priority_support: boolean;
+                                    support_sla: boolean;
+                                    /** @constant */
+                                    clinical_assessments: "full";
+                                    /** @constant */
+                                    exercise_library: "full";
+                                    /** @constant */
+                                    digital_consent: "full";
+                                };
+                                addons: unknown[];
+                            } | {
+                                restricted: boolean;
+                                plan_name: string;
+                                is_trial: boolean;
+                                is_free: boolean;
+                                limits: string;
+                                included: string;
+                                features: string;
+                                addons: unknown[];
+                            };
+                            current: {
+                                [key: string]: unknown;
+                            };
+                            plans: {
+                                id: number;
+                                name: string;
+                                code: string;
+                                description: string | null;
+                                currency_code: string;
+                                price_minor: number;
+                                annual_price_minor: number | null;
+                                pricing: string;
+                                /** @enum {string} */
+                                billing_cycle: "monthly" | "yearly";
+                                is_free: boolean;
+                                is_recommended: boolean;
+                                max_branches: number | null;
+                                max_staff: number | null;
+                                max_patients: number | null;
+                                max_appointments_per_month: number | null;
+                                storage_mb: number | null;
+                                api_requests_daily: number | null;
+                                features: string;
+                            }[];
+                            addons: {
+                                code: string;
+                                name: string;
+                                description: string | null;
+                                kind: string;
+                                resource: string | null;
+                                feature: string | null;
+                                unit_size: number;
+                                unit_label: string;
+                                price_minor: number;
+                                currency_code: string;
+                            }[];
+                            tax_percent: number;
+                            orders: {
+                                id: number;
+                                kind: string;
+                                plan_id: number;
+                                plan_name: string;
+                                seats: number | null;
+                                addons: unknown[][];
+                                currency_code: string;
+                                tax_minor: number;
+                                amount_minor: number;
+                                /** @enum {string} */
+                                billing_cycle: "monthly" | "yearly";
+                                method: string;
+                                status: string;
+                                reference: string | null;
+                                note: string | null;
+                                payment_url: string | null;
+                                review_note: string | null;
+                                reviewed_at: string | null;
+                                created_at: string | null;
+                            }[];
+                            payment: {
+                                online: boolean;
+                                details: unknown[];
+                            };
+                        };
+                    };
+                };
+            };
+            401: components["responses"]["AuthenticationException"];
+            403: components["responses"]["AuthorizationException"];
+            /** @description Too many requests */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @description Error overview. */
+                        message: string;
+                    };
+                };
+            };
+        };
+    };
+    "subscription.quote": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: {
+                            kind: string;
+                            plan_id: number;
+                            seats: number | null;
+                            billing_cycle: string;
+                            lines: string;
+                            subtotal_minor: string;
+                            tax_minor: string;
+                            amount_minor: number;
+                            currency_code: string;
+                            starts_on: string;
+                            ends_on: string | null;
+                            renewal: boolean;
+                        };
+                    };
+                };
+            };
+            401: components["responses"]["AuthenticationException"];
+            403: components["responses"]["AuthorizationException"];
+            /** @description Too many requests */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @description Error overview. */
+                        message: string;
+                    };
+                };
+            };
+        };
+    };
+    "subscription.order": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    /** @enum {string} */
+                    method: "manual" | "online";
+                    reference?: string | null;
+                    note?: string | null;
+                    /** Format: uri */
+                    return_url?: string | null;
+                };
+            };
+        };
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: {
+                            id: number;
+                            kind: string;
+                            plan_id: number;
+                            plan_name: string;
+                            seats: number | null;
+                            addons: unknown[][];
+                            currency_code: string;
+                            tax_minor: number;
+                            amount_minor: number;
+                            /** @enum {string} */
+                            billing_cycle: "monthly" | "yearly";
+                            method: string;
+                            status: string;
+                            reference: string | null;
+                            note: string | null;
+                            payment_url: string | null;
+                            review_note: string | null;
+                            reviewed_at: string | null;
+                            created_at: string | null;
+                        };
+                    };
+                };
+            };
+            401: components["responses"]["AuthenticationException"];
+            403: components["responses"]["AuthorizationException"];
+            422: components["responses"]["ValidationException"];
+            /** @description Too many requests */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @description Error overview. */
+                        message: string;
+                    };
+                };
+            };
+        };
+    };
+    "subscription.refresh": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description The order ID */
+                order: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: {
+                            id: number;
+                            kind: string;
+                            plan_id: number;
+                            plan_name: string;
+                            seats: number | null;
+                            addons: unknown[][];
+                            currency_code: string;
+                            tax_minor: number;
+                            amount_minor: number;
+                            /** @enum {string} */
+                            billing_cycle: "monthly" | "yearly";
+                            method: string;
+                            status: string;
+                            reference: string | null;
+                            note: string | null;
+                            payment_url: string | null;
+                            review_note: string | null;
+                            reviewed_at: string | null;
+                            created_at: string | null;
+                        };
+                    };
+                };
+            };
+            401: components["responses"]["AuthenticationException"];
+            403: components["responses"]["AuthorizationException"];
+            404: components["responses"]["ModelNotFoundException"];
+            /** @description Too many requests */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @description Error overview. */
+                        message: string;
+                    };
+                };
+            };
+        };
+    };
+    "subscription.cancel": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description The order ID */
+                order: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: {
+                            id: number;
+                            kind: string;
+                            plan_id: number;
+                            plan_name: string;
+                            seats: number | null;
+                            addons: unknown[][];
+                            currency_code: string;
+                            tax_minor: number;
+                            amount_minor: number;
+                            /** @enum {string} */
+                            billing_cycle: "monthly" | "yearly";
+                            method: string;
+                            status: string;
+                            reference: string | null;
+                            note: string | null;
+                            payment_url: string | null;
+                            review_note: string | null;
+                            reviewed_at: string | null;
+                            created_at: string | null;
+                        };
+                    };
+                };
+            };
+            401: components["responses"]["AuthenticationException"];
+            403: components["responses"]["AuthorizationException"];
+            404: components["responses"]["ModelNotFoundException"];
+            /** @description Too many requests */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @description Error overview. */
+                        message: string;
+                    };
+                };
+            };
         };
     };
     "settings.clinic": {
@@ -9912,6 +14567,18 @@ export interface operations {
                 };
             };
             401: components["responses"]["AuthenticationException"];
+            /** @description Too many requests */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @description Error overview. */
+                        message: string;
+                    };
+                };
+            };
         };
     };
     "settings.updateClinic": {
@@ -9976,13 +14643,13 @@ export interface operations {
                         key_id?: string;
                         key_secret?: string;
                         webhook_secret?: string;
-                    };
+                    } | null;
                     twilio?: {
                         account_sid?: string;
                         auth_token?: string;
                         sms_from?: string | null;
                         whatsapp_from?: string | null;
-                    };
+                    } | null;
                 };
             };
         };
@@ -10002,6 +14669,18 @@ export interface operations {
             403: components["responses"]["AuthorizationException"];
             404: components["responses"]["ModelNotFoundException"];
             422: components["responses"]["ValidationException"];
+            /** @description Too many requests */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @description Error overview. */
+                        message: string;
+                    };
+                };
+            };
         };
     };
     "settings.uploadLogo": {
@@ -10038,6 +14717,18 @@ export interface operations {
             403: components["responses"]["AuthorizationException"];
             404: components["responses"]["ModelNotFoundException"];
             422: components["responses"]["ValidationException"];
+            /** @description Too many requests */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @description Error overview. */
+                        message: string;
+                    };
+                };
+            };
         };
     };
     "settings.deleteLogo": {
@@ -10063,6 +14754,208 @@ export interface operations {
             401: components["responses"]["AuthenticationException"];
             403: components["responses"]["AuthorizationException"];
             404: components["responses"]["ModelNotFoundException"];
+            /** @description Too many requests */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @description Error overview. */
+                        message: string;
+                    };
+                };
+            };
+        };
+    };
+    "clinicEmail.show": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: {
+                            smtp: {
+                                [key: string]: string;
+                            } | null;
+                        };
+                    };
+                };
+            };
+            401: components["responses"]["AuthenticationException"];
+            403: components["responses"]["AuthorizationException"];
+            /** @description Too many requests */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @description Error overview. */
+                        message: string;
+                    };
+                };
+            };
+        };
+    };
+    "clinicEmail.update": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: {
+                            smtp: {
+                                [key: string]: string;
+                            } | null;
+                        };
+                    };
+                };
+            };
+            401: components["responses"]["AuthenticationException"];
+            403: components["responses"]["AuthorizationException"];
+            /** @description Too many requests */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @description Error overview. */
+                        message: string;
+                    };
+                };
+            };
+        };
+    };
+    "clinicEmail.destroy": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: {
+                            smtp: {
+                                [key: string]: string;
+                            } | null;
+                        };
+                    };
+                };
+            };
+            401: components["responses"]["AuthenticationException"];
+            403: components["responses"]["AuthorizationException"];
+            /** @description Too many requests */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @description Error overview. */
+                        message: string;
+                    };
+                };
+            };
+        };
+    };
+    "clinicEmail.test": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: {
+                            sent_to: string;
+                        };
+                    };
+                };
+            };
+            401: components["responses"]["AuthenticationException"];
+            403: components["responses"]["AuthorizationException"];
+            /** @description Too many requests */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @description Error overview. */
+                        message: string;
+                    };
+                };
+            };
+        };
+    };
+    "settings.bookingQr": {
+        parameters: {
+            query: {
+                url: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    "Cache-Control"?: "private, max-age=86400";
+                    [name: string]: unknown;
+                };
+                content: {
+                    "image/svg+xml": string;
+                };
+            };
+            401: components["responses"]["AuthenticationException"];
+            422: components["responses"]["ValidationException"];
+            /** @description Too many requests */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @description Error overview. */
+                        message: string;
+                    };
+                };
+            };
         };
     };
     "settings.branches": {
@@ -10086,6 +14979,18 @@ export interface operations {
                 };
             };
             401: components["responses"]["AuthenticationException"];
+            /** @description Too many requests */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @description Error overview. */
+                        message: string;
+                    };
+                };
+            };
         };
     };
     "settings.storeBranch": {
@@ -10110,6 +15015,18 @@ export interface operations {
             };
             401: components["responses"]["AuthenticationException"];
             403: components["responses"]["AuthorizationException"];
+            /** @description Too many requests */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @description Error overview. */
+                        message: string;
+                    };
+                };
+            };
         };
     };
     "settings.updateBranch": {
@@ -10138,6 +15055,18 @@ export interface operations {
             401: components["responses"]["AuthenticationException"];
             403: components["responses"]["AuthorizationException"];
             404: components["responses"]["ModelNotFoundException"];
+            /** @description Too many requests */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @description Error overview. */
+                        message: string;
+                    };
+                };
+            };
         };
     };
     "settings.rooms": {
@@ -10163,6 +15092,18 @@ export interface operations {
                 };
             };
             401: components["responses"]["AuthenticationException"];
+            /** @description Too many requests */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @description Error overview. */
+                        message: string;
+                    };
+                };
+            };
         };
     };
     "settings.storeRoom": {
@@ -10187,6 +15128,18 @@ export interface operations {
             };
             401: components["responses"]["AuthenticationException"];
             403: components["responses"]["AuthorizationException"];
+            /** @description Too many requests */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @description Error overview. */
+                        message: string;
+                    };
+                };
+            };
         };
     };
     "settings.updateRoom": {
@@ -10215,6 +15168,18 @@ export interface operations {
             401: components["responses"]["AuthenticationException"];
             403: components["responses"]["AuthorizationException"];
             404: components["responses"]["ModelNotFoundException"];
+            /** @description Too many requests */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @description Error overview. */
+                        message: string;
+                    };
+                };
+            };
         };
     };
     "settings.services": {
@@ -10238,6 +15203,18 @@ export interface operations {
                 };
             };
             401: components["responses"]["AuthenticationException"];
+            /** @description Too many requests */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @description Error overview. */
+                        message: string;
+                    };
+                };
+            };
         };
     };
     "settings.storeService": {
@@ -10262,6 +15239,18 @@ export interface operations {
             };
             401: components["responses"]["AuthenticationException"];
             403: components["responses"]["AuthorizationException"];
+            /** @description Too many requests */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @description Error overview. */
+                        message: string;
+                    };
+                };
+            };
         };
     };
     "settings.updateService": {
@@ -10290,6 +15279,18 @@ export interface operations {
             401: components["responses"]["AuthenticationException"];
             403: components["responses"]["AuthorizationException"];
             404: components["responses"]["ModelNotFoundException"];
+            /** @description Too many requests */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @description Error overview. */
+                        message: string;
+                    };
+                };
+            };
         };
     };
     "settings.packagePlans": {
@@ -10313,6 +15314,18 @@ export interface operations {
                 };
             };
             401: components["responses"]["AuthenticationException"];
+            /** @description Too many requests */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @description Error overview. */
+                        message: string;
+                    };
+                };
+            };
         };
     };
     "settings.storePackagePlan": {
@@ -10337,6 +15350,18 @@ export interface operations {
             };
             401: components["responses"]["AuthenticationException"];
             403: components["responses"]["AuthorizationException"];
+            /** @description Too many requests */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @description Error overview. */
+                        message: string;
+                    };
+                };
+            };
         };
     };
     "settings.updatePackagePlan": {
@@ -10365,6 +15390,18 @@ export interface operations {
             401: components["responses"]["AuthenticationException"];
             403: components["responses"]["AuthorizationException"];
             404: components["responses"]["ModelNotFoundException"];
+            /** @description Too many requests */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @description Error overview. */
+                        message: string;
+                    };
+                };
+            };
         };
     };
     "settings.payers": {
@@ -10388,6 +15425,18 @@ export interface operations {
                 };
             };
             401: components["responses"]["AuthenticationException"];
+            /** @description Too many requests */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @description Error overview. */
+                        message: string;
+                    };
+                };
+            };
         };
     };
     "settings.storePayer": {
@@ -10412,6 +15461,18 @@ export interface operations {
             };
             401: components["responses"]["AuthenticationException"];
             403: components["responses"]["AuthorizationException"];
+            /** @description Too many requests */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @description Error overview. */
+                        message: string;
+                    };
+                };
+            };
         };
     };
     "settings.updatePayer": {
@@ -10440,6 +15501,18 @@ export interface operations {
             401: components["responses"]["AuthenticationException"];
             403: components["responses"]["AuthorizationException"];
             404: components["responses"]["ModelNotFoundException"];
+            /** @description Too many requests */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @description Error overview. */
+                        message: string;
+                    };
+                };
+            };
         };
     };
     "settings.consentTemplates": {
@@ -10463,6 +15536,18 @@ export interface operations {
                 };
             };
             401: components["responses"]["AuthenticationException"];
+            /** @description Too many requests */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @description Error overview. */
+                        message: string;
+                    };
+                };
+            };
         };
     };
     "settings.storeConsentTemplate": {
@@ -10487,6 +15572,18 @@ export interface operations {
             };
             401: components["responses"]["AuthenticationException"];
             403: components["responses"]["AuthorizationException"];
+            /** @description Too many requests */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @description Error overview. */
+                        message: string;
+                    };
+                };
+            };
         };
     };
     "settings.updateConsentTemplate": {
@@ -10515,6 +15612,18 @@ export interface operations {
             401: components["responses"]["AuthenticationException"];
             403: components["responses"]["AuthorizationException"];
             404: components["responses"]["ModelNotFoundException"];
+            /** @description Too many requests */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @description Error overview. */
+                        message: string;
+                    };
+                };
+            };
         };
     };
     "support.index": {
@@ -10573,6 +15682,18 @@ export interface operations {
             };
             401: components["responses"]["AuthenticationException"];
             422: components["responses"]["ValidationException"];
+            /** @description Too many requests */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @description Error overview. */
+                        message: string;
+                    };
+                };
+            };
         };
     };
     "support.store": {
@@ -10608,6 +15729,18 @@ export interface operations {
             };
             401: components["responses"]["AuthenticationException"];
             422: components["responses"]["ValidationException"];
+            /** @description Too many requests */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @description Error overview. */
+                        message: string;
+                    };
+                };
+            };
         };
     };
     "support.show": {
@@ -10635,6 +15768,18 @@ export interface operations {
             };
             401: components["responses"]["AuthenticationException"];
             404: components["responses"]["ModelNotFoundException"];
+            /** @description Too many requests */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @description Error overview. */
+                        message: string;
+                    };
+                };
+            };
         };
     };
     "support.reply": {
@@ -10669,6 +15814,18 @@ export interface operations {
             401: components["responses"]["AuthenticationException"];
             404: components["responses"]["ModelNotFoundException"];
             422: components["responses"]["ValidationException"];
+            /** @description Too many requests */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @description Error overview. */
+                        message: string;
+                    };
+                };
+            };
         };
     };
     "support.status": {
@@ -10704,6 +15861,18 @@ export interface operations {
             401: components["responses"]["AuthenticationException"];
             404: components["responses"]["ModelNotFoundException"];
             422: components["responses"]["ValidationException"];
+            /** @description Too many requests */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @description Error overview. */
+                        message: string;
+                    };
+                };
+            };
         };
     };
     "staff.index": {
@@ -10738,6 +15907,18 @@ export interface operations {
             };
             401: components["responses"]["AuthenticationException"];
             422: components["responses"]["ValidationException"];
+            /** @description Too many requests */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @description Error overview. */
+                        message: string;
+                    };
+                };
+            };
         };
     };
     "staff.store": {
@@ -10776,6 +15957,18 @@ export interface operations {
             401: components["responses"]["AuthenticationException"];
             403: components["responses"]["AuthorizationException"];
             422: components["responses"]["ValidationException"];
+            /** @description Too many requests */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @description Error overview. */
+                        message: string;
+                    };
+                };
+            };
         };
     };
     "staff.summary": {
@@ -10807,6 +16000,18 @@ export interface operations {
             };
             401: components["responses"]["AuthenticationException"];
             403: components["responses"]["AuthorizationException"];
+            /** @description Too many requests */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @description Error overview. */
+                        message: string;
+                    };
+                };
+            };
         };
     };
     "staff.roles": {
@@ -10827,12 +16032,13 @@ export interface operations {
                         data: {
                             permissions: {
                                 /** @enum {string} */
-                                key: "patients.view" | "patients.manage" | "patients.delete" | "appointments.view" | "appointments.manage" | "clinical.view" | "clinical.write" | "exercises.manage" | "enquiries.manage" | "billing.view" | "billing.manage" | "billing.void" | "reports.view" | "staff.manage" | "settings.manage" | "audit.view" | "messages.send" | "attendance.manage" | "leave.approve" | "payroll.manage" | "branches.all";
+                                key: "patients.view" | "patients.manage" | "patients.delete" | "patients.erase" | "appointments.view" | "appointments.manage" | "clinical.view" | "clinical.write" | "exercises.manage" | "enquiries.manage" | "billing.view" | "billing.manage" | "billing.void" | "reports.view" | "staff.manage" | "settings.manage" | "audit.view" | "messages.send" | "attendance.manage" | "leave.approve" | "payroll.manage" | "branches.all";
                                 /** @enum {string} */
-                                label: "View patient demographics" | "Create and edit patients" | "Archive patients" | "View the schedule" | "Book, reschedule and cancel appointments" | "Read assessments, notes and treatment plans" | "Write assessments, notes and treatment plans" | "Maintain the exercise library" | "Capture and follow up enquiries (leads)" | "View invoices and payments" | "Create invoices and record payments" | "Void invoices, issue credit notes and refunds" | "View reports and analytics" | "Manage staff, rooms and working hours" | "Manage clinic settings, services and templates" | "View the audit log" | "Message patients and send payment reminders" | "Record and correct staff attendance" | "Approve or reject leave requests" | "Manage salaries, run payroll and issue payslips" | "Access every branch regardless of membership";
+                                label: "View patient demographics" | "Create and edit patients" | "Archive patients" | "Permanently erase a patient's personal data on request" | "View the schedule" | "Book, reschedule and cancel appointments" | "Read assessments, notes and treatment plans" | "Write assessments, notes and treatment plans" | "Maintain the exercise library" | "Capture and follow up enquiries (leads)" | "View invoices and payments" | "Create invoices and record payments" | "Void invoices, issue credit notes and refunds" | "View reports and analytics" | "Manage staff, rooms and working hours" | "Manage clinic settings, services and templates" | "View the audit log" | "Message patients and send payment reminders" | "Record and correct staff attendance" | "Approve or reject leave requests" | "Manage salaries, run payroll and issue payslips" | "Access every branch regardless of membership";
                             }[];
                             roles: {
-                                key: number;
+                                /** @enum {string} */
+                                key: "owner" | "admin" | "therapist" | "receptionist" | "accountant";
                                 label: string;
                                 description: string;
                                 permissions: unknown[];
@@ -10843,6 +16049,18 @@ export interface operations {
                 };
             };
             401: components["responses"]["AuthenticationException"];
+            /** @description Too many requests */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @description Error overview. */
+                        message: string;
+                    };
+                };
+            };
         };
     };
     "staff.show": {
@@ -10899,17 +16117,7 @@ export interface operations {
                                     unmarked: 0;
                                 } | null;
                                 attendance_days: unknown[][];
-                                leave_balances: {
-                                    leave_type_id: number;
-                                    name: string;
-                                    code: string;
-                                    color: string;
-                                    is_paid: boolean;
-                                    quota: number;
-                                    used: number;
-                                    pending: number;
-                                    remaining: unknown;
-                                }[];
+                                leave_balances: string[];
                                 presence_today: {
                                     state: string;
                                     check_in: string | null;
@@ -10918,6 +16126,7 @@ export interface operations {
                                     leave: string | null;
                                 };
                             };
+                            payroll_due: string[];
                             permissions: unknown[];
                             devices: {
                                 id: string;
@@ -10955,6 +16164,18 @@ export interface operations {
             };
             404: components["responses"]["ModelNotFoundException"];
             422: components["responses"]["ValidationException"];
+            /** @description Too many requests */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @description Error overview. */
+                        message: string;
+                    };
+                };
+            };
         };
     };
     "staff.update": {
@@ -10983,6 +16204,18 @@ export interface operations {
             401: components["responses"]["AuthenticationException"];
             403: components["responses"]["AuthorizationException"];
             404: components["responses"]["ModelNotFoundException"];
+            /** @description Too many requests */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @description Error overview. */
+                        message: string;
+                    };
+                };
+            };
         };
     };
     "staff.resetPassword": {
@@ -11029,6 +16262,18 @@ export interface operations {
             403: components["responses"]["AuthorizationException"];
             404: components["responses"]["ModelNotFoundException"];
             422: components["responses"]["ValidationException"];
+            /** @description Too many requests */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @description Error overview. */
+                        message: string;
+                    };
+                };
+            };
         };
     };
     "staff.revokeSessions": {
@@ -11056,6 +16301,18 @@ export interface operations {
             401: components["responses"]["AuthenticationException"];
             403: components["responses"]["AuthorizationException"];
             404: components["responses"]["ModelNotFoundException"];
+            /** @description Too many requests */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @description Error overview. */
+                        message: string;
+                    };
+                };
+            };
         };
     };
     "staff.workingHours": {
@@ -11087,6 +16344,18 @@ export interface operations {
             };
             401: components["responses"]["AuthenticationException"];
             404: components["responses"]["ModelNotFoundException"];
+            /** @description Too many requests */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @description Error overview. */
+                        message: string;
+                    };
+                };
+            };
         };
     };
     "staff.updateWorkingHours": {
@@ -11131,6 +16400,18 @@ export interface operations {
             403: components["responses"]["AuthorizationException"];
             404: components["responses"]["ModelNotFoundException"];
             422: components["responses"]["ValidationException"];
+            /** @description Too many requests */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @description Error overview. */
+                        message: string;
+                    };
+                };
+            };
         };
     };
     "treatmentPlan.forPatient": {
@@ -11159,6 +16440,18 @@ export interface operations {
             401: components["responses"]["AuthenticationException"];
             403: components["responses"]["AuthorizationException"];
             404: components["responses"]["ModelNotFoundException"];
+            /** @description Too many requests */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @description Error overview. */
+                        message: string;
+                    };
+                };
+            };
         };
     };
     "treatmentPlan.store": {
@@ -11187,6 +16480,18 @@ export interface operations {
             401: components["responses"]["AuthenticationException"];
             403: components["responses"]["AuthorizationException"];
             404: components["responses"]["ModelNotFoundException"];
+            /** @description Too many requests */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @description Error overview. */
+                        message: string;
+                    };
+                };
+            };
         };
     };
     "treatmentPlan.index": {
@@ -11241,6 +16546,18 @@ export interface operations {
             401: components["responses"]["AuthenticationException"];
             403: components["responses"]["AuthorizationException"];
             422: components["responses"]["ValidationException"];
+            /** @description Too many requests */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @description Error overview. */
+                        message: string;
+                    };
+                };
+            };
         };
     };
     "treatmentPlan.show": {
@@ -11269,6 +16586,18 @@ export interface operations {
             401: components["responses"]["AuthenticationException"];
             403: components["responses"]["AuthorizationException"];
             404: components["responses"]["ModelNotFoundException"];
+            /** @description Too many requests */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @description Error overview. */
+                        message: string;
+                    };
+                };
+            };
         };
     };
     "treatmentPlan.update": {
@@ -11297,6 +16626,18 @@ export interface operations {
             401: components["responses"]["AuthenticationException"];
             403: components["responses"]["AuthorizationException"];
             404: components["responses"]["ModelNotFoundException"];
+            /** @description Too many requests */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @description Error overview. */
+                        message: string;
+                    };
+                };
+            };
         };
     };
     "treatmentPlan.addExercise": {
@@ -11325,6 +16666,18 @@ export interface operations {
             401: components["responses"]["AuthenticationException"];
             403: components["responses"]["AuthorizationException"];
             404: components["responses"]["ModelNotFoundException"];
+            /** @description Too many requests */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @description Error overview. */
+                        message: string;
+                    };
+                };
+            };
         };
     };
     "treatmentPlan.updateExercise": {
@@ -11355,6 +16708,18 @@ export interface operations {
             401: components["responses"]["AuthenticationException"];
             403: components["responses"]["AuthorizationException"];
             404: components["responses"]["ModelNotFoundException"];
+            /** @description Too many requests */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @description Error overview. */
+                        message: string;
+                    };
+                };
+            };
         };
     };
     "treatmentPlan.removeExercise": {
@@ -11381,6 +16746,18 @@ export interface operations {
             401: components["responses"]["AuthenticationException"];
             403: components["responses"]["AuthorizationException"];
             404: components["responses"]["ModelNotFoundException"];
+            /** @description Too many requests */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @description Error overview. */
+                        message: string;
+                    };
+                };
+            };
         };
     };
     "treatmentPlan.adherence": {
@@ -11418,6 +16795,18 @@ export interface operations {
             401: components["responses"]["AuthenticationException"];
             403: components["responses"]["AuthorizationException"];
             404: components["responses"]["ModelNotFoundException"];
+            /** @description Too many requests */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @description Error overview. */
+                        message: string;
+                    };
+                };
+            };
         };
     };
     "treatmentPlan.pdf": {
@@ -11446,6 +16835,18 @@ export interface operations {
             401: components["responses"]["AuthenticationException"];
             403: components["responses"]["AuthorizationException"];
             404: components["responses"]["ModelNotFoundException"];
+            /** @description Too many requests */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @description Error overview. */
+                        message: string;
+                    };
+                };
+            };
         };
     };
     "webhook.razorpay": {
@@ -11480,6 +16881,108 @@ export interface operations {
                 };
                 content: {
                     "application/json": Record<string, never>;
+                };
+            };
+            /** @description Too many requests */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @description Error overview. */
+                        message: string;
+                    };
+                };
+            };
+        };
+    };
+    "webhook.subscription": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @constant */
+                        message: "OK";
+                    };
+                };
+            };
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @constant */
+                        message: "Invalid signature.";
+                    };
+                };
+            };
+            /** @description Too many requests */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @description Error overview. */
+                        message: string;
+                    };
+                };
+            };
+        };
+    };
+    "webhook.upiGateway": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @constant */
+                        message: "OK";
+                    };
+                };
+            };
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @constant */
+                        message: "Invalid signature.";
+                    };
+                };
+            };
+            /** @description Too many requests */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @description Error overview. */
+                        message: string;
+                    };
                 };
             };
         };

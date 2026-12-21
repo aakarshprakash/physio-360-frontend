@@ -1,8 +1,8 @@
 import { api, unwrap, type Appointment, type AppointmentStatus } from '@physio/api';
 import { Avatar, Button, ConfirmDialog, DetailList, Dialog, Field, PageLoader, SheetContent, Textarea, toast } from '@physio/ui';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
-import { CalendarClock, FileText, Home, NotebookPen, ReceiptText, UserRound } from 'lucide-react';
-import { useState } from 'react';
+import { CalendarClock, CalendarPlus, FileText, Home, NotebookPen, ReceiptText, UserRound } from 'lucide-react';
+import { useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useNavigate } from 'react-router';
 import { StatusBadge } from '../../components/common';
@@ -15,15 +15,18 @@ interface Props {
   appointmentId: number | null;
   onClose: () => void;
   onReschedule: (appointment: Appointment) => void;
+  /** Book the next visit for the same patient and physiotherapist. */
+  onFollowUp?: (appointment: Appointment) => void;
 }
 
-export function AppointmentDrawer({ appointmentId, onClose, onReschedule }: Props) {
+export function AppointmentDrawer({ appointmentId, onClose, onReschedule, onFollowUp }: Props) {
   const { t } = useTranslation();
   const f = useFormat();
   const { can } = useSession();
   const navigate = useNavigate();
   const queryClient = useQueryClient();
   const [reason, setReason] = useState('');
+  useEffect(() => setReason(''), [appointmentId]); // a reason typed for one visit must not land on another
 
   const { data: appointment, isLoading } = useQuery({
     queryKey: ['appointment', appointmentId],
@@ -147,10 +150,16 @@ export function AppointmentDrawer({ appointmentId, onClose, onReschedule }: Prop
                 <UserRound />
                 {t('appointments.actions.openPatient')}
               </Button>
-              {can('clinical.write') && ['checked_in', 'in_progress', 'completed'].includes(appointment.status) && (
-                <Button variant="outline" onClick={() => navigate(`/patients/${appointment.patient?.id}?tab=notes&appointment=${appointment.id}`)}>
+              {can('clinical.write') && !['cancelled', 'no_show'].includes(appointment.status) && (
+                <Button variant={appointment.status === 'completed' ? 'outline' : 'primary'} onClick={() => navigate(`/patients/${appointment.patient?.id}?tab=notes&appointment=${appointment.id}`)}>
                   <NotebookPen />
-                  {t('appointments.actions.writeNote')}
+                  {t(appointment.status === 'completed' ? 'appointments.actions.writeNote' : 'appointments.actions.startSession')}
+                </Button>
+              )}
+              {manage && onFollowUp && !['cancelled'].includes(appointment.status) && (
+                <Button variant="outline" onClick={() => onFollowUp(appointment)}>
+                  <CalendarPlus />
+                  {t('appointments.actions.followUp')}
                 </Button>
               )}
               {manage && ['scheduled', 'confirmed'].includes(appointment.status) && (

@@ -104,7 +104,7 @@ function Booking({ data, slug, source, embed }: { data: BookingPage; slug: strin
   const [practitionerId, setPractitionerId] = useState<number | null>(null);
   const [date, setDate] = useState(addDays(today, 1));
   const [slot, setSlot] = useState<string | null>(null);
-  const [form, setForm] = useState({ name: '', phone: '', email: '', age: '', gender: '', message: '', website: '' });
+  const [form, setForm] = useState({ name: '', phone: '', email: '', age: '', gender: '', message: '', website: '', consent: false });
   const [result, setResult] = useState<Result | null>(null);
 
   const service = data.services.find((s) => s.id === serviceId);
@@ -127,7 +127,7 @@ function Booking({ data, slug, source, embed }: { data: BookingPage; slug: strin
         branch_id: branchId, service_id: serviceId, practitioner_id: practitionerId, local_start: slot,
         name: form.name.trim(), phone: form.phone.trim(), email: form.email.trim() || null,
         age: form.age ? Number(form.age) : null, gender: form.gender || null, message: form.message.trim() || null,
-        source, website: form.website,
+        source, website: form.website, consent: form.consent,
       }),
     }).then((r) => r.data),
     onSuccess: setResult,
@@ -182,7 +182,7 @@ function Booking({ data, slug, source, embed }: { data: BookingPage; slug: strin
   const prev = (from: number) => visibleSteps[visibleSteps.indexOf(from) - 1] ?? 0;
   const grouped = groupSlots(slots.data ?? []);
   const fieldError = (k: string) => (submit.error instanceof PublicError ? submit.error.fields[k]?.[0] : undefined);
-  const canSubmit = form.name.trim().length >= 2 && form.phone.replace(/\D/g, '').length >= 7 && !!slot;
+  const canSubmit = form.name.trim().length >= 2 && form.phone.replace(/\D/g, '').length >= 7 && !!slot && form.consent;
 
   return (
     <Shell embed={embed}>
@@ -321,6 +321,11 @@ function Booking({ data, slug, source, embed }: { data: BookingPage; slug: strin
             <input type="text" name="website" tabIndex={-1} autoComplete="off" aria-hidden className="absolute -start-[9999px] size-0 opacity-0" value={form.website} onChange={(e) => setForm({ ...form, website: e.target.value })} />
           </div>
           <p className="flex items-start gap-2 text-xs text-fg-muted"><ShieldCheck className="mt-0.5 size-4 shrink-0 text-primary" />Your details are shared only with {data.clinic.name} to arrange your appointment.</p>
+          <label className="flex items-start gap-2 text-sm">
+            <input type="checkbox" className="mt-0.5 size-4 shrink-0 accent-[var(--color-primary)]" checked={form.consent} onChange={(e) => setForm({ ...form, consent: e.target.checked })} />
+            <span>I agree that {data.clinic.name} may store and use my details to arrange and manage my appointment and to contact me about it. I can ask the clinic to erase my data at any time.</span>
+          </label>
+          {fieldError('consent') && <p role="alert" className="text-xs text-danger">Please tick the box to continue.</p>}
           <Button type="submit" size="lg" className="w-full" loading={submit.isPending} disabled={!canSubmit}>
             {data.settings.mode === 'instant' ? 'Confirm booking' : 'Request appointment'}
           </Button>

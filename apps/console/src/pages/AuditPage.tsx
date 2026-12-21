@@ -22,7 +22,7 @@ export function AuditPage() {
             <tbody>
               {data.map((l) => (
                 <tr key={l.id}>
-                  <Td className="tabular whitespace-nowrap text-fg-muted">{new Date(l.created_at).toLocaleString()}</Td>
+                  <Td className="tabular whitespace-nowrap text-fg-muted">{l.created_at && new Date(l.created_at).toLocaleString()}</Td>
                   <Td>{l.actor_name ?? 'System'}</Td>
                   <Td><Badge>{l.event}</Badge></Td>
                   <Td>{l.auditable_type ? `${l.auditable_type} #${l.auditable_id}` : '—'}</Td>

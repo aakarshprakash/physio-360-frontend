@@ -8,7 +8,7 @@ export const Dialog = DialogPrimitive.Root;
 export const DialogTrigger = DialogPrimitive.Trigger;
 export const DialogClose = DialogPrimitive.Close;
 
-const overlay = 'fixed inset-0 z-50 bg-[#0b1a1f]/45 backdrop-blur-[2px] data-[state=open]:animate-fade-in';
+const overlay = 'fixed inset-0 z-50 bg-[#071a2b]/50 backdrop-blur-[2px] data-[state=open]:animate-fade-in';
 
 interface DialogContentProps {
   title: ReactNode;
@@ -28,6 +28,7 @@ export function DialogContent({ title, description, children, footer, size = 'md
     <DialogPrimitive.Portal>
       <DialogPrimitive.Overlay className={overlay} />
       <DialogPrimitive.Content
+        onPointerDownOutside={(e) => e.preventDefault()} // forms live here: a stray click must not discard typed work
         className={cn(
           'fixed inset-x-3 top-[6vh] z-50 mx-auto flex max-h-[88vh] flex-col overflow-hidden rounded-2xl border border-border bg-surface shadow-pop',
           'data-[state=open]:animate-slide-up sm:inset-x-6',
@@ -132,6 +133,8 @@ export function ConfirmDialog({ trigger, title, description, confirmLabel, cance
                 try {
                   await onConfirm();
                   setOpen(false);
+                } catch {
+                  // The caller's mutation already showed the error; stay open so the person can correct it.
                 } finally {
                   setBusy(false);
                 }

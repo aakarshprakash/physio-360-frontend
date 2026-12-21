@@ -1,10 +1,39 @@
-import { api, onUnauthorized, unwrap, type Branch, type Permission, type StaffUser, type Tenant } from '@physio/api';
+import { api, ApiError, onUnauthorized, unwrap, type Branch, type Permission, type StaffUser, type Tenant } from '@physio/api';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { createContext, useCallback, useContext, useEffect, useMemo, useState, type ReactNode } from 'react';
 import i18n from 'i18next';
 import { isLanguage } from '@physio/core';
 
+export interface Subscription {
+  state: 'none' | 'active' | 'expiring' | 'grace' | 'expired';
+  is_trial: boolean;
+  plan_name: string | null;
+  ends_on: string | null;
+  read_only_from: string | null;
+  days_left: number | null;
+  max_branches: number | null;
+  max_staff: number | null;
+  is_free?: boolean;
+  /** Only from the subscription overview; counting it on every page load would be wasted work. */
+  usage?: { branches: number; staff: number; patients?: number; appointments_per_month?: number; storage_bytes?: number };
+}
+
+/** What the clinic's plan includes, resolved by the server. The API enforces it; the UI only reflects it. */
+export interface Entitlements {
+  restricted: boolean;
+  plan_name: string | null;
+  is_trial: boolean;
+  is_free: boolean;
+  /** null = unlimited. */
+  limits: Record<'staff' | 'branches' | 'patients' | 'appointments_per_month' | 'storage_mb' | 'api_requests_daily', number | null>;
+  included: Record<string, number | null>;
+  features: Record<string, boolean | string>;
+  addons: { code: string; name: string; quantity: number }[];
+}
+
 export interface Session {
+  subscription: Subscription;
+  entitlements?: Entitlements;
   user: StaffUser;
   tenant: Tenant;
   branches: Branch[];
@@ -16,6 +45,8 @@ interface SessionContextValue {
   session: Session;
   can: (permission: Permission) => boolean;
   canAny: (...permissions: Permission[]) => boolean;
+  /** Whether the plan includes a feature (true when the server sent no entitlements). */
+  hasFeature: (feature: string) => boolean;
   branchId: number | null;
   setBranchId: (id: number | null) => void;
   signOut: () => Promise<void>;
@@ -62,6 +93,7 @@ export function SessionProvider({ session, children }: { session: Session; child
   useEffect(
     () =>
       onUnauthorized(() => {
+        queryClient.clear(); // the next person to sign in must not see this person's records
         queryClient.setQueryData(sessionQueryKey, null);
       }),
     [queryClient],
@@ -83,11 +115,18 @@ export function SessionProvider({ session, children }: { session: Session; child
       session,
       can: (p) => perms.has(p),
       canAny: (...ps) => ps.some((p) => perms.has(p)),
+      hasFeature: (feature) => {
+        const value = session.entitlements?.features[feature];
+        return session.entitlements === undefined || (value !== undefined && value !== false && value !== 'none');
+      },
       branchId,
       setBranchId,
       refresh: () => queryClient.invalidateQueries({ queryKey: sessionQueryKey }),
       signOut: async () => {
-        await unwrap(api.POST('/auth/logout')).catch(() => undefined);
+        // Offline, the server session would live on behind a login screen: let the caller say sign-out failed.
+        await unwrap(api.POST('/auth/logout')).catch((e) => {
+          if (!(e instanceof ApiError)) throw e;
+        });
         queryClient.clear();
         queryClient.setQueryData(sessionQueryKey, null);
       },

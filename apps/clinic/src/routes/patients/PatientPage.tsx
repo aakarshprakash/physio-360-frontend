@@ -1,15 +1,15 @@
 import { api, unwrap, type Patient } from '@physio/api';
 import { Button, Card, ConfirmDialog, DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger, ErrorState, PageLoader, Tabs, TabsContent, TabsList, TabsTrigger, toast } from '@physio/ui';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
-import { Archive, ArrowLeft, CalendarPlus, Mail, MoreHorizontal, Pencil, Phone, ReceiptText } from 'lucide-react';
-import { lazy, Suspense, useState } from 'react';
+import { Archive, ArrowLeft, CalendarPlus, Mail, MessageCircle, MoreHorizontal, Pencil, Phone, ReceiptText } from 'lucide-react';
+import { lazy, Suspense, useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Link, useNavigate, useParams, useSearchParams } from 'react-router';
 import { StatusBadge } from '../../components/common';
 import { toastError } from '../../lib/errors';
 import { useSession } from '../../lib/session';
-import { AppointmentDialog } from '../appointments/AppointmentDialog';
-import { useCalendarResources } from '../../lib/appointments';
+import { newAppointmentUrl } from '../appointments/AppointmentDialog';
+import { ErasePatient } from './ErasePatient';
 import { PatientFormDialog } from './PatientFormDialog';
 import { PatientPhoto } from './PatientPhoto';
 import { OverviewTab } from './tabs/OverviewTab';
@@ -37,12 +37,18 @@ export function PatientPage() {
   const id = Number(patientId);
   const navigate = useNavigate();
   const [params, setParams] = useSearchParams();
-  const { can, session } = useSession();
+  const { can } = useSession();
   const queryClient = useQueryClient();
   const [editing, setEditing] = useState(false);
-  const [booking, setBooking] = useState(params.get('book') === '1');
   const { data: patient, isLoading, error } = usePatient(id);
-  const { data: resources } = useCalendarResources(patient?.primary_branch_id ?? 0);
+  const bookAppointment = () =>
+    patient &&
+    navigate(newAppointmentUrl({ patient: { id: patient.id, full_name: patient.full_name, mrn: patient.mrn }, practitionerId: patient.primary_practitioner?.id, from: `/patients/${patient.id}` }));
+  const wantsBooking = params.get('book') === '1';
+  useEffect(() => {
+    if (wantsBooking && patient) bookAppointment();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [wantsBooking, patient?.id]);
 
   const archive = useMutation({
     mutationFn: () => unwrap(api.DELETE('/patients/{patient}', { params: { path: { patient: id } } })),
@@ -99,6 +105,10 @@ export function PatientPage() {
                 <Phone className="size-4 text-fg-subtle" />
                 <span dir="ltr" className="tabular">{patient.phone}</span>
               </a>
+              {patient.phone && <a href={`https://wa.me/${patient.phone.replace(/[^0-9]/g, '')}`} target="_blank" rel="noreferrer" className="inline-flex items-center gap-1.5 text-fg hover:text-primary">
+                <MessageCircle className="size-4 text-success" />
+                WhatsApp
+              </a>}
               {patient.email && (
                 <a href={`mailto:${patient.email}`} className="inline-flex items-center gap-1.5 text-fg hover:text-primary">
                   <Mail className="size-4 text-fg-subtle" />
@@ -109,7 +119,7 @@ export function PatientPage() {
           </div>
           <div className="flex flex-wrap gap-2">
             {can('appointments.manage') && (
-              <Button onClick={() => setBooking(true)}>
+              <Button onClick={bookAppointment}>
                 <CalendarPlus />
                 {t('dashboard.newAppointment')}
               </Button>
@@ -120,7 +130,7 @@ export function PatientPage() {
                 {t('common:actions.edit')}
               </Button>
             )}
-            {(can('billing.manage') || can('patients.delete')) && (
+            {(can('billing.manage') || can('patients.delete') || can('patients.erase')) && (
               <DropdownMenu>
                 <DropdownMenuTrigger asChild>
                   <Button variant="outline" size="icon" aria-label={t('common:actions.more')}>
@@ -150,6 +160,7 @@ export function PatientPage() {
                       }
                     />
                   )}
+                  {can('patients.erase') && <ErasePatient patient={patient} />}
                 </DropdownMenuContent>
               </DropdownMenu>
             )}
@@ -176,7 +187,7 @@ export function PatientPage() {
         <div className="pt-5">
           <Suspense fallback={<PageLoader />}>
             <TabsContent value="overview">
-              <OverviewTab patient={patient} />
+              <OverviewTab patient={patient} onBook={bookAppointment} />
             </TabsContent>
             <TabsContent value="timeline">{tab === 'timeline' && <TimelineTab patient={patient} />}</TabsContent>
             <TabsContent value="appointments">{tab === 'appointments' && <AppointmentsTab patient={patient} />}</TabsContent>
@@ -192,19 +203,6 @@ export function PatientPage() {
       </Tabs>
 
       {editing && <PatientFormDialog patient={patient} onClose={() => setEditing(false)} onSaved={() => setEditing(false)} />}
-      {booking && (
-        <AppointmentDialog
-          open
-          branchId={session.branches.some((b) => b.id === patient.primary_branch_id) ? patient.primary_branch_id : (session.branches[0]?.id ?? 0)}
-          draft={{ patient: { id: patient.id, full_name: patient.full_name, mrn: patient.mrn }, practitionerId: patient.primary_practitioner?.id }}
-          resources={resources}
-          onClose={() => setBooking(false)}
-          onBooked={() => {
-            setBooking(false);
-            void queryClient.invalidateQueries({ queryKey: ['appointments'] });
-          }}
-        />
-      )}
     </div>
   );
 }

@@ -31,7 +31,7 @@ export function ConsentsPage() {
               <li key={s.id} className="flex items-center gap-3 rounded-2xl border border-border bg-surface p-3 text-sm">
                 <FileSignature className="size-5 text-success" />
                 <span className="flex-1 font-medium">{s.title}</span>
-                <span className="text-xs text-fg-muted">{f.instant(s.signed_at)}</span>
+                <span className="text-xs text-fg-muted">{s.signed_at && f.instant(s.signed_at)}</span>
               </li>
             ))}
           </ul>

@@ -1,9 +1,11 @@
 import { api, ApiError, unwrap } from '@physio/api';
-import { Alert, Badge, Button, Card, Dialog, DialogContent, EmptyState, Field, Input, PageHeader, Pagination, SearchInput, Select, Skeleton, Table, Td, Th, toast, Tr } from '@physio/ui';
+import { Alert, Badge, Button, Card, Checkbox, Dialog, DialogContent, EmptyState, Field, Input, PageHeader, Pagination, SearchInput, Select, Skeleton, Table, Td, Th, toast, Tr } from '@physio/ui';
 import { keepPreviousData, useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { Building2, Plus } from 'lucide-react';
 import { useEffect, useState } from 'react';
 import { useNavigate } from 'react-router';
+import { day, StateBadge, type SubscriptionStatus } from '../billing';
+import { usePlans } from './PlansPage';
 
 export interface TenantRow {
   id: number;
@@ -13,13 +15,15 @@ export interface TenantRow {
   country_code: string;
   currency_code: string;
   timezone: string;
-  status: 'active' | 'suspended';
+  status: 'active' | 'suspended' | 'closed';
   plan: string;
   trial_ends_at: string | null;
   users_count: number | null;
   patients_count: number | null;
   branches_count: number | null;
   created_at: string;
+  /** Present in the list only. */
+  subscription?: SubscriptionStatus;
 }
 
 export function TenantsPage() {
@@ -44,6 +48,7 @@ export function TenantsPage() {
   return (
     <div>
       <PageHeader title="Clinics" description="Provision, monitor and suspend clinic tenants." actions={<Button onClick={() => setCreating(true)}><Plus />New clinic</Button>} />
+      <SignupSwitch />
       <Card>
         <div className="flex flex-wrap gap-3 border-b border-border p-4">
           <SearchInput className="min-w-60 flex-1" placeholder="Name, code or email" aria-label="Search clinics" value={search} onChange={(e) => setSearch(e.target.value)} />
@@ -51,6 +56,7 @@ export function TenantsPage() {
             <option value="">All statuses</option>
             <option value="active">Active</option>
             <option value="suspended">Suspended</option>
+            <option value="closed">Closed</option>
           </Select>
         </div>
         {isLoading ? (
@@ -68,7 +74,13 @@ export function TenantsPage() {
                   <Tr key={t.id} interactive onClick={() => navigate(`/tenants/${t.id}`)}>
                     <Td><p className="font-semibold">{t.name}</p><p className="text-xs text-fg-muted">{t.slug} · {t.email}</p></Td>
                     <Td className="whitespace-nowrap">{t.country_code} · {t.currency_code}</Td>
-                    <Td className="capitalize">{t.plan}</Td>
+                    <Td className="whitespace-nowrap">
+                      <span className="flex items-center gap-2">
+                        {t.subscription?.plan_name ?? <span className="text-fg-muted">No subscription</span>}
+                        {t.subscription && !['none', 'active'].includes(t.subscription.state) && <StateBadge state={t.subscription.state} />}
+                      </span>
+                      {t.subscription?.ends_on && <span className="block text-xs text-fg-muted">Ends {day(t.subscription.ends_on)}</span>}
+                    </Td>
                     <Td className="tabular text-end">{t.branches_count}</Td>
                     <Td className="tabular text-end">{t.users_count}</Td>
                     <Td className="tabular text-end">{t.patients_count}</Td>
@@ -83,6 +95,36 @@ export function TenantsPage() {
       </Card>
       {creating && <CreateTenantDialog onClose={() => setCreating(false)} onCreated={(id) => navigate(`/tenants/${id}`)} />}
     </div>
+  );
+}
+
+// Routes newer than the generated API types go through a loose client.
+const loose = api as unknown as { GET: (path: string) => Promise<never>; PUT: (path: string, init: { body: unknown }) => Promise<never> };
+type SignupSetting = { data: { enabled: boolean } };
+
+/** Opens or closes "Start your free trial" on the clinic app. */
+function SignupSwitch() {
+  const client = useQueryClient();
+  const { data } = useQuery({ queryKey: ['signup-setting'], queryFn: async () => (await unwrap(loose.GET('/auth/signup'))) as unknown as SignupSetting });
+  const save = useMutation({
+    mutationFn: async (enabled: boolean) => (await unwrap(loose.PUT('/platform/signup', { body: { enabled } }))) as unknown as SignupSetting,
+    onSuccess: (saved) => {
+      client.setQueryData(['signup-setting'], saved);
+      toast.success(saved.data.enabled ? 'Free-trial sign-up is on' : 'Free-trial sign-up is off');
+    },
+    onError: (e) => toast.error(e instanceof ApiError ? e.message : 'Could not save'),
+  });
+
+  return (
+    <Card className="mb-4 p-4">
+      <label className="flex items-start gap-3">
+        <Checkbox className="mt-0.5" checked={data?.data.enabled ?? false} disabled={!data || save.isPending} onCheckedChange={(v) => save.mutate(v === true)} />
+        <span>
+          <span className="block text-sm font-semibold">Free-trial sign-up</span>
+          <span className="block text-sm text-fg-muted">When off, the clinic app hides “Start a free trial” and its sign-up form accepts no new clinics.</span>
+        </span>
+      </label>
+    </Card>
   );
 }
 
@@ -105,6 +147,7 @@ function CreateTenantDialog({ onClose, onCreated }: { onClose: () => void; onCre
   });
   const [errors, setErrors] = useState<Record<string, string>>({});
   const [error, setError] = useState<string | null>(null);
+  const { data: plans } = usePlans();
 
   const create = useMutation({
     mutationFn: () => unwrap(api.POST('/platform/tenants', { body: Object.fromEntries(Object.entries(form).map(([k, v]) => [k, v === '' ? null : v])) as never })),
@@ -133,7 +176,12 @@ function CreateTenantDialog({ onClose, onCreated }: { onClose: () => void; onCre
               {Object.keys(REGIONS).map((c) => <option key={c} value={c}>{c}</option>)}
             </Select>
           </Field>
-          <Field label="Plan" required><Select value={form.plan} onChange={set('plan')}><option value="trial">Trial</option><option value="standard">Standard</option><option value="premium">Premium</option></Select></Field>
+          <Field label="Plan" required error={errors.plan} hint={form.plan === 'trial' ? '14-day free trial' : 'Starts today'}>
+            <Select value={form.plan} onChange={set('plan')}>
+              <option value="trial">Trial</option>
+              {plans?.filter((p) => p.is_active).map((p) => <option key={p.id} value={p.code}>{p.name}</option>)}
+            </Select>
+          </Field>
           <Field label="Currency"><Input value={form.currency_code} readOnly /></Field>
           <Field label="Timezone"><Input value={form.timezone} onChange={set('timezone')} /></Field>
           <Field label="First branch" required error={errors.branch_name}><Input value={form.branch_name} onChange={set('branch_name')} /></Field>

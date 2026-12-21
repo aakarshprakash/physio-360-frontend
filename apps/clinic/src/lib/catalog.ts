@@ -1,5 +1,6 @@
 import { api, unwrap, type InsurancePayer, type PackagePlan, type Room, type Service, type StaffUser } from '@physio/api';
 import { useQuery } from '@tanstack/react-query';
+import { useSession } from './session';
 
 const LONG = 5 * 60_000;
 
@@ -12,7 +13,9 @@ export function useServices(includeInactive = false) {
 }
 
 export function usePackagePlans(includeInactive = false) {
+  const { hasFeature } = useSession();
   return useQuery({
+    enabled: hasFeature('packages'),
     queryKey: ['package-plans', includeInactive],
     queryFn: async () => (await unwrap(api.GET('/settings/package-plans', { params: { query: { include_inactive: includeInactive } as never } }))).data as PackagePlan[],
     staleTime: LONG,
@@ -29,7 +32,9 @@ export function useStaff(opts: { practitionersOnly?: boolean; includeInactive?: 
 }
 
 export function usePayers() {
+  const { hasFeature } = useSession();
   return useQuery({
+    enabled: hasFeature('insurance'),
     queryKey: ['payers'],
     queryFn: async () => (await unwrap(api.GET('/settings/insurance-payers'))).data as InsurancePayer[],
     staleTime: LONG,

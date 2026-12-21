@@ -1,2 +1,16 @@
 @import '@physio/ui/styles.css';
 @source './';
+
+/* The sample recovery line on the sign-in pages draws itself once. Without motion it is simply there. */
+@media (prefers-reduced-motion: no-preference) {
+  .draw-line {
+    stroke-dasharray: 1;
+    stroke-dashoffset: 1;
+    animation: draw-line 1.4s 0.3s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+  }
+}
+@keyframes draw-line {
+  to {
+    stroke-dashoffset: 0;
+  }
+}

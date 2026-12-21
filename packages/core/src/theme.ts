@@ -1,6 +1,6 @@
 /**
- * Light/dark theme. "system" follows prefers-color-scheme; an explicit choice
- * sets data-theme on <html>. Stored per browser only (a viewer preference).
+ * Light/dark theme. Light is the default; "system" (follow prefers-color-scheme)
+ * is an explicit choice. Sets data-theme on <html>. Stored per browser only.
  */
 export type ThemePreference = 'light' | 'dark' | 'system';
 
@@ -9,9 +9,9 @@ const KEY = 'physio360.theme';
 export function getThemePreference(): ThemePreference {
   try {
     const v = localStorage.getItem(KEY);
-    return v === 'light' || v === 'dark' ? v : 'system';
+    return v === 'dark' || v === 'system' ? v : 'light';
   } catch {
-    return 'system';
+    return 'light';
   }
 }
 
@@ -29,8 +29,7 @@ export function applyTheme(pref: ThemePreference = getThemePreference()): void {
 
 export function setThemePreference(pref: ThemePreference): void {
   try {
-    if (pref === 'system') localStorage.removeItem(KEY);
-    else localStorage.setItem(KEY, pref);
+    localStorage.setItem(KEY, pref);
   } catch {
     /* ignore */
   }

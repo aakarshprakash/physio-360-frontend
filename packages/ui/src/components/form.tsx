@@ -1,5 +1,5 @@
 import { Checkbox as CheckboxPrimitive, Label as LabelPrimitive, Switch as SwitchPrimitive } from 'radix-ui';
-import { Check, ChevronDown } from 'lucide-react';
+import { Check } from 'lucide-react';
 import {
   cloneElement,
   forwardRef,
@@ -9,7 +9,6 @@ import {
   type InputHTMLAttributes,
   type ReactElement,
   type ReactNode,
-  type SelectHTMLAttributes,
   type TextareaHTMLAttributes,
 } from 'react';
 import { cn } from '../utils';
@@ -28,17 +27,6 @@ export const Textarea = forwardRef<HTMLTextAreaElement, TextareaHTMLAttributes<H
   <textarea ref={ref} className={cn(fieldBase, 'min-h-24 px-3 py-2 leading-relaxed', className)} {...props} />
 ));
 Textarea.displayName = 'Textarea';
-
-/** Native select: fully accessible, mobile-friendly, styled to match. */
-export const Select = forwardRef<HTMLSelectElement, SelectHTMLAttributes<HTMLSelectElement>>(({ className, children, ...props }, ref) => (
-  <div className="relative">
-    <select ref={ref} className={cn(fieldBase, 'h-10 appearance-none pe-9 ps-3', className)} {...props}>
-      {children}
-    </select>
-    <ChevronDown aria-hidden className="pointer-events-none absolute end-3 top-1/2 size-4 -translate-y-1/2 text-fg-subtle" />
-  </div>
-));
-Select.displayName = 'Select';
 
 export const Label = forwardRef<HTMLLabelElement, ComponentPropsWithoutRef<typeof LabelPrimitive.Root>>(({ className, ...props }, ref) => (
   <LabelPrimitive.Root ref={ref} className={cn('text-[13px] font-medium text-fg', className)} {...props} />

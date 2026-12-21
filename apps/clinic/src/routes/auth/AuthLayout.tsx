@@ -1,59 +1,45 @@
 import { Logo } from '@physio/ui';
-import { CalendarDays, ClipboardList, ReceiptText, ShieldCheck } from 'lucide-react';
+import { ShieldCheck } from 'lucide-react';
 import type { ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
-import { LanguageMenu, ThemeToggle } from '../../components/AppShell';
+import { LanguageMenu } from '../../components/AppShell';
+import { useLightTheme } from '../../lib/hooks';
+import { RecoveryChart } from './RecoveryChart';
 
-export function AuthLayout({ title, subtitle, children }: { title: string; subtitle?: string; children: ReactNode }) {
+/** `wide` gives forms with side-by-side fields more room. */
+export function AuthLayout({ title, subtitle, wide, children }: { title: string; subtitle?: string; wide?: boolean; children: ReactNode }) {
   const { t } = useTranslation();
+  useLightTheme();
   return (
-    <div className="grid min-h-dvh lg:grid-cols-[1.05fr_1fr]">
-      <section className="relative hidden overflow-hidden bg-sidebar p-12 text-white lg:flex lg:flex-col">
-        <div aria-hidden className="absolute -end-32 -top-32 size-[28rem] rounded-full bg-[#65A995]/25 blur-3xl" />
-        <div aria-hidden className="absolute -bottom-40 -start-24 size-[26rem] rounded-full bg-[#2F7D66]/30 blur-3xl" />
-        <svg aria-hidden className="absolute inset-x-0 bottom-0 h-56 w-full opacity-30" viewBox="0 0 600 200" preserveAspectRatio="none">
-          <path d="M0 140 C 120 60, 240 200, 360 120 S 540 60, 600 110 L600 200 L0 200 Z" fill="#65A995" />
-          <path d="M0 170 C 150 110, 260 210, 400 150 S 560 120, 600 150 L600 200 L0 200 Z" fill="#DCEDE6" opacity="0.5" />
-        </svg>
-        <Logo inverted className="relative" />
-        <div className="relative mt-auto max-w-lg">
-          <h1 className="text-4xl font-bold leading-tight tracking-tight">{t('auth.heroTitle')}</h1>
-          <p className="mt-4 text-lg text-white/75">{t('auth.heroText')}</p>
-          <ul className="mt-8 grid grid-cols-2 gap-3 text-sm">
-            {[
-              [CalendarDays, t('nav.appointments')],
-              [ClipboardList, t('nav.treatmentPlans')],
-              [ReceiptText, t('nav.billing')],
-              [ShieldCheck, 'Encrypted · Audited'],
-            ].map(([Icon, label], i) => {
-              const I = Icon as typeof CalendarDays;
-              return (
-                <li key={i} className="flex items-center gap-2.5 rounded-xl bg-white/8 px-3 py-2.5 ring-1 ring-white/10">
-                  <I className="size-4 text-[#A9D8C8]" />
-                  {label as string}
-                </li>
-              );
-            })}
-          </ul>
-          <p className="mt-10 text-2xl font-semibold italic text-[#A9D8C8]">{t('auth.tagline')}</p>
-        </div>
-      </section>
-
-      <section className="flex flex-col px-5 py-6 sm:px-10">
-        <div className="flex items-center justify-between">
-          <Logo className="lg:invisible" />
-          <div className="flex items-center gap-1">
-            <LanguageMenu persist={false} />
-            <ThemeToggle />
+    <div className="grid min-h-dvh bg-surface lg:grid-cols-[minmax(0,1fr)_minmax(0,1.05fr)]">
+      <main className="px-6 py-6 sm:px-12">
+        <div className={`mx-auto flex min-h-[calc(100dvh-3rem)] w-full flex-col ${wide ? 'max-w-[30rem]' : 'max-w-[25rem]'}`}>
+          <header className="flex items-center justify-between">
+            <Logo className="h-11" />
+            <div className="flex items-center gap-1">
+              <LanguageMenu persist={false} />
+            </div>
+          </header>
+          <div className="flex flex-1 flex-col justify-center py-12">
+            <h1 className="text-[1.75rem] font-semibold leading-tight tracking-tight text-fg">{title}</h1>
+            {subtitle && <p className="mt-2 text-[15px] leading-relaxed text-fg-muted">{subtitle}</p>}
+            <div className="mt-8">{children}</div>
           </div>
+          <p className="text-xs text-fg-subtle">© {new Date().getFullYear()} SYSNAC</p>
         </div>
-        <div className="mx-auto flex w-full max-w-sm flex-1 flex-col justify-center py-10">
-          <h2 className="text-2xl font-bold tracking-tight">{title}</h2>
-          {subtitle && <p className="mt-1.5 text-sm text-fg-muted">{subtitle}</p>}
-          <div className="mt-8">{children}</div>
+      </main>
+
+      <aside className="hidden bg-sidebar px-14 py-12 lg:flex lg:flex-col lg:justify-between">
+        <div className="max-w-lg pt-6">
+          <p className="text-[2.5rem] font-semibold leading-[1.12] tracking-tight text-balance text-white">{t('auth.heroTitle')}</p>
+          <p className="mt-5 text-base leading-relaxed text-sidebar-fg">{t('auth.heroText')}</p>
         </div>
-        <p className="text-center text-xs text-fg-subtle">© {new Date().getFullYear()} SYSNAC · Physio360</p>
-      </section>
+        <RecoveryChart />
+        <p className="flex max-w-md items-center gap-2 border-t border-white/15 pt-5 text-sm text-sidebar-muted">
+          <ShieldCheck className="size-4 shrink-0 text-sidebar-fg" aria-hidden />
+          {t('auth.trust')}
+        </p>
+      </aside>
     </div>
   );
 }

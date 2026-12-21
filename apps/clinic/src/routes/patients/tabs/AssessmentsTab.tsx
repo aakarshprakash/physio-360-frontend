@@ -1,9 +1,10 @@
 import { api, unwrap, type Assessment, type Patient } from '@physio/api';
-import { Badge, Button, Card, CardContent, ConfirmDialog, Dialog, DialogContent, EmptyState, Field, Input, Select, Skeleton, Table, Td, Textarea, Th, toast } from '@physio/ui';
+import { Badge, Button, Card, CardContent, CardHeader, cn, ConfirmDialog, Dialog, DialogContent, EmptyState, Field, Input, Select, Skeleton, Table, Td, Textarea, Th, toast } from '@physio/ui';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
-import { ClipboardCheck, Lock, Plus, Trash2 } from 'lucide-react';
+import { ArrowRight, ClipboardCheck, Copy, Lock, Plus, Trash2, TrendingDown, TrendingUp } from 'lucide-react';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
+import { useSearchParams } from 'react-router';
 import { handleFormError, toastError } from '../../../lib/errors';
 import { useFormat } from '../../../lib/format';
 import { useSession } from '../../../lib/session';
@@ -20,7 +21,8 @@ export function AssessmentsTab({ patient }: { patient: Patient }) {
   const f = useFormat();
   const { can, session } = useSession();
   const queryClient = useQueryClient();
-  const [creating, setCreating] = useState(false);
+  const [params] = useSearchParams();
+  const [creating, setCreating] = useState<false | 'blank' | Assessment>(params.get('new') === '1' && can('clinical.write') ? 'blank' : false);
 
   const { data, isLoading } = useQuery({
     queryKey: ['patient', patient.id, 'assessments'],
@@ -39,11 +41,20 @@ export function AssessmentsTab({ patient }: { patient: Patient }) {
   return (
     <div className="space-y-5">
       {can('clinical.write') && (
-        <Button onClick={() => setCreating(true)}>
-          <Plus />
-          {t('clinical.newAssessment')}
-        </Button>
+        <div className="flex flex-wrap gap-2">
+          <Button onClick={() => setCreating('blank')}>
+            <Plus />
+            {t('clinical.newAssessment')}
+          </Button>
+          {!!data?.length && (
+            <Button variant="outline" onClick={() => setCreating(data[0]!)}>
+              <Copy />
+              {t('clinical.reassess')}
+            </Button>
+          )}
+        </div>
       )}
+      {data && data.length >= 2 && <CompareCard first={data[data.length - 1]!} latest={data[0]!} />}
       {isLoading ? (
         <Skeleton className="h-40 rounded-xl" />
       ) : !data?.length ? (
@@ -108,7 +119,7 @@ export function AssessmentsTab({ patient }: { patient: Patient }) {
           );
         })
       )}
-      {creating && <AssessmentDialog patientId={patient.id} onClose={() => setCreating(false)} />}
+      {creating && <AssessmentDialog patientId={patient.id} from={creating === 'blank' ? undefined : creating} onClose={() => setCreating(false)} />}
     </div>
   );
 }
@@ -140,13 +151,15 @@ function MiniTable({ title, head, rows }: { title: string; head: string[]; rows:
   );
 }
 
-function AssessmentDialog({ patientId, onClose }: { patientId: number; onClose: () => void }) {
+/** A re-assessment starts from the last one: same complaint, joints and muscles, fresh measurements. */
+function AssessmentDialog({ patientId, from, onClose }: { patientId: number; from?: Assessment; onClose: () => void }) {
   const { t } = useTranslation();
   const queryClient = useQueryClient();
-  const [base, setBase] = useState({ chief_complaint: '', history: '', pain_score: '', pain_location: '', diagnosis: '', goals: '', observations: '' });
-  const [rom, setRom] = useState([{ joint: '', movement: '', degrees: '' }]);
-  const [strength, setStrength] = useState([{ muscle: '', grade: '' }]);
-  const [tests, setTests] = useState([{ name: '', result: 'negative' }]);
+  const prev = (from?.findings ?? {}) as Findings;
+  const [base, setBase] = useState({ chief_complaint: from?.chief_complaint ?? '', history: '', pain_score: '', pain_location: from?.pain_location ?? '', diagnosis: from?.diagnosis ?? '', goals: from?.goals ?? '', observations: '' });
+  const [rom, setRom] = useState(prev.rom?.length ? prev.rom.map((r) => ({ joint: r.joint, movement: r.movement, degrees: '' })) : [{ joint: '', movement: '', degrees: '' }]);
+  const [strength, setStrength] = useState(prev.strength?.length ? prev.strength.map((s) => ({ muscle: s.muscle, grade: '' })) : [{ muscle: '', grade: '' }]);
+  const [tests, setTests] = useState(prev.special_tests?.length ? prev.special_tests.map((x) => ({ name: x.name, result: x.result as string })) : [{ name: '', result: 'negative' }]);
   const [errors, setErrors] = useState<Record<string, string>>({});
 
   const save = useMutation({
@@ -252,5 +265,82 @@ function AssessmentDialog({ patientId, onClose }: { patientId: number; onClose: 
         </div>
       </DialogContent>
     </Dialog>
+  );
+}
+
+const GRADES = ['0', '1', '2', '3-', '3', '3+', '4-', '4', '4+', '5'];
+const gradeRank = (g: string) => GRADES.indexOf(g.replace(/\/5$/, '').trim());
+
+function Change({ delta, betterWhenLower = false, unit = '' }: { delta: number | null; betterWhenLower?: boolean; unit?: string }) {
+  if (delta === null || delta === 0) return <span className="text-fg-muted">{delta === 0 ? '±0' : '—'}</span>;
+  const better = betterWhenLower ? delta < 0 : delta > 0;
+  const Icon = delta > 0 ? TrendingUp : TrendingDown;
+  return (
+    <span className={cn('inline-flex items-center gap-1 font-semibold', better ? 'text-success' : 'text-danger')}>
+      <Icon className="size-3.5" />
+      {delta > 0 ? '+' : ''}{delta}{unit}
+    </span>
+  );
+}
+
+/** First assessment against the latest: pain, range of motion and strength, with the change. */
+function CompareCard({ first, latest }: { first: Assessment; latest: Assessment }) {
+  const { t } = useTranslation();
+  const f = useFormat();
+  const a = (first.findings ?? {}) as Findings;
+  const b = (latest.findings ?? {}) as Findings;
+  const key = (r: { joint: string; movement: string }) => `${r.joint}|${r.movement}`.toLowerCase();
+  const romRows = (b.rom ?? []).map((r) => ({ label: `${r.joint} · ${r.movement}`, before: a.rom?.find((x) => key(x) === key(r))?.degrees ?? null, after: r.degrees }));
+  const strengthRows = (b.strength ?? []).map((s) => ({ label: s.muscle, before: a.strength?.find((x) => x.muscle.toLowerCase() === s.muscle.toLowerCase())?.grade ?? null, after: s.grade }));
+  const pain = first.pain_score != null && latest.pain_score != null ? latest.pain_score - first.pain_score : null;
+
+  return (
+    <Card>
+      <CardHeader title={t('clinical.compareTitle')} description={t('clinical.compareRange', { from: f.instant(first.assessed_at, 'd MMM yyyy'), to: f.instant(latest.assessed_at, 'd MMM yyyy') })} />
+      <CardContent className="space-y-4">
+        <div className="flex flex-wrap items-center gap-4 rounded-xl bg-surface-2 px-4 py-3">
+          <span className="text-sm font-medium">{t('clinical.painScore')}</span>
+          <span className="text-2xl font-bold tabular-nums">{first.pain_score ?? '–'}</span>
+          <ArrowRight className="size-4 text-fg-subtle rtl:rotate-180" />
+          <span className="text-2xl font-bold tabular-nums">{latest.pain_score ?? '–'}</span>
+          <Change delta={pain} betterWhenLower />
+        </div>
+        <div className="grid gap-4 lg:grid-cols-2">
+          {romRows.length > 0 && (
+            <Table>
+              <thead><tr><Th>{t('clinical.rom')}</Th><Th className="text-end">{t('clinical.before')}</Th><Th className="text-end">{t('clinical.now')}</Th><Th className="text-end">{t('clinical.change')}</Th></tr></thead>
+              <tbody>
+                {romRows.map((r) => (
+                  <tr key={r.label}>
+                    <Td>{r.label}</Td>
+                    <Td className="text-end tabular-nums">{r.before != null ? `${r.before}°` : '—'}</Td>
+                    <Td className="text-end tabular-nums">{r.after != null ? `${r.after}°` : '—'}</Td>
+                    <Td className="text-end"><Change delta={r.before != null && r.after != null ? r.after - r.before : null} unit="°" /></Td>
+                  </tr>
+                ))}
+              </tbody>
+            </Table>
+          )}
+          {strengthRows.length > 0 && (
+            <Table>
+              <thead><tr><Th>{t('clinical.strength')}</Th><Th className="text-end">{t('clinical.before')}</Th><Th className="text-end">{t('clinical.now')}</Th><Th className="text-end">{t('clinical.change')}</Th></tr></thead>
+              <tbody>
+                {strengthRows.map((r) => {
+                  const d = r.before != null && gradeRank(r.before) >= 0 && gradeRank(r.after) >= 0 ? gradeRank(r.after) - gradeRank(r.before) : null;
+                  return (
+                    <tr key={r.label}>
+                      <Td>{r.label}</Td>
+                      <Td className="text-end">{r.before ?? '—'}</Td>
+                      <Td className="text-end">{r.after}</Td>
+                      <Td className="text-end">{d === null ? '—' : d === 0 ? <span className="text-fg-muted">{t('clinical.same')}</span> : <span className={cn('font-semibold', d > 0 ? 'text-success' : 'text-danger')}>{d > 0 ? t('clinical.stronger') : t('clinical.weaker')}</span>}</Td>
+                    </tr>
+                  );
+                })}
+              </tbody>
+            </Table>
+          )}
+        </div>
+      </CardContent>
+    </Card>
   );
 }

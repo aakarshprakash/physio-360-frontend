@@ -1,9 +1,9 @@
 @import 'tailwindcss';
-@import '@fontsource-variable/inter';
+@import '@fontsource-variable/plus-jakarta-sans';
 /*
-  Malayalam: Manjari (SMC, OFL), Malayalam code points only so Latin keeps Inter.
+  Malayalam: Manjari (SMC, OFL), Malayalam code points only so Latin keeps Plus Jakarta Sans.
   Declared here rather than via the fontsource CSS to add size-adjust: Manjari's
-  glyphs sit visibly smaller than Inter's at the same font size.
+  glyphs sit visibly smaller than the Latin font's at the same font size.
 */
 @font-face {
   font-family: 'Manjari';
@@ -31,33 +31,33 @@
 @custom-variant dark (&:where([data-theme='dark'], [data-theme='dark'] *));
 
 /*
- * Physio360 "Sage & Midnight" brand tokens.
- * Brand swatches: Midnight #142D36, Sage #65A995, Mint #DCEDE6, Ivory #F7FAF8.
- * Text/button sage is darkened to #2F7D66 so white-on-sage meets WCAG AA (≥4.5:1).
+ * Physio360 "Ocean Blue" brand tokens.
+ * Brand swatches: Navy #0F4C81, Blue #1E88E5, Sky #64B5F6, Ice #E3F2FD, Mist #F8FBFF.
+ * Buttons use Navy (white-on-navy ≈ 9:1); Blue is for accents and focus rings only (white-on-blue is 3.7:1).
  */
 :root {
-  --bg: #f2f7f4;
+  --bg: #eff6fc;
   --surface: #ffffff;
-  --surface-2: #f7faf8;
-  --surface-3: #eef4f1;
-  --border: #dde8e3;
-  --border-strong: #c3d4cd;
-  --fg: #142d36;
-  --fg-muted: #4f6369;
-  --fg-subtle: #5d7075;
+  --surface-2: #f8fbff;
+  --surface-3: #eaf3fb;
+  --border: #d6e4f0;
+  --border-strong: #b6cce0;
+  --fg: #0a2540;
+  --fg-muted: #46607a;
+  --fg-subtle: #566c82;
 
-  --primary: #2f7d66;
-  --primary-hover: #256b57;
+  --primary: #0f4c81;
+  --primary-hover: #0b3d69;
   --primary-fg: #ffffff;
-  --primary-soft: #dcede6;
-  --primary-soft-fg: #1f5f4d;
-  --accent: #65a995;
+  --primary-soft: #e3f2fd;
+  --primary-soft-fg: #0f4c81;
+  --accent: #1e88e5;
 
-  --sidebar: #142d36;
-  --sidebar-fg: #c6d8d3;
-  --sidebar-muted: #8fa9a3;
-  --sidebar-active: #2f7d66;
-  --sidebar-hover: #1d3c47;
+  --sidebar: #0b3a64;
+  --sidebar-fg: #d3e6f7;
+  --sidebar-muted: #98bcdd;
+  --sidebar-active: #1976d2;
+  --sidebar-hover: #12497d;
 
   --danger: #c2413b;
   --danger-soft: #fbe9e8;
@@ -65,16 +65,16 @@
   --warning: #9a5a05;
   --warning-soft: #fdf1df;
   --warning-soft-fg: #8a5207;
-  --success: #2f7d66;
-  --success-soft: #def2ea;
-  --success-soft-fg: #1f5f4d;
+  --success: #2e7d32;
+  --success-soft: #e4f4e6;
+  --success-soft-fg: #1b5e20;
   --info: #2f63b8;
   --info-soft: #e6eefb;
   --info-soft-fg: #24508f;
   --violet-soft: #efe9fb;
   --violet-soft-fg: #5b3f9c;
 
-  --ring: #65a995;
+  --ring: #1e88e5;
   --shadow-color: 20 45 54;
 
   color-scheme: light;
@@ -82,88 +82,88 @@
 
 @media (prefers-color-scheme: dark) {
   :root:not([data-theme='light']) {
-    --bg: #0b1a1f;
-    --surface: #10242b;
-    --surface-2: #142c34;
-    --surface-3: #1a3640;
-    --border: #23434e;
-    --border-strong: #2f5866;
-    --fg: #e6f0ed;
-    --fg-muted: #a8bdb8;
-    --fg-subtle: #87a09a;
-    --primary: #5fb39a;
-    --primary-hover: #74c2aa;
-    --primary-fg: #0b1a1f;
-    --primary-soft: #183f37;
-    --primary-soft-fg: #9fdcc8;
-    --accent: #65a995;
-    --sidebar: #08151a;
-    --sidebar-fg: #c6d8d3;
-    --sidebar-muted: #7f9893;
-    --sidebar-active: #2f7d66;
-    --sidebar-hover: #12272e;
+    --bg: #071a2b;
+    --surface: #0c2338;
+    --surface-2: #102c45;
+    --surface-3: #163756;
+    --border: #1f4468;
+    --border-strong: #2e5f8c;
+    --fg: #e6f1fb;
+    --fg-muted: #a9c2d9;
+    --fg-subtle: #86a3bf;
+    --primary: #64b5f6;
+    --primary-hover: #90caf9;
+    --primary-fg: #071a2b;
+    --primary-soft: #123454;
+    --primary-soft-fg: #a8d5f9;
+    --accent: #1e88e5;
+    --sidebar: #051423;
+    --sidebar-fg: #c9ddef;
+    --sidebar-muted: #7f9dba;
+    --sidebar-active: #1976d2;
+    --sidebar-hover: #0e2a44;
     --danger: #ef7a73;
     --danger-soft: #3a1c1b;
     --danger-soft-fg: #f6aca7;
     --warning: #e9a548;
     --warning-soft: #392a12;
     --warning-soft-fg: #f2c27e;
-    --success: #5fb39a;
-    --success-soft: #173a31;
-    --success-soft-fg: #9fdcc8;
+    --success: #66bb6a;
+    --success-soft: #12301a;
+    --success-soft-fg: #a5d6a7;
     --info: #79a6ef;
     --info-soft: #182a46;
     --info-soft-fg: #a9c6f5;
     --violet-soft: #2a2244;
     --violet-soft-fg: #c4b2f2;
-    --ring: #65a995;
+    --ring: #64b5f6;
     --shadow-color: 0 0 0;
     color-scheme: dark;
   }
 }
 
 :root[data-theme='dark'] {
-  --bg: #0b1a1f;
-  --surface: #10242b;
-  --surface-2: #142c34;
-  --surface-3: #1a3640;
-  --border: #23434e;
-  --border-strong: #2f5866;
-  --fg: #e6f0ed;
-  --fg-muted: #a8bdb8;
-  --fg-subtle: #87a09a;
-  --primary: #5fb39a;
-  --primary-hover: #74c2aa;
-  --primary-fg: #0b1a1f;
-  --primary-soft: #183f37;
-  --primary-soft-fg: #9fdcc8;
-  --accent: #65a995;
-  --sidebar: #08151a;
-  --sidebar-fg: #c6d8d3;
-  --sidebar-muted: #7f9893;
-  --sidebar-active: #2f7d66;
-  --sidebar-hover: #12272e;
+  --bg: #071a2b;
+  --surface: #0c2338;
+  --surface-2: #102c45;
+  --surface-3: #163756;
+  --border: #1f4468;
+  --border-strong: #2e5f8c;
+  --fg: #e6f1fb;
+  --fg-muted: #a9c2d9;
+  --fg-subtle: #86a3bf;
+  --primary: #64b5f6;
+  --primary-hover: #90caf9;
+  --primary-fg: #071a2b;
+  --primary-soft: #123454;
+  --primary-soft-fg: #a8d5f9;
+  --accent: #1e88e5;
+  --sidebar: #051423;
+  --sidebar-fg: #c9ddef;
+  --sidebar-muted: #7f9dba;
+  --sidebar-active: #1976d2;
+  --sidebar-hover: #0e2a44;
   --danger: #ef7a73;
   --danger-soft: #3a1c1b;
   --danger-soft-fg: #f6aca7;
   --warning: #e9a548;
   --warning-soft: #392a12;
   --warning-soft-fg: #f2c27e;
-  --success: #5fb39a;
-  --success-soft: #173a31;
-  --success-soft-fg: #9fdcc8;
+  --success: #66bb6a;
+  --success-soft: #12301a;
+  --success-soft-fg: #a5d6a7;
   --info: #79a6ef;
   --info-soft: #182a46;
   --info-soft-fg: #a9c6f5;
   --violet-soft: #2a2244;
   --violet-soft-fg: #c4b2f2;
-  --ring: #65a995;
+  --ring: #64b5f6;
   --shadow-color: 0 0 0;
   color-scheme: dark;
 }
 
 @theme inline {
-  --font-sans: 'Inter Variable', 'Manjari', ui-sans-serif, system-ui, -apple-system, 'Segoe UI', 'Noto Sans Arabic', 'Noto Sans Malayalam', sans-serif;
+  --font-sans: 'Plus Jakarta Sans Variable', 'Manjari', ui-sans-serif, system-ui, -apple-system, 'Segoe UI', 'Noto Sans Arabic', 'Noto Sans Malayalam', sans-serif;
 
   --color-bg: var(--bg);
   --color-surface: var(--surface);
@@ -202,10 +202,10 @@
   --color-ring: var(--ring);
 
   /* Brand constants (for illustrations and charts). */
-  --color-midnight: #142d36;
-  --color-sage: #65a995;
-  --color-mint: #dcede6;
-  --color-ivory: #f7faf8;
+  --color-navy: #0f4c81;
+  --color-sky: #64b5f6;
+  --color-ice: #e3f2fd;
+  --color-mist: #f8fbff;
 
   --radius-sm: 6px;
   --radius-md: 8px;
@@ -250,7 +250,6 @@
     background: var(--bg);
     color: var(--fg);
     font-family: var(--font-sans);
-    font-feature-settings: 'cv11', 'ss01';
     -webkit-font-smoothing: antialiased;
   }
   :focus-visible {
@@ -277,4 +276,19 @@
 @utility scrollbar-thin {
   scrollbar-width: thin;
   scrollbar-color: var(--border-strong) transparent;
+}
+
+/* White plate behind the logo on dark surfaces; follows the same dark rules as the colour tokens. */
+.logo-plate,
+:root[data-theme='dark'] .logo-adaptive {
+  border-radius: 12px;
+  background-color: #ffffff;
+  padding: 0.25rem 0.5rem;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme='light']) .logo-adaptive {
+    border-radius: 12px;
+    background-color: #ffffff;
+    padding: 0.25rem 0.5rem;
+  }
 }

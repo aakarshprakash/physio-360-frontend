@@ -52,6 +52,7 @@ export function LoginPage() {
     try {
       const r = await unwrap(api.POST('/patient/auth/login', { body: { clinic: clinic.trim().toLowerCase(), email, password } }));
       rememberClinic(clinic.trim().toLowerCase());
+      client.clear();
       client.setQueryData(sessionKey, (r as unknown as { data: unknown }).data);
       navigate('/', { replace: true });
     } catch (err) {
@@ -103,6 +104,7 @@ export function ActivatePage() {
             const clinic = params.get('clinic') ?? '';
             const r = await unwrap(api.POST('/patient/auth/activate', { body: { clinic, token: params.get('token') ?? '', password, password_confirmation: confirmation } }));
             rememberClinic(clinic);
+            client.clear();
             client.setQueryData(sessionKey, (r as unknown as { data: unknown }).data);
             navigate('/', { replace: true });
           } catch (err) {
@@ -113,7 +115,7 @@ export function ActivatePage() {
         }}
       >
         {error && <Alert tone="danger">{error}</Alert>}
-        <Field label={t('auth.newPassword')} required hint="8+ characters with letters and numbers">
+        <Field label={t('auth.newPassword')} required hint="10+ characters with upper and lower case letters and a number">
           <Input type="password" autoComplete="new-password" value={password} onChange={(e) => setPassword(e.target.value)} />
         </Field>
         <Field label={t('auth.confirm')} required>

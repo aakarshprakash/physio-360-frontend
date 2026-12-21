@@ -1,5 +1,5 @@
 import { expect, test } from '@playwright/test';
-import { signInClinic, URLS } from './helpers';
+import { signInClinic, URLS, pickOption } from './helpers';
 
 test('creates, posts and settles an invoice, then downloads the PDF', async ({ page }) => {
   await signInClinic(page);
@@ -8,7 +8,7 @@ test('creates, posts and settles an invoice, then downloads the PDF', async ({ p
   const editor = page.getByRole('dialog', { name: 'New invoice' });
   await editor.getByRole('combobox').first().fill('Anil');
   await editor.getByRole('option').filter({ hasText: 'Anil Kumar' }).first().getByRole('button').click();
-  await editor.getByLabel('Add service').selectOption({ label: 'Follow-up Session' });
+  await pickOption(editor.getByLabel('Add service'), 'Follow-up Session');
   await expect(editor.getByText('₹800.00').last()).toBeVisible();
   await editor.getByRole('button', { name: 'Save draft' }).click();
 

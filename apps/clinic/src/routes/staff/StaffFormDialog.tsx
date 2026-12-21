@@ -6,7 +6,7 @@ import { useTranslation } from 'react-i18next';
 import { handleFormError } from '../../lib/errors';
 import { useSession } from '../../lib/session';
 import { CredentialsCard } from './CredentialsCard';
-import { EMPLOYMENT_TYPES, ROLES, type StaffProfile } from './staffApi';
+import { EMPLOYMENT_TYPES, monthNames, ROLES, thisMonth, useStaffDetail, type StaffProfile } from './staffApi';
 
 type Credentials = 'generate' | 'password' | 'invite';
 
@@ -21,10 +21,11 @@ function Section({ title, children }: { title: string; children: ReactNode }) {
 
 /** Create or edit a team member's employee record, role and sign-in. */
 export function StaffFormDialog({ user, onClose, onSaved }: { user?: StaffProfile; onClose: () => void; onSaved?: (u: StaffProfile) => void }) {
-  const { t } = useTranslation();
+  const { t, i18n } = useTranslation();
   const { session } = useSession();
   const queryClient = useQueryClient();
-  const isOwner = session.user.roles?.includes('owner');
+  const payrollDue = useStaffDetail(user?.id ?? 0, thisMonth(session.tenant.timezone), !!user?.is_active).data?.payroll_due ?? [];
+  const isOwner =session.user.roles?.includes('owner');
   const [form, setForm] = useState({
     name: user?.name ?? '',
     email: user?.email ?? '',
@@ -184,6 +185,9 @@ export function StaffFormDialog({ user, onClose, onSaved }: { user?: StaffProfil
               {form.is_practitioner && <ToggleRow id="bookable" label={t('staff.onlineBookable')} checked={form.online_bookable} onChange={(v) => setForm({ ...form, online_bookable: v })} />}
               <ToggleRow id="geo" label={t('staff.geofenceExempt')} checked={form.geofence_exempt} onChange={(v) => setForm({ ...form, geofence_exempt: v })} />
               {user && <ToggleRow id="active" label={t('staff.active')} checked={form.is_active} onChange={(v) => setForm({ ...form, is_active: v })} />}
+              {user && !form.is_active && payrollDue.length > 0 && (
+                <Alert tone="warning" className="sm:col-span-2">{t('staff.profile.payrollDue', { name: user.name, months: monthNames(payrollDue, i18n.language) })}</Alert>
+              )}
               <Field label={t('staff.hrNotes')} className="sm:col-span-2"><Textarea rows={2} value={form.hr_notes} onChange={set('hr_notes')} /></Field>
             </Section>
 

@@ -68,7 +68,11 @@ export function TimelineTab({ patient }: { patient: Patient }) {
       case 'registered': return t('timeline.text.registered', { mrn: d.mrn });
       case 'appointment': return t('timeline.text.appointment', { service: d.service ?? t(`common:appointmentType.${d.type}`), practitioner: d.practitioner });
       case 'assessment': return String(d.chief_complaint ?? '');
-      case 'note': return [t('timeline.text.note', { author: d.author }), d.pain_score != null ? t('timeline.text.pain', { value: d.pain_score }) : null].filter(Boolean).join(' · ');
+      case 'note': return [
+        t('timeline.text.note', { author: d.author }),
+        d.pain_score != null ? t('timeline.text.pain', { value: d.pain_score }) : null,
+        Array.isArray(d.treatments) && d.treatments.length ? d.treatments.join(', ') : null,
+      ].filter(Boolean).join(' · ');
       case 'plan': return t('timeline.text.plan', { title: d.title, weeks: d.duration_weeks });
       case 'prescription': return t('timeline.text.prescription', { number: d.number, practitioner: d.practitioner });
       case 'progress': return [

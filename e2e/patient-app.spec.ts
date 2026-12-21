@@ -12,9 +12,13 @@ test('patient books a visit through the app', async ({ page }) => {
   // Walk forward through the offered days until one has free times.
   const days = page.getByRole('button', { pressed: false }).filter({ hasText: /^[A-Z]{3}\d{1,2}$/i });
   const slot = page.getByRole('button').filter({ hasText: /^\d{1,2}:\d{2} [AP]M$/ }).first();
-  for (let i = 0; i < 10 && !(await slot.isVisible().catch(() => false)); i++) {
+  const answered = slot.or(page.getByText('No free times on this day'));
+  await expect(answered).toBeVisible();
+  for (let i = 0; i < 10 && !(await slot.isVisible()); i++) {
+    const loaded = page.waitForResponse(/\/patient\/availability/);
     await days.nth(i).click();
-    await page.waitForLoadState('networkidle');
+    await loaded;
+    await expect(answered).toBeVisible();
   }
   await slot.click();
   await page.getByRole('button', { name: 'Confirm booking' }).click();

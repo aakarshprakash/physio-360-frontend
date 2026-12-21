@@ -17,7 +17,7 @@ export default defineConfig({
     VitePWA({
       registerType: 'autoUpdate',
       injectRegister: 'auto',
-      includeAssets: ['favicon.svg', 'icons/apple-touch-icon.png'],
+      includeAssets: ['favicon.png', 'icons/apple-touch-icon.png'],
       manifest: {
         id: '/my/',
         name: 'Physio360 — My Physio',
@@ -27,8 +27,8 @@ export default defineConfig({
         scope: '/my/',
         display: 'standalone',
         orientation: 'portrait',
-        background_color: '#F7FAF8',
-        theme_color: '#142D36',
+        background_color: '#F8FBFF',
+        theme_color: '#0B3A64',
         icons: [
           { src: 'icons/icon-192.png', sizes: '192x192', type: 'image/png' },
           { src: 'icons/icon-512.png', sizes: '512x512', type: 'image/png' },
@@ -39,7 +39,8 @@ export default defineConfig({
         // Only the app shell is cached. Patient data (/api) is never cached by the service worker.
         globPatterns: ['**/*.{js,css,html,svg,png,woff2}'],
         navigateFallback: '/my/index.html',
-        navigateFallbackDenylist: [/^\/api\//, /^\/sanctum\//],
+        // /my/book is embedded in clinic websites: it needs its own response headers, not the cached shell's.
+        navigateFallbackDenylist: [/^\/api\//, /^\/sanctum\//, /^\/my\/book\//],
         runtimeCaching: [],
         cleanupOutdatedCaches: true,
       },

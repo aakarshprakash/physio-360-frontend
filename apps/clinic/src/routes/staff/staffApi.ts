@@ -81,6 +81,8 @@ export interface StaffDetail {
     presence_today: Presence;
   };
   permissions: string[];
+  /** Months ("YYYY-MM") whose payroll is not finalised yet: a deactivated person would be left out of them. */
+  payroll_due: string[];
   devices: { id: number; name: string; last_used_at: string | null; created_at: string | null }[];
   activity: { id: number; event: string; subject: string | null; subject_id: number | null; ip: string | null; at: string | null }[];
 }
@@ -112,8 +114,19 @@ export function useTeamSummary() {
   });
 }
 
-export function useStaffDetail(userId: number, month: string) {
+export function thisMonth(tz: string): string {
+  return new Intl.DateTimeFormat('en-CA', { timeZone: tz, year: 'numeric', month: '2-digit' }).format(new Date()).slice(0, 7);
+}
+
+/** ["2026-11", "2026-12"] → "November and December 2026"-style list in the reader's language. */
+export function monthNames(months: string[], language: string): string {
+  const name = new Intl.DateTimeFormat(language, { month: 'long', year: 'numeric', timeZone: 'UTC' });
+  return new Intl.ListFormat(language).format(months.map((m) => name.format(new Date(`${m}-01T00:00:00Z`))));
+}
+
+export function useStaffDetail(userId: number, month: string, enabled = true) {
   return useQuery({
+    enabled,
     queryKey: ['staff', 'detail', userId, month],
     queryFn: async () => ((await unwrap(api.GET('/staff/{user}', { params: { path: { user: userId }, query: { month } as never } }))) as unknown as { data: StaffDetail }).data,
   });

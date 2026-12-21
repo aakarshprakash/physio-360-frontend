@@ -1,6 +1,6 @@
-import { api, unwrap } from '@physio/api';
+import { api, ApiError, unwrap } from '@physio/api';
 import { MULTILINGUAL, resolvedTheme, setThemePreference, SUPPORTED_LANGUAGES } from '@physio/core';
-import { Avatar, Button, Card, PageHeader, Segmented, Switch } from '@physio/ui';
+import { Avatar, Button, Card, PageHeader, Segmented, Switch, toast } from '@physio/ui';
 import { useQueryClient } from '@tanstack/react-query';
 import { ChevronRight, FileSignature, LineChart, LogOut, ReceiptText } from 'lucide-react';
 import { useState } from 'react';
@@ -55,7 +55,12 @@ export function MorePage() {
         size="lg"
         className="w-full"
         onClick={async () => {
-          await unwrap(api.POST('/patient/auth/logout')).catch(() => undefined);
+          try {
+            await unwrap(api.POST('/patient/auth/logout'));
+          } catch (e) {
+            // Offline, the server session would live on behind a login screen: say so instead.
+            if (!(e instanceof ApiError)) return void toast.error(t('common:errors.network'));
+          }
           client.clear();
           client.setQueryData(sessionKey, null);
           navigate('/login', { replace: true });

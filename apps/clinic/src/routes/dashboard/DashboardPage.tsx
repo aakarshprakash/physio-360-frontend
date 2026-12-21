@@ -11,6 +11,7 @@ import { StatusBadge } from '../../components/common';
 import { useFormat } from '../../lib/format';
 import { useSession } from '../../lib/session';
 import { MyDayCard } from '../attendance/MyDayCard';
+import { SetupGuide } from './SetupGuide';
 
 interface Kpi {
   value: number;
@@ -57,7 +58,7 @@ export function DashboardPage() {
           </span>
           {can('appointments.manage') && (
             <Button asChild size="sm">
-              <Link to="/appointments?new=1">
+              <Link to="/appointments/new">
                 <CalendarPlus />
                 {t('dashboard.newAppointment')}
               </Link>
@@ -65,6 +66,8 @@ export function DashboardPage() {
           )}
         </div>
       </div>
+
+      <SetupGuide />
 
       <MyDayCard />
 
@@ -303,8 +306,8 @@ function QuickActions() {
   const { t } = useTranslation();
   const { can } = useSession();
   const actions = [
-    { to: '/appointments?new=1', label: t('dashboard.newAppointment'), icon: CalendarPlus, show: can('appointments.manage') },
-    { to: '/patients?new=1', label: t('dashboard.newPatient'), icon: UserPlus, show: can('patients.manage') },
+    { to: '/appointments/new', label: t('dashboard.newAppointment'), icon: CalendarPlus, show: can('appointments.manage') },
+    { to: '/patients/new', label: t('dashboard.newPatient'), icon: UserPlus, show: can('patients.manage') },
     { to: '/enquiries?new=1', label: t('dashboard.newEnquiry'), icon: Inbox, show: can('enquiries.manage') },
     { to: '/billing?new=1', label: t('dashboard.newInvoice'), icon: ReceiptText, show: can('billing.manage') },
   ].filter((a) => a.show);

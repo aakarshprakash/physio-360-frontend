@@ -4,13 +4,14 @@ import { Avatar, Button, Card, cn, EmptyState, PageHeader, Segmented, Select, Sk
 import { CalendarDays, CalendarPlus, ChevronLeft, ChevronRight, Home } from 'lucide-react';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { useSearchParams } from 'react-router';
+import { useNavigate, useSearchParams } from 'react-router';
 import { StatusBadge } from '../../components/common';
+import { LoadFailed } from '../../components/LoadFailed';
 import { useAppointments, useCalendarResources, type CalendarResources } from '../../lib/appointments';
 import { isWithinWorkingHours, layoutDay, snapToGrid, visibleHours } from '../../lib/calendar';
 import { useFormat } from '../../lib/format';
 import { useDefaultBranchId, useSession } from '../../lib/session';
-import { AppointmentDialog, type AppointmentDraft } from './AppointmentDialog';
+import { AppointmentDialog, newAppointmentUrl } from './AppointmentDialog';
 import { AppointmentDrawer } from './AppointmentDrawer';
 
 type View = 'day' | 'week' | 'list';
@@ -30,7 +31,7 @@ export function CalendarPage() {
   const practitionerFilter = params.get('practitioner') ? Number(params.get('practitioner')) : null;
   const openId = params.get('open') ? Number(params.get('open')) : null;
 
-  const [draft, setDraft] = useState<AppointmentDraft | null>(params.get('new') ? {} : null);
+  const navigate = useNavigate();
   const [editing, setEditing] = useState<Appointment | null>(null);
 
   const update = (patch: Record<string, string | null>) =>
@@ -44,12 +45,12 @@ export function CalendarPage() {
     );
 
   useEffect(() => {
-    if (params.get('new')) update({ new: null });
+    if (params.get('new')) navigate('/appointments/new', { replace: true }); // old link
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
   const days = view === 'day' ? [date] : weekDates(date, 1, 7);
-  const { data: resources } = useCalendarResources(branchId);
+  const { data: resources, isLoading: loadingResources } = useCalendarResources(branchId);
   const { data: appointments, isLoading } = useAppointments({
     from: days[0],
     to: days[days.length - 1],
@@ -66,7 +67,7 @@ export function CalendarPage() {
 
   const openSlot = (day: string, minutes: number, practitionerId?: number) => {
     if (!can('appointments.manage')) return;
-    setDraft({ date: day, time: minutesToTime(minutes), practitionerId: practitionerId ?? practitionerFilter ?? undefined });
+    navigate(newAppointmentUrl({ date: day, time: minutesToTime(minutes), practitionerId: practitionerId ?? practitionerFilter ?? undefined }));
   };
 
   return (
@@ -75,7 +76,7 @@ export function CalendarPage() {
         title={t('appointments.title')}
         actions={
           can('appointments.manage') && (
-            <Button onClick={() => setDraft({ date, practitionerId: practitionerFilter ?? undefined })}>
+            <Button onClick={() => navigate(newAppointmentUrl({ date, practitionerId: practitionerFilter ?? undefined }))}>
               <CalendarPlus />
               {t('appointments.new')}
             </Button>
@@ -124,10 +125,12 @@ export function CalendarPage() {
           />
         </div>
 
-        {isLoading || !resources ? (
+        {isLoading || loadingResources ? (
           <div className="p-4">
             <Skeleton className="h-[520px]" />
           </div>
+        ) : !appointments || !resources ? (
+          <LoadFailed /> // an empty-looking day would invite double bookings
         ) : view === 'list' ? (
           <ListView appointments={appointments ?? []} onOpen={(id) => update({ open: String(id) })} />
         ) : (
@@ -147,19 +150,6 @@ export function CalendarPage() {
         )}
       </Card>
 
-      {draft && (
-        <AppointmentDialog
-          open
-          branchId={branchId}
-          draft={draft}
-          resources={resources}
-          onClose={() => setDraft(null)}
-          onBooked={(a) => {
-            setDraft(null);
-            update({ date: a.local_start.slice(0, 10) });
-          }}
-        />
-      )}
       {editing && (
         <AppointmentDialog
           open
@@ -176,6 +166,11 @@ export function CalendarPage() {
         onReschedule={(a) => {
           update({ open: null });
           setEditing(a);
+        }}
+        onFollowUp={(a) => {
+          update({ open: null });
+          // Same patient, physiotherapist and time, a week later: adjust in the form if needed.
+          navigate(newAppointmentUrl({ patient: a.patient ?? undefined, practitionerId: a.practitioner?.id, date: addDays(a.local_start.slice(0, 10), 7), time: a.local_start.slice(11, 16) }));
         }}
       />
     </div>
@@ -307,7 +302,7 @@ function TimeGrid({
               )}
 
               {positioned.map(({ item, top, height, lane, lanes }) => {
-                const color = item.practitioner?.color ?? '#2F7D66';
+                const color = item.practitioner?.color ?? '#0F4C81';
                 const width = 100 / lanes;
                 return (
                   <button

@@ -2,21 +2,26 @@ import { api, unwrap, type Branch, type ConsentTemplate, type InsurancePayer, ty
 import { SUPPORTED_LANGUAGES } from '@physio/core';
 import { Alert, Badge, Button, Card, CardContent, CardHeader, Checkbox, cn, Dialog, DialogContent, Field, Input, Label, PageHeader, Select, Switch, Table, Td, Textarea, Th, toast } from '@physio/ui';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
-import { Building2, CalendarOff, CreditCard, FileSignature, FileText, Globe, Layers, LocateFixed, MapPin, MessageCircle, Package, Plus, ShieldCheck, Smartphone, Stethoscope, Trash2 } from 'lucide-react';
+import { BadgeCheck, Building2, CalendarOff, CreditCard, FileSignature, FileText, Globe, Layers, LocateFixed, Mail, MapPin, MessageCircle, Package, Plus, ShieldCheck, Smartphone, Stethoscope, Trash2 } from 'lucide-react';
 import { useState, type ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Link } from 'react-router';
 import { MoneyInput } from '../../components/common';
+import { RequireFeature } from '../../components/UpgradeNotice';
 import { usePackagePlans, usePayers, useServices } from '../../lib/catalog';
 import { errorMessage, toastError } from '../../lib/errors';
 import { useFormat } from '../../lib/format';
 import { useUrlState } from '../../lib/hooks';
 import { useSession } from '../../lib/session';
+import { CloseClinic } from './CloseClinic';
+import { EmailSection } from './EmailSettings';
 import { InvoiceSection } from './InvoiceSettings';
 import { OnlineBookingSection } from './OnlineBookingSettings';
+import { SubscriptionSection } from './SubscriptionSettings';
 
 const SECTIONS = [
   { key: 'clinic', icon: Building2 },
+  { key: 'subscription', icon: BadgeCheck },
   { key: 'branches', icon: Layers },
   { key: 'services', icon: Stethoscope },
   { key: 'booking', icon: Globe },
@@ -26,20 +31,23 @@ const SECTIONS = [
   { key: 'consents', icon: FileSignature },
   { key: 'payments', icon: CreditCard },
   { key: 'messaging', icon: MessageCircle },
+  { key: 'email', icon: Mail },
   { key: 'hr', icon: CalendarOff },
   { key: 'portal', icon: Smartphone },
 ] as const;
 
 const SECTION_COMPONENTS: Record<string, () => ReactNode> = {
+  subscription: () => <SubscriptionSection />,
   branches: () => <BranchesSection />,
   services: () => <ServicesSection />,
   booking: () => <OnlineBookingSection />,
   invoice: () => <InvoiceSection />,
-  packages: () => <PackagesSection />,
-  payers: () => <PayersSection />,
+  packages: () => <RequireFeature feature="packages"><PackagesSection /></RequireFeature>,
+  payers: () => <RequireFeature feature="insurance"><PayersSection /></RequireFeature>,
   consents: () => <ConsentsSection />,
   payments: () => <PaymentsSection />,
   messaging: () => <MessagingSection />,
+  email: () => <EmailSection />,
   hr: () => <HrSection />,
   portal: () => <PortalSection />,
 };
@@ -67,7 +75,7 @@ export function SettingsPage() {
           ))}
         </nav>
         <div className="min-w-0">
-          {(SECTION_COMPONENTS[section] ?? (() => <ClinicSection />))()}
+          {(SECTION_COMPONENTS[section] ?? (() => <div className="space-y-5"><ClinicSection /><CloseClinic /></div>))()}
         </div>
       </div>
     </div>

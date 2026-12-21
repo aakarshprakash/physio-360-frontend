@@ -5,6 +5,8 @@ import { useTranslation } from 'react-i18next';
 import { createBrowserRouter, Navigate, Outlet, RouterProvider, useLocation } from 'react-router';
 import { AppShell } from './components/AppShell';
 import { Forbidden } from './components/Forbidden';
+import { LoadFailed } from './components/LoadFailed';
+import { RequireFeature } from './components/UpgradeNotice';
 import { queryClient } from './lib/query';
 import { SessionProvider, useSession, useSessionQuery } from './lib/session';
 import type { Permission } from '@physio/api';
@@ -13,6 +15,10 @@ const page = (loader: () => Promise<Record<string, unknown>>, name: string) =>
   lazy(() => loader().then((m) => ({ default: m[name] as React.ComponentType })));
 
 const LoginPage = page(() => import('./routes/auth/LoginPage'), 'LoginPage');
+const SignupPage = page(() => import('./routes/auth/SignupPage'), 'SignupPage');
+const NewAppointmentPage = page(() => import('./routes/appointments/NewAppointmentPage'), 'NewAppointmentPage');
+const NewPatientPage = page(() => import('./routes/patients/NewPatientPage'), 'NewPatientPage');
+const WelcomePage = page(() => import('./routes/welcome/WelcomePage'), 'WelcomePage');
 const ForgotPasswordPage = page(() => import('./routes/auth/ForgotPasswordPage'), 'ForgotPasswordPage');
 const ResetPasswordPage = page(() => import('./routes/auth/ResetPasswordPage'), 'ResetPasswordPage');
 const DashboardPage = page(() => import('./routes/dashboard/DashboardPage'), 'DashboardPage');
@@ -51,10 +57,11 @@ function Lazy({ children }: { children: ReactNode }) {
 
 /** Signed-in area: loads the session or redirects to /login?next=… */
 function RequireAuth() {
-  const { data: session, isLoading } = useSessionQuery();
+  const { data: session, isLoading, isError } = useSessionQuery();
   const location = useLocation();
 
   if (isLoading) return <PageLoader />;
+  if (isError && !session) return <LoadFailed />; // offline or server trouble, not signed out
   if (!session) {
     const next = location.pathname + location.search;
     return <Navigate to={next && next !== '/' ? `/login?next=${encodeURIComponent(next)}` : '/login'} replace />;
@@ -69,15 +76,13 @@ function RequireAuth() {
     );
   }
 
-  return (
-    <SessionProvider session={session}>
-      <AppShell>
-        <Lazy>
-          <Outlet />
-        </Lazy>
-      </AppShell>
-    </SessionProvider>
+  // The welcome screen after sign-up fills the window, without the sidebar.
+  const content = (
+    <Lazy>
+      <Outlet />
+    </Lazy>
   );
+  return <SessionProvider session={session}>{location.pathname === '/welcome' ? content : <AppShell>{content}</AppShell>}</SessionProvider>;
 }
 
 /** Hides pages the user's role cannot use (the API enforces this regardless). */
@@ -102,6 +107,7 @@ const router = createBrowserRouter([
     element: <GuestOnly />,
     children: [
       { path: '/login', element: <LoginPage /> },
+      { path: '/signup', element: <SignupPage /> },
       { path: '/forgot-password', element: <ForgotPasswordPage /> },
     ],
   },
@@ -110,7 +116,10 @@ const router = createBrowserRouter([
     element: <RequireAuth />,
     children: [
       { index: true, element: <DashboardPage /> },
+      { path: 'welcome', element: <WelcomePage /> },
+      { path: 'appointments/new', element: <RequirePermission any={['appointments.manage']}><NewAppointmentPage /></RequirePermission> },
       { path: 'appointments', element: <RequirePermission any={['appointments.view']}><CalendarPage /></RequirePermission> },
+      { path: 'patients/new', element: <RequirePermission any={['patients.manage']}><NewPatientPage /></RequirePermission> },
       { path: 'patients', element: <RequirePermission any={['patients.view']}><PatientsPage /></RequirePermission> },
       { path: 'patients/:patientId', element: <RequirePermission any={['patients.view']}><PatientPage /></RequirePermission> },
       { path: 'enquiries', element: <RequirePermission any={['enquiries.manage']}><EnquiriesPage /></RequirePermission> },
@@ -125,17 +134,17 @@ const router = createBrowserRouter([
       { path: 'staff/:userId', element: <StaffProfilePage /> },
       { path: 'online-bookings', element: <RequirePermission any={['appointments.manage']}><OnlineBookingsPage /></RequirePermission> },
       { path: 'settings', element: <RequirePermission any={['settings.manage']}><SettingsPage /></RequirePermission> },
-      { path: 'audit', element: <RequirePermission any={['audit.view']}><AuditPage /></RequirePermission> },
+      { path: 'audit', element: <RequirePermission any={['audit.view']}><RequireFeature feature="audit_logs"><AuditPage /></RequireFeature></RequirePermission> },
       { path: 'consultations', element: <RequirePermission any={['clinical.view']}><ConsultationsPage /></RequirePermission> },
       { path: 'prescriptions', element: <RequirePermission any={['clinical.view']}><PrescriptionsPage /></RequirePermission> },
-      { path: 'packages', element: <RequirePermission any={['billing.view']}><PackagesPage /></RequirePermission> },
-      { path: 'payment-reminders', element: <RequirePermission any={['messages.send']}><PaymentRemindersPage /></RequirePermission> },
-      { path: 'messages', element: <RequirePermission any={['messages.send']}><MessagesPage /></RequirePermission> },
-      // Self-service for every staff member; manager views unlock by permission inside the pages.
-      { path: 'attendance', element: <AttendancePage /> },
-      { path: 'leave', element: <LeavePage /> },
-      { path: 'payroll', element: <PayrollPage /> },
-      { path: 'payroll/:runId', element: <RequirePermission any={['payroll.manage']}><PayrollRunPage /></RequirePermission> },
+      { path: 'packages', element: <RequirePermission any={['billing.view']}><RequireFeature feature="packages"><PackagesPage /></RequireFeature></RequirePermission> },
+      { path: 'payment-reminders', element: <RequirePermission any={['messages.send']}><RequireFeature feature="messaging"><PaymentRemindersPage /></RequireFeature></RequirePermission> },
+      { path: 'messages', element: <RequirePermission any={['messages.send']}><RequireFeature feature="messaging"><MessagesPage /></RequireFeature></RequirePermission> },
+      // Self-service for every staff member (HR & Payroll add-on); manager views unlock by permission inside the pages.
+      { path: 'attendance', element: <RequireFeature feature="hr_payroll"><AttendancePage /></RequireFeature> },
+      { path: 'leave', element: <RequireFeature feature="hr_payroll"><LeavePage /></RequireFeature> },
+      { path: 'payroll', element: <RequireFeature feature="hr_payroll"><PayrollPage /></RequireFeature> },
+      { path: 'payroll/:runId', element: <RequirePermission any={['payroll.manage']}><RequireFeature feature="hr_payroll"><PayrollRunPage /></RequireFeature></RequirePermission> },
       { path: 'support', element: <SupportPage /> },
       { path: 'profile', element: <ProfilePage /> },
       { path: '*', element: <NotFoundPage /> },
