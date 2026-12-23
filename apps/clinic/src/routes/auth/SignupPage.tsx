@@ -2,13 +2,14 @@ import { zodResolver } from '@hookform/resolvers/zod';
 import { api, ApiError, unwrap } from '@physio/api';
 import { Alert, Button, Checkbox, Field, Input } from '@physio/ui';
 import { Eye, EyeOff } from 'lucide-react';
-import { forwardRef, useId, useState, type InputHTMLAttributes, type ReactNode } from 'react';
+import { forwardRef, useEffect, useId, useState, type InputHTMLAttributes, type ReactNode } from 'react';
 import { Controller, useForm } from 'react-hook-form';
 import { useTranslation } from 'react-i18next';
-import { Link } from 'react-router';
+import { Link, useSearchParams } from 'react-router';
 import { z } from 'zod';
 import { applyServerErrors, errorMessage } from '../../lib/errors';
 import { useSignupOpen } from '../../lib/hooks';
+import { SIGNUP_PLAN_KEY } from '../../lib/session';
 import { AuthLayout } from './AuthLayout';
 import { SignupCodeStep } from './SignupCodeStep';
 import { SignupSteps } from './SignupSteps';
@@ -62,6 +63,17 @@ export function SignupPage() {
   const [error, setError] = useState<string | null>(null);
   const [sentTo, setSentTo] = useState<string | null>(null);
   const signupOpen = useSignupOpen();
+  const [params] = useSearchParams();
+  const chosenPlan = params.get('plan');
+  useEffect(() => {
+    // Sign-up has no plan step: remember the pricing-page choice for the subscription page.
+    if (!chosenPlan) return;
+    try {
+      localStorage.setItem(SIGNUP_PLAN_KEY, chosenPlan);
+    } catch {
+      /* storage unavailable: the plan can still be chosen later */
+    }
+  }, [chosenPlan]);
 
   const form = useForm<Values>({
     resolver: zodResolver(schema),

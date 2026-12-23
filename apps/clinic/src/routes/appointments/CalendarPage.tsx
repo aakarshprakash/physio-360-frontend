@@ -228,9 +228,10 @@ function TimeGrid({
 
   return (
     <div ref={scroller} className="scrollbar-thin max-h-[calc(100dvh-240px)] min-h-[480px] overflow-auto">
-      <div className="grid min-w-[720px]" style={{ gridTemplateColumns: `64px repeat(${columns.length}, minmax(140px, 1fr))` }}>
+      {/* Width from the columns, not a fixed 720px: a phone fits one or two practitioners without sideways scrolling. */}
+      <div className="grid" style={{ gridTemplateColumns: `64px repeat(${columns.length}, minmax(140px, 1fr))`, minWidth: 64 + columns.length * 140 }}>
         {/* Header row */}
-        <div className="sticky top-0 z-20 border-b border-border bg-surface" />
+        <div className="sticky start-0 top-0 z-30 border-b border-border bg-surface" />
         {columns.map((col) => (
           <div key={col.key} className={cn('sticky top-0 z-20 border-b border-s border-border bg-surface px-2 py-2.5 text-center', col.date === today && view === 'week' && 'bg-primary-soft/60')}>
             {view === 'day' && col.practitioner ? (
@@ -249,8 +250,8 @@ function TimeGrid({
           </div>
         ))}
 
-        {/* Time gutter */}
-        <div className="relative" style={{ height: totalMinutes * PX_PER_MIN }}>
+        {/* Time gutter: stays in view while the week scrolls sideways. */}
+        <div className="sticky start-0 z-[15] bg-surface" style={{ height: totalMinutes * PX_PER_MIN }}>
           {Array.from({ length: toHour - fromHour }, (_, i) => (
             <div key={i} className="absolute end-2 -translate-y-2 text-[11px] text-fg-subtle tabular" style={{ top: i * HOUR_PX }}>
               {i === 0 ? '' : f.local(`2000-01-01T${minutesToTime((fromHour + i) * 60)}`, 'h a')}

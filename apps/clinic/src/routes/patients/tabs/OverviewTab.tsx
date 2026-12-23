@@ -1,7 +1,7 @@
 import { api, unwrap, type Patient } from '@physio/api';
 import { Alert, Badge, Button, Card, CardContent, CardHeader, ConfirmDialog, DetailList, Dialog, DialogContent, Field, Input, Select, toast } from '@physio/ui';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
-import { Copy, Plus, ShieldCheck, Smartphone } from 'lucide-react';
+import { Copy, MessageCircle, Plus, ShieldCheck, Smartphone } from 'lucide-react';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { usePayers } from '../../../lib/catalog';
@@ -70,7 +70,7 @@ export function OverviewTab({ patient, onBook }: { patient: Patient; onBook: () 
 
         <div className="space-y-5">
           {hasFeature('patient_portal') && <PortalCard patient={patient} />}
-          {hasFeature('insurance') && <InsuranceCard patient={patient} />}
+          <InsuranceCard patient={patient} />
         </div>
       </div>
     </div>
@@ -79,7 +79,7 @@ export function OverviewTab({ patient, onBook }: { patient: Patient; onBook: () 
 
 function PortalCard({ patient }: { patient: Patient }) {
   const { t } = useTranslation();
-  const { can } = useSession();
+  const { session, can } = useSession();
   const queryClient = useQueryClient();
   const [link, setLink] = useState<string | null>(null);
 
@@ -113,8 +113,8 @@ function PortalCard({ patient }: { patient: Patient }) {
         </div>
         {link && (
           <Alert tone="success" title={t('patients.portal.linkReady')}>
-            <div className="mt-2 flex gap-2">
-              <Input readOnly value={link} className="h-9 text-xs" aria-label={t('patients.portal.linkReady')} onFocus={(e) => e.currentTarget.select()} />
+            <div className="mt-2 flex flex-wrap gap-2">
+              <Input readOnly value={link} className="h-9 min-w-48 flex-1 text-xs" aria-label={t('patients.portal.linkReady')} onFocus={(e) => e.currentTarget.select()} />
               <Button
                 size="sm"
                 variant="outline"
@@ -126,6 +126,14 @@ function PortalCard({ patient }: { patient: Patient }) {
                 <Copy />
                 {t('patients.portal.copy')}
               </Button>
+              {patient.phone && (
+                <Button size="sm" variant="outline" asChild>
+                  <a href={`https://wa.me/${patient.phone.replace(/\D/g, '')}?text=${encodeURIComponent(t('patients.portal.whatsAppText', { clinic: session.tenant.name, link }))}`} target="_blank" rel="noreferrer">
+                    <MessageCircle />
+                    {t('patients.portal.whatsApp')}
+                  </a>
+                </Button>
+              )}
             </div>
           </Alert>
         )}
@@ -158,7 +166,8 @@ function PortalCard({ patient }: { patient: Patient }) {
 function InsuranceCard({ patient }: { patient: Patient }) {
   const { t } = useTranslation();
   const f = useFormat();
-  const { can } = useSession();
+  const { can, hasFeature } = useSession();
+  const writable = hasFeature('insurance'); // without it, existing policies stay readable but cannot change
   const [adding, setAdding] = useState(false);
 
   const { data: policies } = useQuery({
@@ -166,12 +175,14 @@ function InsuranceCard({ patient }: { patient: Patient }) {
     queryFn: async () => (await unwrap(api.GET('/patients/{patient}/insurance-policies', { params: { path: { patient: patient.id } } })) as unknown as { data: Policy[] }).data,
   });
 
+  if (!writable && !policies?.length) return null; // plan never had insurance: no empty card
+
   return (
     <Card>
       <CardHeader
         title={t('patients.insurance.title')}
         action={
-          can('patients.manage') && (
+          writable && can('patients.manage') && (
             <Button size="sm" variant="ghost" onClick={() => setAdding(true)}>
               <Plus />
               {t('patients.insurance.add')}

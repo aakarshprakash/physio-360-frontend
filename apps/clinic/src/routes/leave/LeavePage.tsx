@@ -187,9 +187,25 @@ function RequestTable({ rows, loading, team }: { rows?: LeaveRequest[]; loading:
                   <div className="flex justify-end gap-1">
                     {team && l.status === 'pending' && !own && (
                       <>
-                        <Button size="icon-sm" variant="secondary" aria-label={`${t('leave.approve')}: ${l.user?.name ?? ''}`} title={t('leave.approve')} loading={act.isPending && act.variables?.id === l.id && act.variables.action === 'approve'} onClick={() => act.mutate({ id: l.id, action: 'approve' })}>
-                          <Check />
-                        </Button>
+                        {l.conflicting_appointments ? (
+                          // Booked patients would be left with a therapist on leave: say how many before approving.
+                          <ConfirmDialog
+                            title={t('leave.approveConflictTitle', { count: l.conflicting_appointments })}
+                            description={t('leave.conflictsHint')}
+                            confirmLabel={t('leave.approve')}
+                            cancelLabel={t('common:actions.cancel')}
+                            trigger={
+                              <Button size="icon-sm" variant="secondary" aria-label={`${t('leave.approve')}: ${l.user?.name ?? ''}`} title={t('leave.approve')}>
+                                <Check />
+                              </Button>
+                            }
+                            onConfirm={() => act.mutateAsync({ id: l.id, action: 'approve' })}
+                          />
+                        ) : (
+                          <Button size="icon-sm" variant="secondary" aria-label={`${t('leave.approve')}: ${l.user?.name ?? ''}`} title={t('leave.approve')} loading={act.isPending && act.variables?.id === l.id && act.variables.action === 'approve'} onClick={() => act.mutate({ id: l.id, action: 'approve' })}>
+                            <Check />
+                          </Button>
+                        )}
                         <Button size="icon-sm" variant="danger-ghost" aria-label={`${t('leave.reject')}: ${l.user?.name ?? ''}`} title={t('leave.reject')} onClick={() => setRejecting(l)}>
                           <X />
                         </Button>

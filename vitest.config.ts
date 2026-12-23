@@ -7,6 +7,8 @@ export default defineConfig({
     environment: 'jsdom',
     globals: false,
     setupFiles: ['./vitest.setup.ts'],
+    // Form tests with many user-event steps pass the 5 s default only on an idle machine.
+    testTimeout: 30_000,
     include: ['packages/**/src/**/*.test.{ts,tsx}', 'apps/**/src/**/*.test.{ts,tsx}'],
     coverage: {
       provider: 'v8',

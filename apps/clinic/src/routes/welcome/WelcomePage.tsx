@@ -11,7 +11,7 @@ const STEPS: { key: string; to: string; icon: LucideIcon; permission: 'settings.
   { key: 'services', to: '/settings?section=services', icon: Stethoscope, permission: 'settings.manage' },
   { key: 'team', to: '/staff', icon: Users, permission: 'staff.manage' },
   { key: 'patient', to: '/patients?new=1', icon: UserPlus, permission: 'patients.manage' },
-  { key: 'booking', to: '/online-bookings', icon: Globe, permission: 'appointments.manage' },
+  { key: 'booking', to: '/settings?section=booking', icon: Globe, permission: 'settings.manage' },
 ];
 
 /** Shown once after sign-up, full screen: the trial, and four ways to get started. */

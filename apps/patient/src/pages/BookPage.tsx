@@ -44,7 +44,7 @@ export function BookPage() {
   });
 
   const book = useMutation({
-    mutationFn: () => unwrap(api.POST('/patient/appointments', { body: { practitioner_id: practitionerId!, branch_id: branchId!, service_id: serviceId!, local_start: slot!, notes: notes || null } as never })),
+    mutationFn: () => unwrap(api.POST('/patient/appointments', { body: { practitioner_id: practitionerId!, branch_id: branchId!, service_id: serviceId!, local_start: slot!, notes: notes || null } })),
     onSuccess: () => {
       toast.success(t('book.booked'));
       void client.invalidateQueries({ queryKey: ['my'] });

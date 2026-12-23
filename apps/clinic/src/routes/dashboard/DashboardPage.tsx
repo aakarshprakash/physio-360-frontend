@@ -35,9 +35,12 @@ export function DashboardPage() {
   const { session, branchId, can } = useSession();
   const f = useFormat();
 
+  // A therapist without clinic-wide view sees their own day under "Today" (the API applies the same check).
+  const mine = session.user.is_practitioner && !can('branches.all');
   const { data, isLoading, isError, refetch } = useQuery({
-    queryKey: ['dashboard', branchId],
-    queryFn: async () => (await unwrap(api.GET('/dashboard', { params: { query: branchId ? ({ branch_id: branchId } as never) : undefined } }))) as unknown as { data: DashboardData },
+    queryKey: ['dashboard', branchId, mine],
+    queryFn: async () =>
+      (await unwrap(api.GET('/dashboard', { params: { query: { ...(branchId ? { branch_id: branchId } : {}), ...(mine ? { mine: 1 } : {}) } as never } }))) as unknown as { data: DashboardData },
     refetchInterval: 60_000,
     select: (r) => r.data,
   });

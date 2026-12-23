@@ -48,7 +48,8 @@ export function LoginPage() {
         <Field label={t('auth.password')} error={form.formState.errors.password && t('common:errors.required')} required>
           <Input type="password" autoComplete="current-password" {...form.register('password')} />
         </Field>
-        <div className="flex items-center justify-between gap-3">
+        {/* Wraps on narrow phones instead of pushing the page wider than the screen. */}
+        <div className="flex flex-wrap items-center justify-between gap-x-3 gap-y-2">
           <div className="flex items-center gap-2">
             <Checkbox id="remember" checked={form.watch('remember')} onCheckedChange={(v) => form.setValue('remember', v === true)} />
             <Label htmlFor="remember" className="whitespace-nowrap font-normal text-fg-muted">

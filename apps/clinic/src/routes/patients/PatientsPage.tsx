@@ -146,7 +146,7 @@ export function PatientsPage() {
                         </div>
                       </div>
                     </Td>
-                    <Td className="tabular text-fg-muted">{p.mrn}</Td>
+                    <Td className="tabular whitespace-nowrap text-fg-muted">{p.mrn}</Td>
                     <Td className="tabular whitespace-nowrap">{p.phone}</Td>
                     <Td className="tabular">{p.age ?? '—'}</Td>
                     <Td className="whitespace-nowrap">{p.primary_practitioner?.name ?? '—'}</Td>

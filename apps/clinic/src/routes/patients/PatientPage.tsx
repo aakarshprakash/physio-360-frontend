@@ -41,12 +41,13 @@ export function PatientPage() {
   const queryClient = useQueryClient();
   const [editing, setEditing] = useState(false);
   const { data: patient, isLoading, error } = usePatient(id);
-  const bookAppointment = () =>
-    patient &&
-    navigate(newAppointmentUrl({ patient: { id: patient.id, full_name: patient.full_name, mrn: patient.mrn }, practitionerId: patient.primary_practitioner?.id, from: `/patients/${patient.id}` }));
+  const bookingUrl = () =>
+    patient && newAppointmentUrl({ patient: { id: patient.id, full_name: patient.full_name, mrn: patient.mrn }, practitionerId: patient.primary_practitioner?.id, from: `/patients/${patient.id}` });
+  const bookAppointment = () => patient && navigate(bookingUrl()!);
   const wantsBooking = params.get('book') === '1';
   useEffect(() => {
-    if (wantsBooking && patient) bookAppointment();
+    // replace: ?book=1 must not stay in history, or Back/Cancel on the form would land here and reopen it.
+    if (wantsBooking && patient) navigate(bookingUrl()!, { replace: true });
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [wantsBooking, patient?.id]);
 
@@ -74,7 +75,8 @@ export function PatientPage() {
     { key: 'plans', show: can('clinical.view') },
     { key: 'prescriptions', show: can('clinical.view') },
     { key: 'progress', show: can('clinical.view') },
-    { key: 'documents', show: can('clinical.view') },
+    // Front desk sees non-clinical documents (consent, insurance, ID); the API filters out clinical ones.
+    { key: 'documents', show: can('patients.view') || can('clinical.view') },
     { key: 'billing', show: can('billing.view') },
   ].filter((x) => x.show);
   const tab = tabs.some((x) => x.key === params.get('tab')) ? params.get('tab')! : 'overview';

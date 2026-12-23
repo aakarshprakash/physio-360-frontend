@@ -52,4 +52,6 @@ export const STATUS_ACTIONS: { to: AppointmentStatus; key: string; variant: 'pri
   { to: 'completed', key: 'complete', variant: 'primary' },
   { to: 'no_show', key: 'noShow', variant: 'danger-ghost' },
   { to: 'cancelled', key: 'cancel', variant: 'danger-ghost' },
+  // Only offered when the API allows it: a no-show on the same day.
+  { to: 'scheduled', key: 'undoNoShow', variant: 'outline' },
 ];

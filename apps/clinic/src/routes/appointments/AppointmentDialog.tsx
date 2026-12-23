@@ -10,6 +10,7 @@ import type { CalendarResources } from '../../lib/appointments';
 import { useServices } from '../../lib/catalog';
 import { errorMessage } from '../../lib/errors';
 import { useFormat } from '../../lib/format';
+import { useSession } from '../../lib/session';
 
 export interface AppointmentDraft {
   date?: string;
@@ -71,7 +72,8 @@ export function AppointmentDialog({ open, page, branchId, draft = {}, appointmen
   const [count, setCount] = useState(6);
   const [skipConflicts, setSkipConflicts] = useState(true);
   const [outsideHours, setOutsideHours] = useState(false);
-  const [problem, setProblem] = useState<{ title: string; lines: string[] } | null>(null);
+  const [problem, setProblem] = useState<{ title: string; lines: string[]; holiday?: boolean } | null>(null);
+  const canOverrideHoliday = useSession().can('appointments.manage');
   const [errors, setErrors] = useState<Record<string, string>>({});
 
   // Service determines default duration.
@@ -104,7 +106,8 @@ export function AppointmentDialog({ open, page, branchId, draft = {}, appointmen
   const practitioner = useMemo(() => resources?.practitioners.find((p) => p.id === practitionerId), [resources, practitionerId]);
 
   const mutation = useMutation({
-    mutationFn: async () => {
+    // allowHoliday: the person chose "Book anyway" after the clinic_holiday refusal.
+    mutationFn: async ({ allowHoliday = false }: { allowHoliday?: boolean }) => {
       const body = {
         practitioner_id: Number(practitionerId),
         branch_id: branchId,
@@ -117,6 +120,7 @@ export function AppointmentDialog({ open, page, branchId, draft = {}, appointmen
         home_visit_address: type === 'home_visit' ? address : null,
         notes: notes || null,
         allow_outside_hours: outsideHours,
+        ...(allowHoliday ? { allow_holiday: true } : {}),
       };
       if (editing) {
         return unwrap(api.PUT('/appointments/{appointment}', { params: { path: { appointment: appointment!.id } }, body: body as never }));
@@ -155,6 +159,8 @@ export function AppointmentDialog({ open, page, branchId, draft = {}, appointmen
               : formatLocal((c.local_start ?? '').replace(' ', 'T') || date, 'EEE d MMM, h:mm a', f.lang),
           ),
         });
+      } else if (error instanceof ApiError && error.code === 'clinic_holiday') {
+        setProblem({ title: errorMessage(error), lines: [], holiday: true });
       } else if (error instanceof ApiError && error.isValidation) {
         setErrors(Object.fromEntries(Object.entries(error.errors).map(([k, v]) => [k, v[0]])));
       } else {
@@ -172,7 +178,7 @@ export function AppointmentDialog({ open, page, branchId, draft = {}, appointmen
     if (!time) e.time = t('common:errors.required');
     if (type === 'home_visit' && !address.trim()) e.home_visit_address = t('common:errors.required');
     setErrors(e);
-    if (Object.keys(e).length === 0) mutation.mutate();
+    if (Object.keys(e).length === 0) mutation.mutate({});
   };
 
   const freeSlots = slots.data ?? [];
@@ -199,6 +205,11 @@ export function AppointmentDialog({ open, page, branchId, draft = {}, appointmen
                 <li key={i}>{l}</li>
               ))}
             </ul>
+          )}
+          {problem.holiday && canOverrideHoliday && (
+            <Button size="sm" variant="outline" className="mt-2" loading={mutation.isPending} onClick={() => mutation.mutate({ allowHoliday: true })}>
+              {t('appointments.bookAnyway')}
+            </Button>
           )}
         </Alert>
       )}

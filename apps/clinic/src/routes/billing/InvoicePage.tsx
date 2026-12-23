@@ -26,6 +26,8 @@ const loose = api as unknown as { POST: (path: string, init: { body: unknown }) 
  */
 function SendMenu({ path, label, compact = false }: { path: string; label: string; compact?: boolean }) {
   const { t } = useTranslation();
+  // Every plan can prepare a link to send from the clinic phone; email is sent by us, so it needs messaging.
+  const channels = useSession().hasFeature('messaging') ? MESSAGE_CHANNELS : MESSAGE_CHANNELS.filter((c) => c !== 'email');
   const send = useMutation({
     mutationFn: async (channel: MessageChannel) => ((await unwrap(loose.POST(path, { body: { channel } }))) as unknown as { data: Message }).data,
     onSuccess: (message) => {
@@ -57,7 +59,7 @@ function SendMenu({ path, label, compact = false }: { path: string; label: strin
         )}
       </DropdownMenuTrigger>
       <DropdownMenuContent>
-        {MESSAGE_CHANNELS.map((channel) => (
+        {channels.map((channel) => (
           <DropdownMenuItem key={channel} onSelect={() => send.mutate(channel)}>
             {t(`billing.sendVia.${channel}`)}
           </DropdownMenuItem>
@@ -127,7 +129,7 @@ export function InvoicePage() {
   const manage = can('billing.manage');
   const reverse = can('billing.void');
   const balance = Math.max(0, invoice.balance_minor);
-  const canSend = can('messages.send') && hasFeature('messaging');
+  const canSend = can('messages.send');
 
   return (
     <div className="space-y-5">

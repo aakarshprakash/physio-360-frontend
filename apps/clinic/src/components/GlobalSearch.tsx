@@ -76,7 +76,8 @@ export function GlobalSearch({ className }: { className?: string }) {
       />
       {isFetching && <Spinner className="absolute end-3 top-1/2 size-4 -translate-y-1/2 text-fg-subtle" />}
       {open && debounced.length >= 2 && (
-        <ul id={listId} role="listbox" className="absolute inset-x-0 top-12 z-50 overflow-hidden rounded-xl border border-border bg-surface p-1.5 shadow-pop">
+        // Phones: span the header instead of the narrow search box (the header's backdrop-filter makes it the containing block).
+        <ul id={listId} role="listbox" className="fixed inset-x-3 top-[4.25rem] z-50 overflow-hidden rounded-xl border border-border sm:absolute sm:inset-x-0 sm:top-12 bg-surface p-1.5 shadow-pop">
           {results.length === 0 && !isFetching && <li className="px-3 py-3 text-sm text-fg-muted">{t('patients.empty')}</li>}
           {results.map((p, i) => (
             <li

@@ -7,7 +7,7 @@ import { useState, type ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Link } from 'react-router';
 import { MoneyInput } from '../../components/common';
-import { RequireFeature } from '../../components/UpgradeNotice';
+import { RequireFeature, UpgradeNotice } from '../../components/UpgradeNotice';
 import { usePackagePlans, usePayers, useServices } from '../../lib/catalog';
 import { errorMessage, toastError } from '../../lib/errors';
 import { useFormat } from '../../lib/format';
@@ -139,7 +139,7 @@ function ClinicSection() {
 
 /** A small reusable "table + add/edit dialog" for catalog entities. */
 function CatalogSection<T extends { id: number; is_active?: boolean }>({
-  title, rows, columns, renderForm, onSave, initial, addLabel,
+  title, rows, columns, renderForm, onSave, initial, addLabel, readOnly = false,
 }: {
   title: string;
   rows: T[] | undefined;
@@ -148,6 +148,8 @@ function CatalogSection<T extends { id: number; is_active?: boolean }>({
   onSave: (value: Record<string, unknown>, existing?: T) => Promise<unknown>;
   initial: (row?: T) => Record<string, unknown>;
   addLabel: string;
+  /** List only: the plan does not allow adding or changing these. */
+  readOnly?: boolean;
 }) {
   const { t } = useTranslation();
   const [editing, setEditing] = useState<{ row?: T; value: Record<string, unknown> } | null>(null);
@@ -156,14 +158,14 @@ function CatalogSection<T extends { id: number; is_active?: boolean }>({
 
   return (
     <Card>
-      <CardHeader title={title} action={<Button size="sm" onClick={() => setEditing({ value: initial() })}><Plus />{addLabel}</Button>} />
+      <CardHeader title={title} action={!readOnly && <Button size="sm" onClick={() => setEditing({ value: initial() })}><Plus />{addLabel}</Button>} />
       <Table>
         <thead><tr>{columns.map((c) => <Th key={c.label} className={c.className}>{c.label}</Th>)}<Th /></tr></thead>
         <tbody>
           {rows?.map((row) => (
             <tr key={row.id} className={row.is_active === false ? 'opacity-55' : ''}>
               {columns.map((c) => <Td key={c.label} className={c.className}>{c.render(row)}</Td>)}
-              <Td className="text-end"><Button size="sm" variant="ghost" onClick={() => setEditing({ row, value: initial(row) })}>{t('common:actions.edit')}</Button></Td>
+              <Td className="text-end">{!readOnly && <Button size="sm" variant="ghost" onClick={() => setEditing({ row, value: initial(row) })}>{t('common:actions.edit')}</Button>}</Td>
             </tr>
           ))}
         </tbody>
@@ -402,11 +404,13 @@ function PayersSection() {
 function ConsentsSection() {
   const { t } = useTranslation();
   const queryClient = useQueryClient();
+  const basic = useSession().isBasic('digital_consent'); // basic: the default consent template only
   const { data } = useQuery({ queryKey: ['consent-templates'], queryFn: async () => (await unwrap(api.GET('/settings/consent-templates'))).data as ConsentTemplate[] });
   return (
     <div className="space-y-3">
-      <Alert tone="info">{t('settings.versionNote')}</Alert>
+      {basic ? <Card><UpgradeNotice feature="digital_consent" /></Card> : <Alert tone="info">{t('settings.versionNote')}</Alert>}
       <CatalogSection<ConsentTemplate>
+        readOnly={basic}
         title={t('settings.consents')}
         addLabel={t('settings.addConsent')}
         rows={data}

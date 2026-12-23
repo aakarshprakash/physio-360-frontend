@@ -36,10 +36,7 @@
                                                     "type": "boolean"
                                                 },
                                                 "closes_at": {
-                                                    "type": [
-                                                        "string",
-                                                        "null"
-                                                    ]
+                                                    "type": "null"
                                                 },
                                                 "immediate": {
                                                     "type": "boolean"
@@ -130,10 +127,7 @@
                                                     "type": "boolean"
                                                 },
                                                 "closes_at": {
-                                                    "type": [
-                                                        "string",
-                                                        "null"
-                                                    ]
+                                                    "type": "null"
                                                 },
                                                 "immediate": {
                                                     "type": "boolean"
@@ -205,10 +199,7 @@
                                                     "type": "boolean"
                                                 },
                                                 "closes_at": {
-                                                    "type": [
-                                                        "string",
-                                                        "null"
-                                                    ]
+                                                    "type": "null"
                                                 },
                                                 "immediate": {
                                                     "type": "boolean"
@@ -318,7 +309,89 @@
                                                     ]
                                                 },
                                                 "clinic": {
-                                                    "$ref": "#/components/schemas/TenantResource"
+                                                    "type": "object",
+                                                    "description": "What the patient app shows; not the clinic's internal settings, plan or messaging setup.",
+                                                    "properties": {
+                                                        "id": {
+                                                            "type": "integer"
+                                                        },
+                                                        "name": {
+                                                            "type": "string"
+                                                        },
+                                                        "slug": {
+                                                            "type": "string"
+                                                        },
+                                                        "email": {
+                                                            "type": [
+                                                                "string",
+                                                                "null"
+                                                            ]
+                                                        },
+                                                        "phone": {
+                                                            "type": [
+                                                                "string",
+                                                                "null"
+                                                            ]
+                                                        },
+                                                        "address": {
+                                                            "type": [
+                                                                "string",
+                                                                "null"
+                                                            ]
+                                                        },
+                                                        "country_code": {
+                                                            "type": "string"
+                                                        },
+                                                        "timezone": {
+                                                            "type": "string"
+                                                        },
+                                                        "locale": {
+                                                            "type": "string"
+                                                        },
+                                                        "logo_url": {
+                                                            "type": [
+                                                                "string",
+                                                                "null"
+                                                            ]
+                                                        },
+                                                        "currency": {
+                                                            "type": "object",
+                                                            "properties": {
+                                                                "code": {
+                                                                    "type": "string"
+                                                                },
+                                                                "symbol": {
+                                                                    "type": "string"
+                                                                },
+                                                                "exponent": {
+                                                                    "type": "integer"
+                                                                }
+                                                            },
+                                                            "required": [
+                                                                "code",
+                                                                "symbol",
+                                                                "exponent"
+                                                            ]
+                                                        },
+                                                        "online_payments_enabled": {
+                                                            "type": "boolean",
+                                                            "description": "Razorpay connected and the plan includes payment links (the API refuses links without it)."
+                                                        }
+                                                    },
+                                                    "required": [
+                                                        "id",
+                                                        "name",
+                                                        "slug",
+                                                        "email",
+                                                        "phone",
+                                                        "address",
+                                                        "country_code",
+                                                        "timezone",
+                                                        "locale",
+                                                        "logo_url",
+                                                        "currency",
+                                                        "online_payments_enabled"
+                                                    ]
                                                 }
                                             },
                                             "required": [
@@ -394,41 +467,7 @@
                                                     }
                                                 },
                                                 "practitioners": {
-                                                    "type": "array",
-                                                    "items": {
-                                                        "type": "object",
-                                                        "properties": {
-                                                            "id": {
-                                                                "type": "integer"
-                                                            },
-                                                            "name": {
-                                                                "type": "string"
-                                                            },
-                                                            "title": {
-                                                                "type": [
-                                                                    "string",
-                                                                    "null"
-                                                                ]
-                                                            },
-                                                            "specialization": {
-                                                                "type": [
-                                                                    "string",
-                                                                    "null"
-                                                                ]
-                                                            },
-                                                            "branch_ids": {
-                                                                "type": "array",
-                                                                "items": {}
-                                                            }
-                                                        },
-                                                        "required": [
-                                                            "id",
-                                                            "name",
-                                                            "title",
-                                                            "specialization",
-                                                            "branch_ids"
-                                                        ]
-                                                    }
+                                                    "type": "string"
                                                 }
                                             },
                                             "required": [
@@ -683,7 +722,7 @@
                 },
                 "responses": {
                     "201": {
-                        "description": "`AppointmentResource`",
+                        "description": "`PortalAppointmentResource`",
                         "content": {
                             "application/json": {
                                 "schema": {
@@ -692,7 +731,7 @@
                                         "data": {
                                             "allOf": [
                                                 {
-                                                    "$ref": "#/components/schemas/AppointmentResource"
+                                                    "$ref": "#/components/schemas/PortalAppointmentResource"
                                                 },
                                                 {
                                                     "type": "object",
@@ -778,7 +817,7 @@
                 },
                 "responses": {
                     "200": {
-                        "description": "`AppointmentResource`",
+                        "description": "`PortalAppointmentResource`",
                         "content": {
                             "application/json": {
                                 "schema": {
@@ -787,7 +826,7 @@
                                         "data": {
                                             "allOf": [
                                                 {
-                                                    "$ref": "#/components/schemas/AppointmentResource"
+                                                    "$ref": "#/components/schemas/PortalAppointmentResource"
                                                 },
                                                 {
                                                     "type": "object",
@@ -1758,6 +1797,7 @@
         "/patient/auth/login": {
             "post": {
                 "operationId": "portalAuth.login",
+                "summary": "Sign in with the email address or mobile number (\"login\"; \"email\" still works) and password.\nWhen several family members share a number, the password picks the account",
                 "tags": [
                     "Patient app \u00b7 Auth",
                     "PortalAuth"
@@ -1773,9 +1813,19 @@
                                         "type": "string",
                                         "maxLength": 64
                                     },
+                                    "login": {
+                                        "type": [
+                                            "string",
+                                            "null"
+                                        ],
+                                        "maxLength": 190
+                                    },
                                     "email": {
-                                        "type": "string",
-                                        "format": "email"
+                                        "type": [
+                                            "string",
+                                            "null"
+                                        ],
+                                        "maxLength": 190
                                     },
                                     "password": {
                                         "type": "string"
@@ -1783,7 +1833,6 @@
                                 },
                                 "required": [
                                     "clinic",
-                                    "email",
                                     "password"
                                 ]
                             }
@@ -1875,6 +1924,224 @@
                             "application/json": {
                                 "schema": {
                                     "type": "object"
+                                }
+                            }
+                        }
+                    },
+                    "429": {
+                        "description": "Too many requests",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "message": {
+                                            "type": "string",
+                                            "description": "Error overview."
+                                        }
+                                    },
+                                    "required": [
+                                        "message"
+                                    ]
+                                }
+                            }
+                        }
+                    },
+                    "422": {
+                        "$ref": "#/components/responses/ValidationException"
+                    }
+                },
+                "security": []
+            }
+        },
+        "/patient/auth/forgot": {
+            "post": {
+                "operationId": "portalAuth.forgot",
+                "summary": "Forgot password: sends a 6-digit code (10 minutes, single use) by email, and by SMS / WhatsApp when the\nclinic has messaging. Always 202, whether or not an account matches",
+                "tags": [
+                    "Patient app \u00b7 Auth",
+                    "PortalAuth"
+                ],
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "type": "object",
+                                "properties": {
+                                    "clinic": {
+                                        "type": "string",
+                                        "maxLength": 64
+                                    },
+                                    "login": {
+                                        "type": "string",
+                                        "maxLength": 190
+                                    }
+                                },
+                                "required": [
+                                    "clinic",
+                                    "login"
+                                ]
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "202": {
+                        "description": "",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "message": {
+                                            "type": "string",
+                                            "const": "If an account matches, a code is on its way. It expires in 10 minutes."
+                                        }
+                                    },
+                                    "required": [
+                                        "message"
+                                    ]
+                                }
+                            }
+                        }
+                    },
+                    "429": {
+                        "description": "Too many requests",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "message": {
+                                            "type": "string",
+                                            "description": "Error overview."
+                                        }
+                                    },
+                                    "required": [
+                                        "message"
+                                    ]
+                                }
+                            }
+                        }
+                    },
+                    "422": {
+                        "$ref": "#/components/responses/ValidationException"
+                    }
+                },
+                "security": []
+            }
+        },
+        "/patient/auth/reset": {
+            "post": {
+                "operationId": "portalAuth.reset",
+                "summary": "Set a new password with the code from forgot(). When the code is right but several accounts share the\nnumber, answers 409 \"choose_account\" (the code stays valid): send again with \"account_id\"",
+                "tags": [
+                    "Patient app \u00b7 Auth",
+                    "PortalAuth"
+                ],
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "type": "object",
+                                "properties": {
+                                    "clinic": {
+                                        "type": "string",
+                                        "maxLength": 64
+                                    },
+                                    "login": {
+                                        "type": "string",
+                                        "maxLength": 190
+                                    },
+                                    "code": {
+                                        "type": "string",
+                                        "pattern": "^[0-9]{6}$"
+                                    },
+                                    "password": {
+                                        "type": "string"
+                                    },
+                                    "account_id": {
+                                        "type": [
+                                            "integer",
+                                            "null"
+                                        ]
+                                    },
+                                    "password_confirmation": {
+                                        "type": "string"
+                                    }
+                                },
+                                "required": [
+                                    "clinic",
+                                    "login",
+                                    "code",
+                                    "password",
+                                    "password_confirmation"
+                                ]
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "200": {
+                        "description": "",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "message": {
+                                            "type": "string",
+                                            "const": "Your password has been changed. You can sign in now."
+                                        }
+                                    },
+                                    "required": [
+                                        "message"
+                                    ]
+                                }
+                            }
+                        }
+                    },
+                    "409": {
+                        "description": "",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "message": {
+                                            "type": "string",
+                                            "const": "More than one account uses this number. Choose whose password to change."
+                                        },
+                                        "code": {
+                                            "type": "string",
+                                            "const": "choose_account"
+                                        },
+                                        "accounts": {
+                                            "type": "array",
+                                            "items": {
+                                                "type": "object",
+                                                "properties": {
+                                                    "id": {
+                                                        "type": "integer"
+                                                    },
+                                                    "first_name": {
+                                                        "type": "string"
+                                                    }
+                                                },
+                                                "required": [
+                                                    "id",
+                                                    "first_name"
+                                                ]
+                                            }
+                                        }
+                                    },
+                                    "required": [
+                                        "message",
+                                        "code",
+                                        "accounts"
+                                    ]
                                 }
                             }
                         }
@@ -2511,10 +2778,128 @@
                 "security": []
             }
         },
+        "/public/clinics/{slug}/invoices/{id}/pdf": {
+            "get": {
+                "operationId": "public.invoices.pdf",
+                "tags": [
+                    "Public",
+                    "PublicBill"
+                ],
+                "parameters": [
+                    {
+                        "name": "slug",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "string"
+                        }
+                    },
+                    {
+                        "name": "id",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "integer"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object"
+                                }
+                            }
+                        }
+                    },
+                    "429": {
+                        "description": "Too many requests",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "message": {
+                                            "type": "string",
+                                            "description": "Error overview."
+                                        }
+                                    },
+                                    "required": [
+                                        "message"
+                                    ]
+                                }
+                            }
+                        }
+                    }
+                },
+                "security": []
+            }
+        },
+        "/public/clinics/{slug}/receipts/{id}/pdf": {
+            "get": {
+                "operationId": "public.receipts.pdf",
+                "tags": [
+                    "Public",
+                    "PublicBill"
+                ],
+                "parameters": [
+                    {
+                        "name": "slug",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "string"
+                        }
+                    },
+                    {
+                        "name": "id",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "integer"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object"
+                                }
+                            }
+                        }
+                    },
+                    "429": {
+                        "description": "Too many requests",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "message": {
+                                            "type": "string",
+                                            "description": "Error overview."
+                                        }
+                                    },
+                                    "required": [
+                                        "message"
+                                    ]
+                                }
+                            }
+                        }
+                    }
+                },
+                "security": []
+            }
+        },
         "/platform/auth/login": {
             "post": {
                 "operationId": "platform.login",
-                "summary": "First step: email and password. Signs nobody in; the answer says whether to ask for a code\n(\"required\") or to show the authenticator app setup first (\"setup\", with the secret and its QR code)",
+                "summary": "First step: email and password. Signs nobody in; the answer is always {\"two_factor\": \"required\"}.\nAn operator without an authenticator app gets a 422 on \"email\": it is set up on the server\n(platform:create-admin / platform:reset-2fa), never through the API",
                 "tags": [
                     "SYSNAC console",
                     "Platform"
@@ -2551,42 +2936,15 @@
                                     "type": "object",
                                     "properties": {
                                         "data": {
-                                            "anyOf": [
-                                                {
-                                                    "type": "object",
-                                                    "properties": {
-                                                        "two_factor": {
-                                                            "type": "string",
-                                                            "const": "setup"
-                                                        },
-                                                        "secret": {
-                                                            "type": [
-                                                                "string",
-                                                                "null"
-                                                            ]
-                                                        },
-                                                        "qr": {
-                                                            "type": "string"
-                                                        }
-                                                    },
-                                                    "required": [
-                                                        "two_factor",
-                                                        "secret",
-                                                        "qr"
-                                                    ]
-                                                },
-                                                {
-                                                    "type": "object",
-                                                    "properties": {
-                                                        "two_factor": {
-                                                            "type": "string",
-                                                            "const": "required"
-                                                        }
-                                                    },
-                                                    "required": [
-                                                        "two_factor"
-                                                    ]
+                                            "type": "object",
+                                            "properties": {
+                                                "two_factor": {
+                                                    "type": "string",
+                                                    "const": "required"
                                                 }
+                                            },
+                                            "required": [
+                                                "two_factor"
                                             ]
                                         }
                                     },
@@ -4469,6 +4827,9 @@
                                                                 },
                                                                 "max_staff": {
                                                                     "type": "null"
+                                                                },
+                                                                "expiring_features": {
+                                                                    "type": "string"
                                                                 }
                                                             },
                                                             "required": [
@@ -4480,7 +4841,8 @@
                                                                 "read_only_from",
                                                                 "days_left",
                                                                 "max_branches",
-                                                                "max_staff"
+                                                                "max_staff",
+                                                                "expiring_features"
                                                             ]
                                                         },
                                                         {
@@ -4526,6 +4888,10 @@
                                                                         "integer",
                                                                         "null"
                                                                     ]
+                                                                },
+                                                                "expiring_features": {
+                                                                    "type": "array",
+                                                                    "items": {}
                                                                 }
                                                             },
                                                             "required": [
@@ -4537,7 +4903,8 @@
                                                                 "read_only_from",
                                                                 "days_left",
                                                                 "max_branches",
-                                                                "max_staff"
+                                                                "max_staff",
+                                                                "expiring_features"
                                                             ]
                                                         },
                                                         {
@@ -4585,6 +4952,9 @@
                                                                         "integer",
                                                                         "null"
                                                                     ]
+                                                                },
+                                                                "expiring_features": {
+                                                                    "type": "string"
                                                                 }
                                                             },
                                                             "required": [
@@ -4596,7 +4966,8 @@
                                                                 "read_only_from",
                                                                 "days_left",
                                                                 "max_branches",
-                                                                "max_staff"
+                                                                "max_staff",
+                                                                "expiring_features"
                                                             ]
                                                         },
                                                         {
@@ -4641,6 +5012,9 @@
                                                                         "integer",
                                                                         "null"
                                                                     ]
+                                                                },
+                                                                "expiring_features": {
+                                                                    "type": "string"
                                                                 }
                                                             },
                                                             "required": [
@@ -4652,7 +5026,8 @@
                                                                 "read_only_from",
                                                                 "days_left",
                                                                 "max_branches",
-                                                                "max_staff"
+                                                                "max_staff",
+                                                                "expiring_features"
                                                             ]
                                                         },
                                                         {
@@ -4697,6 +5072,9 @@
                                                                         "integer",
                                                                         "null"
                                                                     ]
+                                                                },
+                                                                "expiring_features": {
+                                                                    "type": "string"
                                                                 }
                                                             },
                                                             "required": [
@@ -4708,7 +5086,8 @@
                                                                 "read_only_from",
                                                                 "days_left",
                                                                 "max_branches",
-                                                                "max_staff"
+                                                                "max_staff",
+                                                                "expiring_features"
                                                             ]
                                                         }
                                                     ]
@@ -6436,6 +6815,87 @@
                 }
             }
         },
+        "/platform/signup": {
+            "put": {
+                "operationId": "platform.updateSignup",
+                "summary": "Opens or closes \"Start your free trial\" for new clinics. Read it at GET /api/auth/signup",
+                "tags": [
+                    "SYSNAC console",
+                    "Platform"
+                ],
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "type": "object",
+                                "properties": {
+                                    "enabled": {
+                                        "type": "boolean"
+                                    }
+                                },
+                                "required": [
+                                    "enabled"
+                                ]
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "200": {
+                        "description": "",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "data": {
+                                            "type": "object",
+                                            "properties": {
+                                                "enabled": {
+                                                    "type": "boolean"
+                                                }
+                                            },
+                                            "required": [
+                                                "enabled"
+                                            ]
+                                        }
+                                    },
+                                    "required": [
+                                        "data"
+                                    ]
+                                }
+                            }
+                        }
+                    },
+                    "429": {
+                        "description": "Too many requests",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "message": {
+                                            "type": "string",
+                                            "description": "Error overview."
+                                        }
+                                    },
+                                    "required": [
+                                        "message"
+                                    ]
+                                }
+                            }
+                        }
+                    },
+                    "422": {
+                        "$ref": "#/components/responses/ValidationException"
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/AuthenticationException"
+                    }
+                }
+            }
+        },
         "/platform/email": {
             "get": {
                 "operationId": "platformEmail.show",
@@ -7251,6 +7711,172 @@
                                 }
                             }
                         }
+                    },
+                    "422": {
+                        "$ref": "#/components/responses/ValidationException"
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/AuthenticationException"
+                    }
+                }
+            }
+        },
+        "/setup-guide": {
+            "get": {
+                "operationId": "setupGuide.show",
+                "tags": [
+                    "SetupGuide"
+                ],
+                "responses": {
+                    "200": {
+                        "description": "",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "data": {
+                                            "type": "object",
+                                            "properties": {
+                                                "steps": {
+                                                    "type": "array",
+                                                    "items": {}
+                                                },
+                                                "completed": {
+                                                    "type": "integer"
+                                                },
+                                                "total": {
+                                                    "type": "integer"
+                                                },
+                                                "dismissed": {
+                                                    "type": "boolean"
+                                                }
+                                            },
+                                            "required": [
+                                                "steps",
+                                                "completed",
+                                                "total",
+                                                "dismissed"
+                                            ]
+                                        }
+                                    },
+                                    "required": [
+                                        "data"
+                                    ]
+                                }
+                            }
+                        }
+                    },
+                    "429": {
+                        "description": "Too many requests",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "message": {
+                                            "type": "string",
+                                            "description": "Error overview."
+                                        }
+                                    },
+                                    "required": [
+                                        "message"
+                                    ]
+                                }
+                            }
+                        }
+                    },
+                    "403": {
+                        "$ref": "#/components/responses/AuthorizationException"
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/AuthenticationException"
+                    }
+                }
+            },
+            "post": {
+                "operationId": "setupGuide.update",
+                "tags": [
+                    "SetupGuide"
+                ],
+                "requestBody": {
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "type": "object",
+                                "properties": {
+                                    "done": {
+                                        "type": "string"
+                                    },
+                                    "dismissed": {
+                                        "type": "boolean"
+                                    }
+                                }
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "200": {
+                        "description": "",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "data": {
+                                            "type": "object",
+                                            "properties": {
+                                                "steps": {
+                                                    "type": "array",
+                                                    "items": {}
+                                                },
+                                                "completed": {
+                                                    "type": "integer"
+                                                },
+                                                "total": {
+                                                    "type": "integer"
+                                                },
+                                                "dismissed": {
+                                                    "type": "boolean"
+                                                }
+                                            },
+                                            "required": [
+                                                "steps",
+                                                "completed",
+                                                "total",
+                                                "dismissed"
+                                            ]
+                                        }
+                                    },
+                                    "required": [
+                                        "data"
+                                    ]
+                                }
+                            }
+                        }
+                    },
+                    "429": {
+                        "description": "Too many requests",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "message": {
+                                            "type": "string",
+                                            "description": "Error overview."
+                                        }
+                                    },
+                                    "required": [
+                                        "message"
+                                    ]
+                                }
+                            }
+                        }
+                    },
+                    "403": {
+                        "$ref": "#/components/responses/AuthorizationException"
                     },
                     "422": {
                         "$ref": "#/components/responses/ValidationException"
@@ -9162,6 +9788,62 @@
             }
         },
         "/auth/signup": {
+            "get": {
+                "operationId": "auth.signupStatus",
+                "summary": "Whether new clinics can start a free trial, so the app can hide the sign-up form",
+                "tags": [
+                    "Staff \u00b7 Auth",
+                    "Auth"
+                ],
+                "responses": {
+                    "200": {
+                        "description": "",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "data": {
+                                            "type": "object",
+                                            "properties": {
+                                                "enabled": {
+                                                    "type": "boolean"
+                                                }
+                                            },
+                                            "required": [
+                                                "enabled"
+                                            ]
+                                        }
+                                    },
+                                    "required": [
+                                        "data"
+                                    ]
+                                }
+                            }
+                        }
+                    },
+                    "429": {
+                        "description": "Too many requests",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "message": {
+                                            "type": "string",
+                                            "description": "Error overview."
+                                        }
+                                    },
+                                    "required": [
+                                        "message"
+                                    ]
+                                }
+                            }
+                        }
+                    }
+                },
+                "security": []
+            },
             "post": {
                 "operationId": "auth.signup",
                 "summary": "Start a free trial, step one: emails a code to the owner. Send the same form again for a new code.\nThe answer is the same for an address that already has an account. Call GET /sanctum/csrf-cookie first",
@@ -9374,6 +10056,9 @@
                                 }
                             }
                         }
+                    },
+                    "404": {
+                        "$ref": "#/components/responses/ModelNotFoundException"
                     },
                     "422": {
                         "$ref": "#/components/responses/ValidationException"
@@ -11742,10 +12427,23 @@
                                                     "service"
                                                 ]
                                             }
+                                        },
+                                        "meta": {
+                                            "type": "object",
+                                            "properties": {
+                                                "days": {
+                                                    "type": "integer",
+                                                    "const": 60
+                                                }
+                                            },
+                                            "required": [
+                                                "days"
+                                            ]
                                         }
                                     },
                                     "required": [
-                                        "data"
+                                        "data",
+                                        "meta"
                                     ]
                                 }
                             }
@@ -11852,26 +12550,7 @@
                         }
                     },
                     "403": {
-                        "description": "An error",
-                        "content": {
-                            "application/json": {
-                                "schema": {
-                                    "type": "object",
-                                    "properties": {
-                                        "message": {
-                                            "type": "string",
-                                            "description": "Error overview.",
-                                            "examples": [
-                                                ""
-                                            ]
-                                        }
-                                    },
-                                    "required": [
-                                        "message"
-                                    ]
-                                }
-                            }
-                        }
+                        "$ref": "#/components/responses/AuthorizationException"
                     },
                     "429": {
                         "description": "Too many requests",
@@ -11968,6 +12647,142 @@
                     },
                     "403": {
                         "$ref": "#/components/responses/AuthorizationException"
+                    },
+                    "404": {
+                        "$ref": "#/components/responses/ModelNotFoundException"
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/AuthenticationException"
+                    }
+                }
+            }
+        },
+        "/invoices/{invoice}/share": {
+            "post": {
+                "operationId": "billShare.invoice",
+                "tags": [
+                    "Staff \u00b7 Billing",
+                    "BillShare"
+                ],
+                "parameters": [
+                    {
+                        "name": "invoice",
+                        "in": "path",
+                        "required": true,
+                        "description": "The invoice ID",
+                        "schema": {
+                            "type": "integer"
+                        }
+                    }
+                ],
+                "responses": {
+                    "201": {
+                        "description": "`MessageResource`",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "data": {
+                                            "$ref": "#/components/schemas/MessageResource"
+                                        }
+                                    },
+                                    "required": [
+                                        "data"
+                                    ]
+                                }
+                            }
+                        }
+                    },
+                    "403": {
+                        "$ref": "#/components/responses/AuthorizationException"
+                    },
+                    "429": {
+                        "description": "Too many requests",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "message": {
+                                            "type": "string",
+                                            "description": "Error overview."
+                                        }
+                                    },
+                                    "required": [
+                                        "message"
+                                    ]
+                                }
+                            }
+                        }
+                    },
+                    "404": {
+                        "$ref": "#/components/responses/ModelNotFoundException"
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/AuthenticationException"
+                    }
+                }
+            }
+        },
+        "/payments/{payment}/share": {
+            "post": {
+                "operationId": "billShare.receipt",
+                "tags": [
+                    "Staff \u00b7 Billing",
+                    "BillShare"
+                ],
+                "parameters": [
+                    {
+                        "name": "payment",
+                        "in": "path",
+                        "required": true,
+                        "description": "The payment ID",
+                        "schema": {
+                            "type": "integer"
+                        }
+                    }
+                ],
+                "responses": {
+                    "201": {
+                        "description": "`MessageResource`",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "data": {
+                                            "$ref": "#/components/schemas/MessageResource"
+                                        }
+                                    },
+                                    "required": [
+                                        "data"
+                                    ]
+                                }
+                            }
+                        }
+                    },
+                    "403": {
+                        "$ref": "#/components/responses/AuthorizationException"
+                    },
+                    "429": {
+                        "description": "Too many requests",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "message": {
+                                            "type": "string",
+                                            "description": "Error overview."
+                                        }
+                                    },
+                                    "required": [
+                                        "message"
+                                    ]
+                                }
+                            }
+                        }
                     },
                     "404": {
                         "$ref": "#/components/responses/ModelNotFoundException"
@@ -13720,6 +14535,15 @@
                                                                     },
                                                                     "feedback_count": {
                                                                         "type": "integer"
+                                                                    },
+                                                                    "patients": {
+                                                                        "type": "integer"
+                                                                    },
+                                                                    "returning_patients": {
+                                                                        "type": "integer"
+                                                                    },
+                                                                    "packages_sold": {
+                                                                        "type": "integer"
                                                                     }
                                                                 },
                                                                 "required": [
@@ -13733,15 +14557,43 @@
                                                                     "delivered_minutes",
                                                                     "revenue_minor",
                                                                     "avg_rating",
-                                                                    "feedback_count"
+                                                                    "feedback_count",
+                                                                    "patients",
+                                                                    "returning_patients",
+                                                                    "packages_sold"
+                                                                ]
+                                                            }
+                                                        },
+                                                        "by_treatment": {
+                                                            "type": "array",
+                                                            "items": {
+                                                                "type": "object",
+                                                                "properties": {
+                                                                    "label": {
+                                                                        "type": "string"
+                                                                    },
+                                                                    "sessions": {
+                                                                        "type": "integer"
+                                                                    }
+                                                                },
+                                                                "required": [
+                                                                    "label",
+                                                                    "sessions"
                                                                 ]
                                                             }
                                                         }
                                                     },
                                                     "required": [
                                                         "by_service",
-                                                        "by_practitioner"
+                                                        "by_practitioner",
+                                                        "by_treatment"
                                                     ]
+                                                },
+                                                "by_branch": {
+                                                    "type": "array",
+                                                    "items": {
+                                                        "type": "string"
+                                                    }
                                                 },
                                                 "aging": {
                                                     "type": "array",
@@ -13821,6 +14673,7 @@
                                                 "totals",
                                                 "series",
                                                 "breakdown",
+                                                "by_branch",
                                                 "aging"
                                             ]
                                         }
@@ -14636,6 +15489,7 @@
                                             "prescription",
                                             "insurance",
                                             "consent",
+                                            "identity",
                                             "other"
                                         ]
                                     }
@@ -15011,7 +15865,7 @@
             },
             "post": {
                 "operationId": "document.signConsent",
-                "summary": "Sign in clinic on a tablet; the staff member is recorded as witness",
+                "summary": "Sign in clinic on a tablet; the staff member is recorded as witness. The patient signs, so viewing rights suffice",
                 "tags": [
                     "Staff \u00b7 Documents & consent",
                     "Document"
@@ -20626,6 +21480,37 @@
                             }
                         }
                     },
+                    "409": {
+                        "description": "",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "message": {
+                                            "type": "string",
+                                            "const": "A patient with this phone number or email is already registered. Open that record, or register a new patient anyway."
+                                        },
+                                        "code": {
+                                            "type": "string",
+                                            "const": "possible_duplicate"
+                                        },
+                                        "matches": {
+                                            "type": "object",
+                                            "additionalProperties": {
+                                                "type": "string"
+                                            }
+                                        }
+                                    },
+                                    "required": [
+                                        "message",
+                                        "code",
+                                        "matches"
+                                    ]
+                                }
+                            }
+                        }
+                    },
                     "403": {
                         "$ref": "#/components/responses/AuthorizationException"
                     },
@@ -20790,6 +21675,9 @@
                             }
                         }
                     },
+                    "403": {
+                        "$ref": "#/components/responses/AuthorizationException"
+                    },
                     "429": {
                         "description": "Too many requests",
                         "content": {
@@ -20808,9 +21696,6 @@
                                 }
                             }
                         }
-                    },
-                    "403": {
-                        "$ref": "#/components/responses/AuthorizationException"
                     },
                     "404": {
                         "$ref": "#/components/responses/ModelNotFoundException"
@@ -23262,6 +24147,9 @@
                                                                 },
                                                                 "max_staff": {
                                                                     "type": "null"
+                                                                },
+                                                                "expiring_features": {
+                                                                    "type": "string"
                                                                 }
                                                             },
                                                             "required": [
@@ -23273,7 +24161,8 @@
                                                                 "read_only_from",
                                                                 "days_left",
                                                                 "max_branches",
-                                                                "max_staff"
+                                                                "max_staff",
+                                                                "expiring_features"
                                                             ]
                                                         },
                                                         {
@@ -23319,6 +24208,10 @@
                                                                         "integer",
                                                                         "null"
                                                                     ]
+                                                                },
+                                                                "expiring_features": {
+                                                                    "type": "array",
+                                                                    "items": {}
                                                                 }
                                                             },
                                                             "required": [
@@ -23330,7 +24223,8 @@
                                                                 "read_only_from",
                                                                 "days_left",
                                                                 "max_branches",
-                                                                "max_staff"
+                                                                "max_staff",
+                                                                "expiring_features"
                                                             ]
                                                         },
                                                         {
@@ -23378,6 +24272,9 @@
                                                                         "integer",
                                                                         "null"
                                                                     ]
+                                                                },
+                                                                "expiring_features": {
+                                                                    "type": "string"
                                                                 }
                                                             },
                                                             "required": [
@@ -23389,7 +24286,8 @@
                                                                 "read_only_from",
                                                                 "days_left",
                                                                 "max_branches",
-                                                                "max_staff"
+                                                                "max_staff",
+                                                                "expiring_features"
                                                             ]
                                                         },
                                                         {
@@ -23434,6 +24332,9 @@
                                                                         "integer",
                                                                         "null"
                                                                     ]
+                                                                },
+                                                                "expiring_features": {
+                                                                    "type": "string"
                                                                 }
                                                             },
                                                             "required": [
@@ -23445,7 +24346,8 @@
                                                                 "read_only_from",
                                                                 "days_left",
                                                                 "max_branches",
-                                                                "max_staff"
+                                                                "max_staff",
+                                                                "expiring_features"
                                                             ]
                                                         },
                                                         {
@@ -23490,6 +24392,9 @@
                                                                         "integer",
                                                                         "null"
                                                                     ]
+                                                                },
+                                                                "expiring_features": {
+                                                                    "type": "string"
                                                                 }
                                                             },
                                                             "required": [
@@ -23501,7 +24406,8 @@
                                                                 "read_only_from",
                                                                 "days_left",
                                                                 "max_branches",
-                                                                "max_staff"
+                                                                "max_staff",
+                                                                "expiring_features"
                                                             ]
                                                         }
                                                     ]
@@ -24194,6 +25100,7 @@
                                             "null"
                                         ],
                                         "format": "uri",
+                                        "description": "Only back to our own app: the payment page must not redirect clinics to someone else's site.",
                                         "maxLength": 500
                                     }
                                 },
@@ -26211,74 +27118,6 @@
                 }
             }
         },
-        "/settings/package-plans/{plan}": {
-            "put": {
-                "operationId": "settings.updatePackagePlan",
-                "tags": [
-                    "Staff \u00b7 Settings",
-                    "Settings"
-                ],
-                "parameters": [
-                    {
-                        "name": "plan",
-                        "in": "path",
-                        "required": true,
-                        "description": "The plan ID",
-                        "schema": {
-                            "type": "integer"
-                        }
-                    }
-                ],
-                "responses": {
-                    "200": {
-                        "description": "`PackagePlanResource`",
-                        "content": {
-                            "application/json": {
-                                "schema": {
-                                    "type": "object",
-                                    "properties": {
-                                        "data": {
-                                            "$ref": "#/components/schemas/PackagePlanResource"
-                                        }
-                                    },
-                                    "required": [
-                                        "data"
-                                    ]
-                                }
-                            }
-                        }
-                    },
-                    "429": {
-                        "description": "Too many requests",
-                        "content": {
-                            "application/json": {
-                                "schema": {
-                                    "type": "object",
-                                    "properties": {
-                                        "message": {
-                                            "type": "string",
-                                            "description": "Error overview."
-                                        }
-                                    },
-                                    "required": [
-                                        "message"
-                                    ]
-                                }
-                            }
-                        }
-                    },
-                    "403": {
-                        "$ref": "#/components/responses/AuthorizationException"
-                    },
-                    "404": {
-                        "$ref": "#/components/responses/ModelNotFoundException"
-                    },
-                    "401": {
-                        "$ref": "#/components/responses/AuthenticationException"
-                    }
-                }
-            }
-        },
         "/settings/insurance-payers": {
             "get": {
                 "operationId": "settings.payers",
@@ -26378,6 +27217,74 @@
                     },
                     "403": {
                         "$ref": "#/components/responses/AuthorizationException"
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/AuthenticationException"
+                    }
+                }
+            }
+        },
+        "/settings/package-plans/{plan}": {
+            "put": {
+                "operationId": "settings.updatePackagePlan",
+                "tags": [
+                    "Staff \u00b7 Settings",
+                    "Settings"
+                ],
+                "parameters": [
+                    {
+                        "name": "plan",
+                        "in": "path",
+                        "required": true,
+                        "description": "The plan ID",
+                        "schema": {
+                            "type": "integer"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "`PackagePlanResource`",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "data": {
+                                            "$ref": "#/components/schemas/PackagePlanResource"
+                                        }
+                                    },
+                                    "required": [
+                                        "data"
+                                    ]
+                                }
+                            }
+                        }
+                    },
+                    "429": {
+                        "description": "Too many requests",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "message": {
+                                            "type": "string",
+                                            "description": "Error overview."
+                                        }
+                                    },
+                                    "required": [
+                                        "message"
+                                    ]
+                                }
+                            }
+                        }
+                    },
+                    "403": {
+                        "$ref": "#/components/responses/AuthorizationException"
+                    },
+                    "404": {
+                        "$ref": "#/components/responses/ModelNotFoundException"
                     },
                     "401": {
                         "$ref": "#/components/responses/AuthenticationException"
@@ -29893,6 +30800,9 @@
                     "allow_outside_hours": {
                         "type": "boolean"
                     },
+                    "allow_holiday": {
+                        "type": "boolean"
+                    },
                     "recurrence": {
                         "type": [
                             "object",
@@ -30021,12 +30931,20 @@
                             },
                             "mrn": {
                                 "type": "string"
+                            },
+                            "phone": {
+                                "type": [
+                                    "string",
+                                    "null"
+                                ],
+                                "description": "So the schedule can call or message the patient without opening (and audit-logging) the record."
                             }
                         },
                         "required": [
                             "id",
                             "full_name",
-                            "mrn"
+                            "mrn",
+                            "phone"
                         ]
                     },
                     "practitioner": {
@@ -30137,6 +31055,9 @@
                         "type": "array",
                         "items": {}
                     },
+                    "covered_by_package": {
+                        "type": "boolean"
+                    },
                     "created_at": {
                         "type": [
                             "string",
@@ -30165,6 +31086,7 @@
                     "completed_at",
                     "cancelled_at",
                     "allowed_transitions",
+                    "covered_by_package",
                     "created_at"
                 ],
                 "title": "AppointmentResource"
@@ -32952,6 +33874,191 @@
                 ],
                 "title": "PlanExerciseResource"
             },
+            "PortalAppointmentResource": {
+                "type": "object",
+                "properties": {
+                    "id": {
+                        "type": "integer"
+                    },
+                    "status": {
+                        "type": "string",
+                        "enum": [
+                            "scheduled",
+                            "confirmed",
+                            "checked_in",
+                            "in_progress",
+                            "completed",
+                            "cancelled",
+                            "no_show"
+                        ]
+                    },
+                    "type": {
+                        "type": "string",
+                        "enum": [
+                            "clinic",
+                            "home_visit",
+                            "telehealth"
+                        ]
+                    },
+                    "starts_at": {
+                        "type": [
+                            "string",
+                            "null"
+                        ]
+                    },
+                    "ends_at": {
+                        "type": [
+                            "string",
+                            "null"
+                        ]
+                    },
+                    "local_start": {
+                        "type": "string"
+                    },
+                    "local_end": {
+                        "type": "string"
+                    },
+                    "timezone": {
+                        "type": "string"
+                    },
+                    "duration_minutes": {
+                        "type": "integer"
+                    },
+                    "branch_id": {
+                        "type": "integer"
+                    },
+                    "patient": {
+                        "type": "object",
+                        "properties": {
+                            "id": {
+                                "type": "integer"
+                            },
+                            "full_name": {
+                                "type": "string"
+                            },
+                            "mrn": {
+                                "type": "string"
+                            },
+                            "phone": {
+                                "type": [
+                                    "string",
+                                    "null"
+                                ],
+                                "description": "So the schedule can call or message the patient without opening (and audit-logging) the record."
+                            }
+                        },
+                        "required": [
+                            "id",
+                            "full_name",
+                            "mrn",
+                            "phone"
+                        ]
+                    },
+                    "practitioner": {
+                        "type": "object",
+                        "properties": {
+                            "id": {
+                                "type": "integer"
+                            },
+                            "name": {
+                                "type": "string"
+                            },
+                            "color": {
+                                "type": "string"
+                            }
+                        },
+                        "required": [
+                            "id",
+                            "name",
+                            "color"
+                        ]
+                    },
+                    "room": {
+                        "type": [
+                            "object",
+                            "null"
+                        ],
+                        "properties": {
+                            "id": {
+                                "type": "integer"
+                            },
+                            "name": {
+                                "type": "string"
+                            }
+                        },
+                        "required": [
+                            "id",
+                            "name"
+                        ]
+                    },
+                    "service": {
+                        "type": [
+                            "object",
+                            "null"
+                        ],
+                        "properties": {
+                            "id": {
+                                "type": "integer"
+                            },
+                            "name": {
+                                "type": "string"
+                            },
+                            "color": {
+                                "type": [
+                                    "string",
+                                    "null"
+                                ]
+                            }
+                        },
+                        "required": [
+                            "id",
+                            "name",
+                            "color"
+                        ]
+                    },
+                    "checked_in_at": {
+                        "type": [
+                            "string",
+                            "null"
+                        ]
+                    },
+                    "completed_at": {
+                        "type": [
+                            "string",
+                            "null"
+                        ]
+                    },
+                    "cancelled_at": {
+                        "type": [
+                            "string",
+                            "null"
+                        ]
+                    },
+                    "created_at": {
+                        "type": [
+                            "string",
+                            "null"
+                        ]
+                    }
+                },
+                "required": [
+                    "id",
+                    "status",
+                    "type",
+                    "starts_at",
+                    "ends_at",
+                    "local_start",
+                    "local_end",
+                    "timezone",
+                    "duration_minutes",
+                    "branch_id",
+                    "checked_in_at",
+                    "completed_at",
+                    "cancelled_at",
+                    "created_at"
+                ],
+                "title": "PortalAppointmentResource"
+            },
             "PrescriptionResource": {
                 "type": "object",
                 "properties": {
@@ -33634,7 +34741,8 @@
                         ]
                     },
                     "online_payments_enabled": {
-                        "type": "string"
+                        "type": "boolean",
+                        "description": "Razorpay connected and the plan includes payment links (the API refuses links without it)."
                     },
                     "messaging": {
                         "type": "object",

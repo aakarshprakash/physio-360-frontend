@@ -6,7 +6,7 @@ import { createBrowserRouter, Navigate, Outlet, RouterProvider, useLocation } fr
 import { AppShell } from './components/AppShell';
 import { Forbidden } from './components/Forbidden';
 import { LoadFailed } from './components/LoadFailed';
-import { RequireFeature } from './components/UpgradeNotice';
+import { ReadOnlyWithoutFeature, RequireFeature } from './components/UpgradeNotice';
 import { queryClient } from './lib/query';
 import { SessionProvider, useSession, useSessionQuery } from './lib/session';
 import type { Permission } from '@physio/api';
@@ -134,12 +134,12 @@ const router = createBrowserRouter([
       { path: 'staff/:userId', element: <StaffProfilePage /> },
       { path: 'online-bookings', element: <RequirePermission any={['appointments.manage']}><OnlineBookingsPage /></RequirePermission> },
       { path: 'settings', element: <RequirePermission any={['settings.manage']}><SettingsPage /></RequirePermission> },
-      { path: 'audit', element: <RequirePermission any={['audit.view']}><RequireFeature feature="audit_logs"><AuditPage /></RequireFeature></RequirePermission> },
+      { path: 'audit', element: <RequirePermission any={['audit.view']}><ReadOnlyWithoutFeature feature="audit_logs"><AuditPage /></ReadOnlyWithoutFeature></RequirePermission> },
       { path: 'consultations', element: <RequirePermission any={['clinical.view']}><ConsultationsPage /></RequirePermission> },
       { path: 'prescriptions', element: <RequirePermission any={['clinical.view']}><PrescriptionsPage /></RequirePermission> },
-      { path: 'packages', element: <RequirePermission any={['billing.view']}><RequireFeature feature="packages"><PackagesPage /></RequireFeature></RequirePermission> },
+      { path: 'packages', element: <RequirePermission any={['billing.view']}><ReadOnlyWithoutFeature feature="packages"><PackagesPage /></ReadOnlyWithoutFeature></RequirePermission> },
       { path: 'payment-reminders', element: <RequirePermission any={['messages.send']}><RequireFeature feature="messaging"><PaymentRemindersPage /></RequireFeature></RequirePermission> },
-      { path: 'messages', element: <RequirePermission any={['messages.send']}><RequireFeature feature="messaging"><MessagesPage /></RequireFeature></RequirePermission> },
+      { path: 'messages', element: <RequirePermission any={['messages.send']}><ReadOnlyWithoutFeature feature="messaging"><MessagesPage /></ReadOnlyWithoutFeature></RequirePermission> },
       // Self-service for every staff member (HR & Payroll add-on); manager views unlock by permission inside the pages.
       { path: 'attendance', element: <RequireFeature feature="hr_payroll"><AttendancePage /></RequireFeature> },
       { path: 'leave', element: <RequireFeature feature="hr_payroll"><LeavePage /></RequireFeature> },

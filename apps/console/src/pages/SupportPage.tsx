@@ -107,9 +107,11 @@ export function SupportPage() {
           )}
         </Card>
 
-        {selected ? <TicketPanel id={selected} /> : (
-          <Card className="grid place-items-center p-10 text-sm text-fg-muted">Select a ticket to read and reply.</Card>
-        )}
+        <div id="ticket-panel" className="grid min-w-0 grid-cols-1 scroll-mt-4">
+          {selected ? <TicketPanel id={selected} /> : (
+            <Card className="hidden place-items-center p-10 text-sm text-fg-muted lg:grid">Select a ticket to read and reply.</Card>
+          )}
+        </div>
       </div>
     </div>
   );
@@ -117,6 +119,10 @@ export function SupportPage() {
 
 function TicketPanel({ id }: { id: number }) {
   const queryClient = useQueryClient();
+  useEffect(() => {
+    // Below lg the panel sits under the list: bring it into view or the tap looks like it did nothing.
+    if (!window.matchMedia('(min-width: 1024px)').matches) document.getElementById('ticket-panel')?.scrollIntoView({ behavior: 'smooth' });
+  }, [id]);
   const [reply, setReply] = useState('');
   const [nextStatus, setNextStatus] = useState('');
 

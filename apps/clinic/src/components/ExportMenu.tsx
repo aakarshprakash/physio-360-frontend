@@ -12,12 +12,18 @@ const FORMATS = [
   { format: 'csv', icon: Sheet },
 ] as const;
 
-/** Download a report as Excel, PDF or CSV. `path` may already carry a query string. */
-export function ExportMenu({ path, filename, label, feature = 'data_exports' }: { path: string; filename: string; label?: string; feature?: string }) {
+/**
+ * Download a report as Excel, PDF or CSV. `path` may already carry a query string.
+ * `leaving`: the clinic is closing, so its own data must be exportable whatever the plan.
+ */
+export function ExportMenu({ path, filename, label, feature = 'data_exports', leaving = false }: { path: string; filename: string; label?: string; feature?: string; leaving?: boolean }) {
   const { t } = useTranslation();
-  const { hasFeature } = useSession();
+  const { hasFeature, session } = useSession();
   const [busy, setBusy] = useState(false);
-  if (!hasFeature(feature)) return null;
+  // A read-only clinic can still take its patient and invoice data with it (the API's "leaving" rule).
+  // Not read_only_from: every paid or trial term carries that future date.
+  const readOnly = session.subscription.state === 'expired';
+  if (!hasFeature(feature) && !(feature === 'data_exports' && (leaving || readOnly))) return null;
 
   const download = async (format: (typeof FORMATS)[number]['format']) => {
     setBusy(true);

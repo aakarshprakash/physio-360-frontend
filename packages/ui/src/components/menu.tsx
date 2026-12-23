@@ -22,7 +22,7 @@ export function DropdownMenuItem({ className, tone, ...props }: ComponentPropsWi
   return (
     <Menu.Item
       className={cn(
-        'flex cursor-pointer select-none items-center gap-2.5 rounded-lg px-2.5 py-2 text-sm outline-none [&_svg]:size-4 [&_svg]:text-fg-subtle',
+        'flex cursor-pointer select-none items-center gap-2.5 rounded-lg px-2.5 py-2 text-sm outline-none pointer-coarse:py-3 [&_svg]:size-4 [&_svg]:text-fg-subtle',
         'data-[highlighted]:bg-surface-3 data-[disabled]:pointer-events-none data-[disabled]:opacity-50',
         tone === 'danger' && 'text-danger [&_svg]:text-danger',
         className,

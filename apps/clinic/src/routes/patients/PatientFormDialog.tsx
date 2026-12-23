@@ -1,10 +1,11 @@
 import { zodResolver } from '@hookform/resolvers/zod';
-import { api, unwrap, type Patient } from '@physio/api';
-import { Button, Dialog, DialogContent, Field, Input, Select, Textarea, toast } from '@physio/ui';
+import { api, ApiError, unwrap, type Patient } from '@physio/api';
+import { Alert, Button, Dialog, DialogContent, Field, Input, Select, Textarea, toast } from '@physio/ui';
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { useForm } from 'react-hook-form';
-import type { ChangeEvent } from 'react';
+import { useState, type ChangeEvent } from 'react';
 import { useTranslation } from 'react-i18next';
+import { Link } from 'react-router';
 import { z } from 'zod';
 import { FormPage } from '../../components/FormPage';
 import { useStaff } from '../../lib/catalog';
@@ -79,9 +80,11 @@ export function PatientFormDialog({ page, patient, initial, onClose, onSaved }: 
     },
   });
   const { errors } = form.formState;
+  // 409 possible_duplicate: patients who look like the one being registered.
+  const [duplicates, setDuplicates] = useState<{ id: number; name: string; mrn: string }[] | null>(null);
 
   const mutation = useMutation({
-    mutationFn: async (values: Values) => {
+    mutationFn: async ({ values, allowDuplicate = false }: { values: Values; allowDuplicate?: boolean }) => {
       const body = Object.fromEntries(
         Object.entries({
           ...values,
@@ -94,6 +97,7 @@ export function PatientFormDialog({ page, patient, initial, onClose, onSaved }: 
         delete body.medical_history;
         delete body.allergies;
       }
+      if (allowDuplicate) body.allow_duplicate = true;
       return patient
         ? unwrap(api.PUT('/patients/{patient}', { params: { path: { patient: patient.id } }, body: body as never }))
         : unwrap(api.POST('/patients', { body: body as never }));
@@ -105,7 +109,13 @@ export function PatientFormDialog({ page, patient, initial, onClose, onSaved }: 
       toast.success(patient ? t('patients.updated') : t('patients.created'));
       onSaved(saved);
     },
-    onError: (e) => handleFormError(e, form.setError),
+    onError: (e) => {
+      if (e instanceof ApiError && e.status === 409 && e.code === 'possible_duplicate') {
+        setDuplicates((e.body.matches as { id: number; name: string; mrn: string }[] | undefined) ?? []);
+        return;
+      }
+      handleFormError(e, form.setError);
+    },
   });
 
   const req = t('common:errors.required');
@@ -127,7 +137,30 @@ export function PatientFormDialog({ page, patient, initial, onClose, onSaved }: 
     </>
   );
   const body = (
-    <form id="patient-form" noValidate onSubmit={form.handleSubmit((v) => mutation.mutate(v))} className="space-y-6">
+    <form
+      id="patient-form"
+      noValidate
+      onSubmit={form.handleSubmit((values) => {
+        setDuplicates(null);
+        mutation.mutate({ values });
+      })}
+      className="space-y-6"
+    >
+      {duplicates && (
+        <Alert tone="warning" title={t('patients.duplicate.title')}>
+          <ul className="mt-1 space-y-1">
+            {duplicates.map((m) => (
+              <li key={m.id} className="flex flex-wrap items-center justify-between gap-2">
+                <span>{m.name} · {m.mrn}</span>
+                <Link to={`/patients/${m.id}`} className="font-semibold underline">{t('patients.duplicate.open')}</Link>
+              </li>
+            ))}
+          </ul>
+          <Button size="sm" variant="outline" className="mt-3" loading={mutation.isPending} onClick={() => mutation.mutate({ values: form.getValues(), allowDuplicate: true })}>
+            {t('patients.duplicate.createAnyway')}
+          </Button>
+        </Alert>
+      )}
       <fieldset className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
         <legend className="mb-3 text-[13px] font-semibold uppercase tracking-wide text-fg-subtle">{t('patients.sections.personal')}</legend>
         <Field label={t('patients.firstName')} required error={errors.first_name && (errors.first_name.message?.length ? errors.first_name.message : req)}>

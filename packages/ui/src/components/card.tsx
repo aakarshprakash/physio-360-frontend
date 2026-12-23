@@ -2,7 +2,8 @@ import type { HTMLAttributes, ReactNode } from 'react';
 import { cn } from '../utils';
 
 export function Card({ className, ...props }: HTMLAttributes<HTMLDivElement>) {
-  return <div className={cn('rounded-xl border border-border bg-surface shadow-card', className)} {...props} />;
+  // min-w-0: as a grid/flex item, a wide table inside must scroll within the card, not stretch the page on phones.
+  return <div className={cn('min-w-0 rounded-xl border border-border bg-surface shadow-card', className)} {...props} />;
 }
 
 interface CardHeaderProps extends Omit<HTMLAttributes<HTMLDivElement>, 'title'> {

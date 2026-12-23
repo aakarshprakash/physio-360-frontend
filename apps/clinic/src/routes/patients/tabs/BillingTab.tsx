@@ -18,7 +18,6 @@ export function BillingTab({ patient }: { patient: Patient }) {
 
   const { data: packages } = useQuery({
     queryKey: ['patient', patient.id, 'packages'],
-    enabled: hasPackages,
     queryFn: async () => (await unwrap(api.GET('/patients/{patient}/packages', { params: { path: { patient: patient.id } } }))).data as PatientPackage[],
   });
 
@@ -40,7 +39,8 @@ export function BillingTab({ patient }: { patient: Patient }) {
         />
         <InvoiceTable invoices={invoices?.data} loading={isLoading} hidePatient />
       </Card>
-      {hasPackages && <Card>
+      {/* Balances stay readable after a downgrade; without the plan feature the card shows only when there are packages. */}
+      {(hasPackages || !!packages?.length) && <Card>
         <CardHeader title={t('billing.packages')} />
         <CardContent>
           {!packages?.length ? (

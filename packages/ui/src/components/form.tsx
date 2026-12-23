@@ -13,8 +13,9 @@ import {
 } from 'react';
 import { cn } from '../utils';
 
+// Touch screens get 16px text: iOS Safari zooms the page into any focused field smaller than that.
 const fieldBase =
-  'w-full rounded-lg border border-border-strong bg-surface text-sm text-fg placeholder:text-fg-subtle ' +
+  'w-full rounded-lg border border-border-strong bg-surface text-sm pointer-coarse:text-base text-fg placeholder:text-fg-subtle ' +
   'transition-colors focus-visible:border-primary focus-visible:outline-2 focus-visible:outline-offset-0 focus-visible:outline-ring/50 ' +
   'disabled:cursor-not-allowed disabled:bg-surface-2 disabled:opacity-70 aria-invalid:border-danger aria-invalid:outline-danger/40';
 

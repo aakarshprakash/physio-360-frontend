@@ -25,6 +25,9 @@ export function SubscriptionBanner() {
   const s = session.subscription;
   const plan = usePlanName(s);
   const manager = can('settings.manage');
+  const losing = s.expiring_features?.length
+    ? ` ${t('subscription.losingFeatures', { features: s.expiring_features.map((k) => t(`subscription.features.${k}`, { defaultValue: k })).join(', ') })}`
+    : '';
 
   if (s.state === 'none') return null;
 
@@ -34,7 +37,7 @@ export function SubscriptionBanner() {
     return (
       <div className="mb-4 flex flex-wrap items-center gap-x-3 gap-y-2 rounded-xl border border-primary/20 bg-primary-soft px-4 py-2.5 text-sm text-primary-soft-fg">
         <Sparkles className="size-4 shrink-0" />
-        <span className="flex-1">{t('subscription.trialBanner', { count: s.days_left ?? 0, date: f.local(s.ends_on) })}</span>
+        <span className="flex-1">{t('subscription.trialBanner', { count: s.days_left ?? 0, date: f.local(s.ends_on) })}{losing}</span>
         <Button size="sm" asChild><Link to={PLAN_PAGE}>{t('subscription.choosePlan')}</Link></Button>
       </div>
     );
@@ -47,9 +50,10 @@ export function SubscriptionBanner() {
 
   return (
     <Alert tone={s.state === 'expired' ? 'danger' : 'warning'} className="mb-4">
-      {message}{' '}
+      {message}{losing}{' '}
       {manager ? (
-        <Link to={PLAN_PAGE} className="font-semibold underline">{t('subscription.renewNow')}</Link>
+        // A trial is not renewed: the clinic picks its first plan.
+        <Link to={PLAN_PAGE} className="font-semibold underline">{t(s.is_trial ? 'subscription.choosePlan' : 'subscription.renewNow')}</Link>
       ) : (
         <span>{t('subscription.askOwner')}</span>
       )}

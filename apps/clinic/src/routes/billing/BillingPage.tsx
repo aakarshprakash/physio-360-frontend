@@ -202,8 +202,8 @@ function PaymentsList() {
         <label className="text-[13px]">
           <span className="mb-1 block font-medium">{t('reports.range.30')}</span>
           <div className="flex gap-2">
-            <input type="date" aria-label="From" className="h-10 rounded-lg border border-border-strong bg-surface px-3 text-sm" value={from} onChange={(e) => setFrom(e.target.value)} />
-            <input type="date" aria-label="To" className="h-10 rounded-lg border border-border-strong bg-surface px-3 text-sm" value={to} onChange={(e) => setTo(e.target.value)} />
+            <input type="date" aria-label="From" className="h-10 rounded-lg border border-border-strong bg-surface px-3 text-sm pointer-coarse:text-base" value={from} onChange={(e) => setFrom(e.target.value)} />
+            <input type="date" aria-label="To" className="h-10 rounded-lg border border-border-strong bg-surface px-3 text-sm pointer-coarse:text-base" value={to} onChange={(e) => setTo(e.target.value)} />
           </div>
         </label>
         <p className="ms-auto text-sm text-fg-muted">
@@ -261,10 +261,12 @@ function Uninvoiced() {
   const { data, isLoading } = useQuery({
     queryKey: ['uninvoiced'],
     queryFn: async () =>
-      (await unwrap(api.GET('/billing/uninvoiced-appointments')) as unknown as {
+      (await unwrap(api.GET('/billing/uninvoiced-appointments'))) as unknown as {
         data: { id: number; local_start: string; patient: { full_name: string; mrn: string }; practitioner: { name: string }; service: { name: string; price_minor: number } | null }[];
-      }).data,
+        meta?: { days: number };
+      },
   });
+  const visits = data?.data;
 
   const create = useMutation({
     mutationFn: (id: number) => unwrap(api.POST('/appointments/{appointment}/invoice', { params: { path: { appointment: id } } })),
@@ -278,9 +280,10 @@ function Uninvoiced() {
 
   return (
     <Card>
+      {data?.meta && <p className="border-b border-border px-4 py-3 text-sm text-fg-muted">{t('billing.uninvoicedHint', { days: data.meta.days })}</p>}
       {isLoading ? (
         <div className="p-4"><Skeleton className="h-40" /></div>
-      ) : !data?.length ? (
+      ) : !visits?.length ? (
         <EmptyState icon={<ReceiptText />} title={t('billing.allInvoiced')} />
       ) : (
         <Table>
@@ -295,7 +298,7 @@ function Uninvoiced() {
             </tr>
           </thead>
           <tbody>
-            {data.map((a) => (
+            {visits.map((a) => (
               <tr key={a.id}>
                 <Td className="whitespace-nowrap">{f.local(a.local_start, 'EEE d MMM, h:mm a')}</Td>
                 <Td>{a.patient.full_name}<div className="text-xs text-fg-muted">{a.patient.mrn}</div></Td>

@@ -1,7 +1,8 @@
 import { api, unwrap, type Appointment, type AppointmentStatus } from '@physio/api';
 import { Avatar, Button, ConfirmDialog, DetailList, Dialog, Field, PageLoader, SheetContent, Textarea, toast } from '@physio/ui';
+import { todayInZone } from '@physio/core';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
-import { CalendarClock, CalendarPlus, FileText, Home, NotebookPen, ReceiptText, UserRound } from 'lucide-react';
+import { CalendarClock, CalendarPlus, FileText, Home, MessageCircle, NotebookPen, Phone, ReceiptText, UserRound } from 'lucide-react';
 import { useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useNavigate } from 'react-router';
@@ -61,6 +62,10 @@ export function AppointmentDrawer({ appointmentId, onClose, onReschedule, onFoll
   });
 
   const allowed = new Set(appointment?.allowed_transitions ?? []);
+  // Undoing a no-show is a same-day correction; the API enforces it too.
+  if (appointment?.local_start.slice(0, 10) !== todayInZone(f.tz)) allowed.delete('scheduled');
+  // shortcut: needs patient.phone in AppointmentResource; the buttons stay hidden until the API sends it.
+  const phone = (appointment?.patient as { phone?: string | null } | undefined)?.phone;
   const manage = can('appointments.manage');
 
   return (
@@ -69,7 +74,7 @@ export function AppointmentDrawer({ appointmentId, onClose, onReschedule, onFoll
         title={t('appointments.details')}
         description={appointment ? f.local(appointment.local_start, 'EEEE, d MMMM yyyy · h:mm a') : undefined}
         footer={
-          appointment && manage && appointment.allowed_transitions.length > 0 ? (
+          appointment && manage && allowed.size > 0 ? (
             <div className="flex w-full flex-wrap justify-end gap-2">
               {STATUS_ACTIONS.filter((a) => allowed.has(a.to)).map((action) =>
                 action.to === 'cancelled' ? (
@@ -118,6 +123,17 @@ export function AppointmentDrawer({ appointmentId, onClose, onReschedule, onFoll
               </div>
               <StatusBadge status={appointment.status} />
             </div>
+
+            {phone && (
+              <div className="flex gap-2">
+                <Button variant="outline" size="sm" asChild>
+                  <a href={`tel:${phone}`}><Phone />{t('staff.phone')}</a>
+                </Button>
+                <Button variant="outline" size="sm" asChild>
+                  <a href={`https://wa.me/${phone.replace(/\D/g, '')}`} target="_blank" rel="noreferrer"><MessageCircle />WhatsApp</a>
+                </Button>
+              </div>
+            )}
 
             <DetailList
               items={[
@@ -168,7 +184,8 @@ export function AppointmentDrawer({ appointmentId, onClose, onReschedule, onFoll
                   {t('appointments.reschedule')}
                 </Button>
               )}
-              {can('billing.manage') && appointment.status === 'completed' && (
+              {/* A visit paid with a package session has nothing to bill (the API refuses it with covered_by_package). */}
+              {can('billing.manage') && appointment.status === 'completed' && !appointment.covered_by_package && (
                 <Button variant="secondary" loading={invoice.isPending} onClick={() => invoice.mutate()}>
                   <ReceiptText />
                   {t('appointments.actions.invoice')}

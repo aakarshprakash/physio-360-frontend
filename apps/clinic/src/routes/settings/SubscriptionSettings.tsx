@@ -7,13 +7,14 @@ import { useTranslation } from 'react-i18next';
 import { Link, useSearchParams } from 'react-router';
 import { toastError } from '../../lib/errors';
 import { useFormat } from '../../lib/format';
-import { useSession, type Entitlements, type Subscription } from '../../lib/session';
+import { SIGNUP_PLAN_KEY, useSession, type Entitlements, type Subscription } from '../../lib/session';
 
 type Cycle = 'monthly' | 'yearly';
 type Features = Record<string, boolean | string>;
 
 interface Plan {
   id: number;
+  code: string;
   name: string;
   description: string | null;
   price_minor: number;
@@ -100,6 +101,8 @@ type Target = { kind: 'plan'; plan: Plan; cycle: Cycle } | { kind: 'addons' };
 const KEY = ['subscription'] as const;
 const ORDER_TONES = { pending: 'warning', paid: 'success', rejected: 'danger', cancelled: 'neutral' } as const;
 const MB_PER_GB = 1024;
+const RETURN_POLL_MS = 60_000;
+const RETURN_POLL_INTERVAL_MS = 4_000;
 const BYTES_PER_MB = 1_048_576;
 const STORAGE_WARN_PERCENT = 80;
 
@@ -120,12 +123,36 @@ export function SubscriptionSection() {
   const { data, isLoading } = useOverview();
   const [checkout, setCheckout] = useState<Target | null>(null);
   const [cycle, setCycle] = useState<Cycle>('monthly');
+  const [signupPlan, setSignupPlan] = useState(() => {
+    try {
+      return localStorage.getItem(SIGNUP_PLAN_KEY);
+    } catch {
+      return null;
+    }
+  });
+  const forgetSignupPlan = () => {
+    setSignupPlan(null);
+    try {
+      localStorage.removeItem(SIGNUP_PLAN_KEY);
+    } catch {
+      /* storage unavailable */
+    }
+  };
   const overview = data?.data;
   const pending = overview?.orders.find((o) => o.status === 'pending');
   const latest = overview?.orders[0];
 
+  const checkOrder = async (id: number) => (await unwrap(api.POST('/subscription/orders/{order}/refresh', { params: { path: { order: id } } }))) as unknown as { data: Order };
   const refreshOrder = useMutation({
-    mutationFn: async (id: number) => (await unwrap(api.POST('/subscription/orders/{order}/refresh', { params: { path: { order: id } } }))) as unknown as { data: Order },
+    // `wait`: back from the payment page the gateway may take a moment to confirm, so keep asking for up to a minute.
+    mutationFn: async ({ id, wait = false }: { id: number; wait?: boolean }) => {
+      const until = Date.now() + RETURN_POLL_MS;
+      for (;;) {
+        const result = await checkOrder(id);
+        if (!wait || result.data.status !== 'pending' || Date.now() >= until) return result;
+        await new Promise((resolve) => setTimeout(resolve, RETURN_POLL_INTERVAL_MS));
+      }
+    },
     onSuccess: async ({ data: order }) => {
       await queryClient.invalidateQueries({ queryKey: KEY });
       if (order.status === 'paid') {
@@ -143,16 +170,17 @@ export function SubscriptionSection() {
     onError: toastError,
   });
 
-  // Back from the online payment page: settle the order straight away.
+  // Back from the online payment page: always reload the session (a webhook may already have activated the plan),
+  // and settle a still-pending online order.
   const returned = params.get('paid') === '1';
   useEffect(() => {
-    if (returned && pending?.method === 'online') {
-      refreshOrder.mutate(pending.id);
-      params.delete('paid');
-      setParams(params, { replace: true });
-    }
+    if (!returned || !overview) return;
+    params.delete('paid');
+    setParams(params, { replace: true });
+    void refreshSession();
+    if (pending?.method === 'online') refreshOrder.mutate({ id: pending.id, wait: true });
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [returned, pending?.id]);
+  }, [returned, !!overview]);
 
   if (isLoading || !overview) return <Card><CardContent className="py-10 text-center text-sm text-fg-muted">{t('common:loading')}</CardContent></Card>;
 
@@ -161,9 +189,19 @@ export function SubscriptionSection() {
   const paid = !!overview.current && overview.current.price_minor > 0;
   const planLabel = s.is_trial ? t('subscription.trial') : (s.plan_name ?? t('subscription.none'));
   const stateTone = s.state === 'active' ? 'success' : s.state === 'none' ? 'neutral' : s.state === 'expired' ? 'danger' : 'warning';
+  // Picked on the website before signing up; free plans need no checkout.
+  const wantedPlan = signupPlan ? overview.plans.find((p) => p.code === signupPlan && !p.is_free) : undefined;
 
   return (
     <div className="space-y-5">
+      {wantedPlan && !pending && (
+        <Alert tone="info" title={t('subscription.pickedOnWebsite', { plan: wantedPlan.name })}>
+          <div className="mt-2 flex flex-wrap gap-2">
+            <Button size="sm" onClick={() => { setCheckout({ kind: 'plan', plan: wantedPlan, cycle }); forgetSignupPlan(); }}>{t('subscription.choosePlan')}</Button>
+            <Button size="sm" variant="ghost" onClick={forgetSignupPlan}>{t('common:actions.close')}</Button>
+          </div>
+        </Alert>
+      )}
       <Card>
         <CardHeader
           title={t('subscription.title')}
@@ -212,7 +250,7 @@ export function SubscriptionSection() {
               <Button size="sm" asChild><a href={pending.payment_url}><ExternalLink />{t('subscription.completePayment')}</a></Button>
             )}
             {pending.method === 'online' && (
-              <Button size="sm" variant="outline" loading={refreshOrder.isPending} onClick={() => refreshOrder.mutate(pending.id)}><RefreshCw />{t('subscription.checkPayment')}</Button>
+              <Button size="sm" variant="outline" loading={refreshOrder.isPending} onClick={() => refreshOrder.mutate({ id: pending.id })}><RefreshCw />{t('subscription.checkPayment')}</Button>
             )}
             <Button size="sm" variant="ghost" loading={cancel.isPending} onClick={() => cancel.mutate(pending.id)}>{t('subscription.cancelOrder')}</Button>
           </div>

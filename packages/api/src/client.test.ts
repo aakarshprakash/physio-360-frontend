@@ -1,5 +1,5 @@
-import { describe, expect, it } from 'vitest';
-import { ApiError, serializeQuery, toApiError } from './client';
+import { afterEach, describe, expect, it, vi } from 'vitest';
+import { ApiError, openFile, serializeQuery, toApiError } from './client';
 
 describe('api client helpers', () => {
   it('serialises queries the way Laravel expects', () => {
@@ -39,5 +39,33 @@ describe('api client helpers', () => {
     const err = await toApiError(new Response('<html>Bad gateway</html>', { status: 502, statusText: 'Bad Gateway' }));
     expect(err.status).toBe(502);
     expect(err.message).toBe('Bad Gateway');
+  });
+});
+
+describe('openFile', () => {
+  afterEach(() => vi.unstubAllGlobals());
+
+  it('claims the tab before the download starts, as iOS Safari requires, and points it at the file', async () => {
+    const tab = { opener: {}, location: { href: '' }, close: vi.fn() };
+    const open = vi.fn(() => tab);
+    let openedBeforeFetch = false;
+    vi.stubGlobal('open', open);
+    vi.stubGlobal('fetch', vi.fn(async () => { openedBeforeFetch = open.mock.calls.length === 1; return new Response('%PDF'); }));
+    URL.createObjectURL = vi.fn(() => 'blob:pdf');
+
+    await openFile('/invoices/1/pdf');
+
+    expect(openedBeforeFetch).toBe(true);
+    expect(tab.opener).toBeNull();
+    expect(tab.location.href).toBe('blob:pdf');
+  });
+
+  it('closes the claimed tab when the file cannot be fetched', async () => {
+    const tab = { opener: {}, location: { href: '' }, close: vi.fn() };
+    vi.stubGlobal('open', vi.fn(() => tab));
+    vi.stubGlobal('fetch', vi.fn(async () => new Response(JSON.stringify({ message: 'Gone' }), { status: 404 })));
+
+    await expect(openFile('/documents/9/download')).rejects.toBeInstanceOf(ApiError);
+    expect(tab.close).toHaveBeenCalled();
   });
 });

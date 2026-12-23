@@ -19,12 +19,13 @@ export const buttonVariants = cva(
         'danger-ghost': 'text-danger hover:bg-danger-soft',
         link: 'h-auto px-0 text-primary underline-offset-4 hover:underline',
       },
+      // Touch screens get larger hit areas (closer to the 44px guideline) without changing the desktop density.
       size: {
-        sm: 'h-8 px-3 text-[13px]',
+        sm: 'h-8 px-3 text-[13px] pointer-coarse:h-9',
         md: 'h-10 px-4 text-sm',
         lg: 'h-12 px-6 text-base',
-        icon: 'size-9',
-        'icon-sm': 'size-8',
+        icon: 'size-9 pointer-coarse:size-10',
+        'icon-sm': 'size-8 pointer-coarse:size-9',
       },
     },
     defaultVariants: { variant: 'primary', size: 'md' },

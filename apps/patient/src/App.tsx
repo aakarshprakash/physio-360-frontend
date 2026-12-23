@@ -41,7 +41,7 @@ function Shell() {
 
   return (
     <SessionProvider session={session}>
-      <div className="mx-auto min-h-dvh max-w-lg pb-24">
+      <div className="mx-auto min-h-dvh max-w-lg pb-[calc(6rem+env(safe-area-inset-bottom))]">
         <main id="main" className="px-4 pt-4">
           <Suspense fallback={<PageLoader />}>
             <Outlet />

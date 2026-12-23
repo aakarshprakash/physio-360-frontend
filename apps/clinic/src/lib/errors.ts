@@ -3,9 +3,19 @@ import { toast } from '@physio/ui';
 import i18n from 'i18next';
 import type { FieldValues, Path, UseFormSetError } from 'react-hook-form';
 
+let planManager = false;
+/** Set by the session: only people who can change the plan are told to upgrade or renew it under Settings. */
+export function setPlanManager(canManageSettings: boolean): void {
+  planManager = canManageSettings;
+}
+
+// The server's messages for these send people to Settings → Subscription, which only plan managers can open.
+const PLAN_CODES: Record<string, string> = { feature_not_in_plan: 'subscription.locked.staffError', subscription_expired: 'subscription.expiredStaffError' };
+
 /** Human message for any error thrown by the API layer. */
 export function errorMessage(error: unknown): string {
   if (error instanceof ApiError) {
+    if (error.status === 403 && error.code && PLAN_CODES[error.code] && !planManager) return i18n.t(PLAN_CODES[error.code]);
     if (error.status === 403) return error.message && error.message !== 'This action is unauthorized.' ? error.message : i18n.t('common:errors.forbidden');
     if (error.status === 404) return i18n.t('common:errors.notFound');
     if (error.status >= 500) return i18n.t('common:errors.generic');

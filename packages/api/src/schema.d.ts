@@ -290,6 +290,10 @@ export interface paths {
         };
         get?: never;
         put?: never;
+        /**
+         * Sign in with the email address or mobile number ("login"; "email" still works) and password.
+         *     When several family members share a number, the password picks the account
+         */
         post: operations["portalAuth.login"];
         delete?: never;
         options?: never;
@@ -308,6 +312,46 @@ export interface paths {
         put?: never;
         /** Set a password using the one-time link from the clinic, then sign in */
         post: operations["portalAuth.activate"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/patient/auth/forgot": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Forgot password: sends a 6-digit code (10 minutes, single use) by email, and by SMS / WhatsApp when the
+         *     clinic has messaging. Always 202, whether or not an account matches
+         */
+        post: operations["portalAuth.forgot"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/patient/auth/reset": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Set a new password with the code from forgot(). When the code is right but several accounts share the
+         *     number, answers 409 "choose_account" (the code stays valid): send again with "account_id"
+         */
+        post: operations["portalAuth.reset"];
         delete?: never;
         options?: never;
         head?: never;
@@ -398,6 +442,38 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/public/clinics/{slug}/invoices/{id}/pdf": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["public.invoices.pdf"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/public/clinics/{slug}/receipts/{id}/pdf": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["public.receipts.pdf"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/platform/auth/login": {
         parameters: {
             query?: never;
@@ -408,8 +484,9 @@ export interface paths {
         get?: never;
         put?: never;
         /**
-         * First step: email and password. Signs nobody in; the answer says whether to ask for a code
-         *     ("required") or to show the authenticator app setup first ("setup", with the secret and its QR code)
+         * First step: email and password. Signs nobody in; the answer is always {"two_factor": "required"}.
+         *     An operator without an authenticator app gets a 422 on "email": it is set up on the server
+         *     (platform:create-admin / platform:reset-2fa), never through the API
          */
         post: operations["platform.login"];
         delete?: never;
@@ -748,6 +825,23 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/platform/signup": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /** Opens or closes "Start your free trial" for new clinics. Read it at GET /api/auth/signup */
+        put: operations["platform.updateSignup"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/platform/email": {
         parameters: {
             query?: never;
@@ -855,6 +949,22 @@ export interface paths {
         get?: never;
         put?: never;
         post: operations["platformSupport.status"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/setup-guide": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["setupGuide.show"];
+        put?: never;
+        post: operations["setupGuide.update"];
         delete?: never;
         options?: never;
         head?: never;
@@ -1083,7 +1193,8 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        get?: never;
+        /** Whether new clinics can start a free trial, so the app can hide the sign-up form */
+        get: operations["auth.signupStatus"];
         put?: never;
         /**
          * Start a free trial, step one: emails a code to the owner. Send the same form again for a new code.
@@ -1455,6 +1566,38 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/invoices/{invoice}/share": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["billShare.invoice"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/payments/{payment}/share": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["billShare.receipt"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/patients/{patient}/notes": {
         parameters: {
             query?: never;
@@ -1793,7 +1936,7 @@ export interface paths {
         /** Signed consents plus active templates the patient has not yet signed */
         get: operations["document.consents"];
         put?: never;
-        /** Sign in clinic on a tablet; the staff member is recorded as witness */
+        /** Sign in clinic on a tablet; the staff member is recorded as witness. The patient signs, so viewing rights suffice */
         post: operations["document.signConsent"];
         delete?: never;
         options?: never;
@@ -2909,22 +3052,6 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
-    "/settings/package-plans/{plan}": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        put: operations["settings.updatePackagePlan"];
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
     "/settings/insurance-payers": {
         parameters: {
             query?: never;
@@ -2935,6 +3062,22 @@ export interface paths {
         get: operations["settings.payers"];
         put?: never;
         post: operations["settings.storePayer"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/settings/package-plans/{plan}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put: operations["settings.updatePackagePlan"];
+        post?: never;
         delete?: never;
         options?: never;
         head?: never;
@@ -3372,6 +3515,7 @@ export interface components {
             home_visit_address?: string | null;
             notes?: string | null;
             allow_outside_hours?: boolean;
+            allow_holiday?: boolean;
             recurrence?: {
                 weekdays?: number[];
                 interval?: number | null;
@@ -3401,6 +3545,8 @@ export interface components {
                 id: number;
                 full_name: string;
                 mrn: string;
+                /** @description So the schedule can call or message the patient without opening (and audit-logging) the record. */
+                phone: string | null;
             };
             practitioner?: {
                 id: number;
@@ -3425,6 +3571,7 @@ export interface components {
             completed_at: string | null;
             cancelled_at: string | null;
             allowed_transitions: unknown[];
+            covered_by_package: boolean;
             created_at: string | null;
         };
         /**
@@ -4045,6 +4192,46 @@ export interface components {
             done_today?: boolean;
             completed_days?: number;
         };
+        /** PortalAppointmentResource */
+        PortalAppointmentResource: {
+            id: number;
+            /** @enum {string} */
+            status: "scheduled" | "confirmed" | "checked_in" | "in_progress" | "completed" | "cancelled" | "no_show";
+            /** @enum {string} */
+            type: "clinic" | "home_visit" | "telehealth";
+            starts_at: string | null;
+            ends_at: string | null;
+            local_start: string;
+            local_end: string;
+            timezone: string;
+            duration_minutes: number;
+            branch_id: number;
+            patient?: {
+                id: number;
+                full_name: string;
+                mrn: string;
+                /** @description So the schedule can call or message the patient without opening (and audit-logging) the record. */
+                phone: string | null;
+            };
+            practitioner?: {
+                id: number;
+                name: string;
+                color: string;
+            };
+            room?: {
+                id: number;
+                name: string;
+            } | null;
+            service?: {
+                id: number;
+                name: string;
+                color: string | null;
+            } | null;
+            checked_in_at: string | null;
+            completed_at: string | null;
+            cancelled_at: string | null;
+            created_at: string | null;
+        };
         /** PrescriptionResource */
         PrescriptionResource: {
             id: number;
@@ -4202,7 +4389,8 @@ export interface components {
                     include_payment_link: boolean;
                 };
             };
-            online_payments_enabled: string;
+            /** @description Razorpay connected and the plan includes payment links (the API refuses links without it). */
+            online_payments_enabled: boolean;
             messaging: {
                 sms: string;
                 whatsapp: string;
@@ -4365,6 +4553,7 @@ export type PaymentResource = components['schemas']['PaymentResource'];
 export type PayrollRunResource = components['schemas']['PayrollRunResource'];
 export type PayslipResource = components['schemas']['PayslipResource'];
 export type PlanExerciseResource = components['schemas']['PlanExerciseResource'];
+export type PortalAppointmentResource = components['schemas']['PortalAppointmentResource'];
 export type PrescriptionResource = components['schemas']['PrescriptionResource'];
 export type ProgressEntryResource = components['schemas']['ProgressEntryResource'];
 export type RoomResource = components['schemas']['RoomResource'];
@@ -4400,7 +4589,7 @@ export interface operations {
                     "application/json": {
                         data: {
                             closed: boolean;
-                            closes_at: string | null;
+                            closes_at: null;
                             immediate: boolean;
                             /** @constant */
                             grace_days: 30;
@@ -4447,7 +4636,7 @@ export interface operations {
                     "application/json": {
                         data: {
                             closed: boolean;
-                            closes_at: string | null;
+                            closes_at: null;
                             immediate: boolean;
                             /** @constant */
                             grace_days: 30;
@@ -4488,7 +4677,7 @@ export interface operations {
                     "application/json": {
                         data: {
                             closed: boolean;
-                            closes_at: string | null;
+                            closes_at: null;
                             immediate: boolean;
                             /** @constant */
                             grace_days: 30;
@@ -4536,7 +4725,26 @@ export interface operations {
                                 phone: string | null;
                                 preferred_language: string;
                             };
-                            clinic: components["schemas"]["TenantResource"];
+                            /** @description What the patient app shows; not the clinic's internal settings, plan or messaging setup. */
+                            clinic: {
+                                id: number;
+                                name: string;
+                                slug: string;
+                                email: string | null;
+                                phone: string | null;
+                                address: string | null;
+                                country_code: string;
+                                timezone: string;
+                                locale: string;
+                                logo_url: string | null;
+                                currency: {
+                                    code: string;
+                                    symbol: string;
+                                    exponent: number;
+                                };
+                                /** @description Razorpay connected and the plan includes payment links (the API refuses links without it). */
+                                online_payments_enabled: boolean;
+                            };
                         };
                     };
                 };
@@ -4575,13 +4783,7 @@ export interface operations {
                             booking_enabled: boolean;
                             branches: components["schemas"]["BranchResource"][];
                             services: components["schemas"]["ServiceResource"][];
-                            practitioners: {
-                                id: number;
-                                name: string;
-                                title: string | null;
-                                specialization: string | null;
-                                branch_ids: unknown[];
-                            }[];
+                            practitioners: string;
                         };
                     };
                 };
@@ -4700,14 +4902,14 @@ export interface operations {
             };
         };
         responses: {
-            /** @description `AppointmentResource` */
+            /** @description `PortalAppointmentResource` */
             201: {
                 headers: {
                     [name: string]: unknown;
                 };
                 content: {
                     "application/json": {
-                        data: components["schemas"]["AppointmentResource"] & Record<string, never>;
+                        data: components["schemas"]["PortalAppointmentResource"] & Record<string, never>;
                     };
                 };
             };
@@ -4745,14 +4947,14 @@ export interface operations {
             };
         };
         responses: {
-            /** @description `AppointmentResource` */
+            /** @description `PortalAppointmentResource` */
             200: {
                 headers: {
                     [name: string]: unknown;
                 };
                 content: {
                     "application/json": {
-                        data: components["schemas"]["AppointmentResource"] & Record<string, never>;
+                        data: components["schemas"]["PortalAppointmentResource"] & Record<string, never>;
                     };
                 };
             };
@@ -5273,8 +5475,8 @@ export interface operations {
             content: {
                 "application/json": {
                     clinic: string;
-                    /** Format: email */
-                    email: string;
+                    login?: string | null;
+                    email?: string | null;
                     password: string;
                 };
             };
@@ -5327,6 +5529,111 @@ export interface operations {
                 };
                 content: {
                     "application/json": Record<string, never>;
+                };
+            };
+            422: components["responses"]["ValidationException"];
+            /** @description Too many requests */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @description Error overview. */
+                        message: string;
+                    };
+                };
+            };
+        };
+    };
+    "portalAuth.forgot": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    clinic: string;
+                    login: string;
+                };
+            };
+        };
+        responses: {
+            202: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @constant */
+                        message: "If an account matches, a code is on its way. It expires in 10 minutes.";
+                    };
+                };
+            };
+            422: components["responses"]["ValidationException"];
+            /** @description Too many requests */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @description Error overview. */
+                        message: string;
+                    };
+                };
+            };
+        };
+    };
+    "portalAuth.reset": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    clinic: string;
+                    login: string;
+                    code: string;
+                    password: string;
+                    account_id?: number | null;
+                    password_confirmation: string;
+                };
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @constant */
+                        message: "Your password has been changed. You can sign in now.";
+                    };
+                };
+            };
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @constant */
+                        message: "More than one account uses this number. Choose whose password to change.";
+                        /** @constant */
+                        code: "choose_account";
+                        accounts: {
+                            id: number;
+                            first_name: string;
+                        }[];
+                    };
                 };
             };
             422: components["responses"]["ValidationException"];
@@ -5626,6 +5933,74 @@ export interface operations {
             };
         };
     };
+    "public.invoices.pdf": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                slug: string;
+                id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": Record<string, never>;
+                };
+            };
+            /** @description Too many requests */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @description Error overview. */
+                        message: string;
+                    };
+                };
+            };
+        };
+    };
+    "public.receipts.pdf": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                slug: string;
+                id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": Record<string, never>;
+                };
+            };
+            /** @description Too many requests */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @description Error overview. */
+                        message: string;
+                    };
+                };
+            };
+        };
+    };
     "platform.login": {
         parameters: {
             query?: never;
@@ -5650,11 +6025,6 @@ export interface operations {
                 content: {
                     "application/json": {
                         data: {
-                            /** @constant */
-                            two_factor: "setup";
-                            secret: string | null;
-                            qr: string;
-                        } | {
                             /** @constant */
                             two_factor: "required";
                         };
@@ -6412,6 +6782,7 @@ export interface operations {
                                 days_left: null;
                                 max_branches: null;
                                 max_staff: null;
+                                expiring_features: string;
                             } | {
                                 /** @enum {string} */
                                 state: "none" | "active" | "expiring" | "grace" | "expired";
@@ -6424,6 +6795,7 @@ export interface operations {
                                 days_left: number;
                                 max_branches: number | null;
                                 max_staff: number | null;
+                                expiring_features: unknown[];
                             } | {
                                 /** @enum {string} */
                                 state: "none" | "active" | "expiring" | "grace" | "expired";
@@ -6435,6 +6807,7 @@ export interface operations {
                                 days_left: null;
                                 max_branches: number | null;
                                 max_staff: number | null;
+                                expiring_features: string;
                             } | {
                                 /** @enum {string} */
                                 state: "none" | "active" | "expiring" | "grace" | "expired";
@@ -6446,6 +6819,7 @@ export interface operations {
                                 days_left: number;
                                 max_branches: number | null;
                                 max_staff: number | null;
+                                expiring_features: string;
                             } | {
                                 /** @enum {string} */
                                 state: "none" | "active" | "expiring" | "grace" | "expired";
@@ -6457,6 +6831,7 @@ export interface operations {
                                 days_left: null;
                                 max_branches: number | null;
                                 max_staff: number | null;
+                                expiring_features: string;
                             };
                             usage: {
                                 branches: number;
@@ -7033,6 +7408,49 @@ export interface operations {
             };
         };
     };
+    "platform.updateSignup": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    enabled: boolean;
+                };
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: {
+                            enabled: boolean;
+                        };
+                    };
+                };
+            };
+            401: components["responses"]["AuthenticationException"];
+            422: components["responses"]["ValidationException"];
+            /** @description Too many requests */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @description Error overview. */
+                        message: string;
+                    };
+                };
+            };
+        };
+    };
     "platformEmail.show": {
         parameters: {
             query?: never;
@@ -7404,6 +7822,94 @@ export interface operations {
                 };
             };
             401: components["responses"]["AuthenticationException"];
+            422: components["responses"]["ValidationException"];
+            /** @description Too many requests */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @description Error overview. */
+                        message: string;
+                    };
+                };
+            };
+        };
+    };
+    "setupGuide.show": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: {
+                            steps: unknown[];
+                            completed: number;
+                            total: number;
+                            dismissed: boolean;
+                        };
+                    };
+                };
+            };
+            401: components["responses"]["AuthenticationException"];
+            403: components["responses"]["AuthorizationException"];
+            /** @description Too many requests */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @description Error overview. */
+                        message: string;
+                    };
+                };
+            };
+        };
+    };
+    "setupGuide.update": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: {
+            content: {
+                "application/json": {
+                    done?: string;
+                    dismissed?: boolean;
+                };
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: {
+                            steps: unknown[];
+                            completed: number;
+                            total: number;
+                            dismissed: boolean;
+                        };
+                    };
+                };
+            };
+            401: components["responses"]["AuthenticationException"];
+            403: components["responses"]["AuthorizationException"];
             422: components["responses"]["ValidationException"];
             /** @description Too many requests */
             429: {
@@ -8161,6 +8667,41 @@ export interface operations {
             };
         };
     };
+    "auth.signupStatus": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: {
+                            enabled: boolean;
+                        };
+                    };
+                };
+            };
+            /** @description Too many requests */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @description Error overview. */
+                        message: string;
+                    };
+                };
+            };
+        };
+    };
     "auth.signup": {
         parameters: {
             query?: never;
@@ -8254,6 +8795,7 @@ export interface operations {
                     "application/json": Record<string, never>;
                 };
             };
+            404: components["responses"]["ModelNotFoundException"];
             422: components["responses"]["ValidationException"];
             /** @description Too many requests */
             429: {
@@ -9296,6 +9838,10 @@ export interface operations {
                                 price_minor: number;
                             } | null;
                         }[];
+                        meta: {
+                            /** @constant */
+                            days: 60;
+                        };
                     };
                 };
             };
@@ -9346,21 +9892,7 @@ export interface operations {
                 };
             };
             401: components["responses"]["AuthenticationException"];
-            /** @description An error */
-            403: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": {
-                        /**
-                         * @description Error overview.
-                         * @example
-                         */
-                        message: string;
-                    };
-                };
-            };
+            403: components["responses"]["AuthorizationException"];
             404: components["responses"]["ModelNotFoundException"];
             422: components["responses"]["ValidationException"];
             /** @description Too many requests */
@@ -9398,6 +9930,86 @@ export interface operations {
                 };
                 content: {
                     "application/pdf": string;
+                };
+            };
+            401: components["responses"]["AuthenticationException"];
+            403: components["responses"]["AuthorizationException"];
+            404: components["responses"]["ModelNotFoundException"];
+            /** @description Too many requests */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @description Error overview. */
+                        message: string;
+                    };
+                };
+            };
+        };
+    };
+    "billShare.invoice": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description The invoice ID */
+                invoice: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description `MessageResource` */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: components["schemas"]["MessageResource"];
+                    };
+                };
+            };
+            401: components["responses"]["AuthenticationException"];
+            403: components["responses"]["AuthorizationException"];
+            404: components["responses"]["ModelNotFoundException"];
+            /** @description Too many requests */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @description Error overview. */
+                        message: string;
+                    };
+                };
+            };
+        };
+    };
+    "billShare.receipt": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description The payment ID */
+                payment: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description `MessageResource` */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: components["schemas"]["MessageResource"];
+                    };
                 };
             };
             401: components["responses"]["AuthenticationException"];
@@ -10183,8 +10795,16 @@ export interface operations {
                                     revenue_minor: number;
                                     avg_rating: number | null;
                                     feedback_count: number;
+                                    patients: number;
+                                    returning_patients: number;
+                                    packages_sold: number;
+                                }[];
+                                by_treatment: {
+                                    label: string;
+                                    sessions: number;
                                 }[];
                             };
+                            by_branch: string[];
                             aging: [
                                 {
                                     /** @constant */
@@ -10544,7 +11164,7 @@ export interface operations {
                      */
                     file: string;
                     /** @enum {string} */
-                    category: "report" | "imaging" | "referral" | "prescription" | "insurance" | "consent" | "other";
+                    category: "report" | "imaging" | "referral" | "prescription" | "insurance" | "consent" | "identity" | "other";
                 };
             };
         };
@@ -12922,6 +13542,22 @@ export interface operations {
             };
             401: components["responses"]["AuthenticationException"];
             403: components["responses"]["AuthorizationException"];
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @constant */
+                        message: "A patient with this phone number or email is already registered. Open that record, or register a new patient anyway.";
+                        /** @constant */
+                        code: "possible_duplicate";
+                        matches: {
+                            [key: string]: string;
+                        };
+                    };
+                };
+            };
             422: components["responses"]["ValidationException"];
             /** @description Too many requests */
             429: {
@@ -14139,6 +14775,7 @@ export interface operations {
                                 days_left: null;
                                 max_branches: null;
                                 max_staff: null;
+                                expiring_features: string;
                             } | {
                                 /** @enum {string} */
                                 state: "none" | "active" | "expiring" | "grace" | "expired";
@@ -14151,6 +14788,7 @@ export interface operations {
                                 days_left: number;
                                 max_branches: number | null;
                                 max_staff: number | null;
+                                expiring_features: unknown[];
                             } | {
                                 /** @enum {string} */
                                 state: "none" | "active" | "expiring" | "grace" | "expired";
@@ -14162,6 +14800,7 @@ export interface operations {
                                 days_left: null;
                                 max_branches: number | null;
                                 max_staff: number | null;
+                                expiring_features: string;
                             } | {
                                 /** @enum {string} */
                                 state: "none" | "active" | "expiring" | "grace" | "expired";
@@ -14173,6 +14812,7 @@ export interface operations {
                                 days_left: number;
                                 max_branches: number | null;
                                 max_staff: number | null;
+                                expiring_features: string;
                             } | {
                                 /** @enum {string} */
                                 state: "none" | "active" | "expiring" | "grace" | "expired";
@@ -14184,6 +14824,7 @@ export interface operations {
                                 days_left: null;
                                 max_branches: number | null;
                                 max_staff: number | null;
+                                expiring_features: string;
                             };
                             usage: {
                                 branches: number;
@@ -14375,7 +15016,10 @@ export interface operations {
                     method: "manual" | "online";
                     reference?: string | null;
                     note?: string | null;
-                    /** Format: uri */
+                    /**
+                     * Format: uri
+                     * @description Only back to our own app: the payment page must not redirect clinics to someone else's site.
+                     */
                     return_url?: string | null;
                 };
             };
@@ -15364,46 +16008,6 @@ export interface operations {
             };
         };
     };
-    "settings.updatePackagePlan": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                /** @description The plan ID */
-                plan: number;
-            };
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description `PackagePlanResource` */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": {
-                        data: components["schemas"]["PackagePlanResource"];
-                    };
-                };
-            };
-            401: components["responses"]["AuthenticationException"];
-            403: components["responses"]["AuthorizationException"];
-            404: components["responses"]["ModelNotFoundException"];
-            /** @description Too many requests */
-            429: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": {
-                        /** @description Error overview. */
-                        message: string;
-                    };
-                };
-            };
-        };
-    };
     "settings.payers": {
         parameters: {
             query?: never;
@@ -15461,6 +16065,46 @@ export interface operations {
             };
             401: components["responses"]["AuthenticationException"];
             403: components["responses"]["AuthorizationException"];
+            /** @description Too many requests */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @description Error overview. */
+                        message: string;
+                    };
+                };
+            };
+        };
+    };
+    "settings.updatePackagePlan": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description The plan ID */
+                plan: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description `PackagePlanResource` */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: components["schemas"]["PackagePlanResource"];
+                    };
+                };
+            };
+            401: components["responses"]["AuthenticationException"];
+            403: components["responses"]["AuthorizationException"];
+            404: components["responses"]["ModelNotFoundException"];
             /** @description Too many requests */
             429: {
                 headers: {

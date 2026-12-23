@@ -21,7 +21,8 @@ const FILTERS = ['all', 'active', 'expiring', 'exhausted', 'expired'] as const;
 export function PackagesPage() {
   const { t } = useTranslation();
   const f = useFormat();
-  const { can } = useSession();
+  const { can, hasFeature } = useSession();
+  const writable = hasFeature('packages'); // read-only after a downgrade
   const [status, setStatus] = useUrlState('status', 'all');
   const [page, setPage] = useUrlState('page', '1');
   const [text, setText] = useState('');
@@ -41,12 +42,12 @@ export function PackagesPage() {
         description={t('packages.subtitle')}
         actions={
           <>
-            {can('settings.manage') && (
+            {writable && can('settings.manage') && (
               <Button variant="outline" asChild>
                 <Link to="/settings?section=packages"><Settings2 />{t('packages.plans')}</Link>
               </Button>
             )}
-            {can('billing.manage') && (
+            {writable && can('billing.manage') && (
               <Button asChild>
                 <Link to="/billing?new=1"><Plus />{t('packages.sell')}</Link>
               </Button>

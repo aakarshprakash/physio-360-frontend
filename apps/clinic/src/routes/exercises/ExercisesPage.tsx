@@ -7,6 +7,7 @@ import { useTranslation } from 'react-i18next';
 import { handleFormError } from '../../lib/errors';
 import { useDebounced } from '../../lib/hooks';
 import { useSession } from '../../lib/session';
+import { UpgradeNotice } from '../../components/UpgradeNotice';
 
 const REGIONS = ['knee', 'shoulder', 'neck', 'back', 'hip', 'ankle', 'wrist', 'elbow', 'core', 'general'] as const;
 const CATEGORIES = ['strengthening', 'flexibility', 'mobility', 'stability', 'balance', 'posture', 'cardio', 'functional'] as const;
@@ -28,7 +29,9 @@ export function RegionIcon({ region }: { region: string }) {
 
 export function ExercisesPage() {
   const { t } = useTranslation();
-  const { can } = useSession();
+  const { can, isBasic } = useSession();
+  // Basic plan: the built-in library only, no custom exercises or media.
+  const manage = can('exercises.manage') && !isBasic('exercise_library');
   const [text, setText] = useState('');
   const search = useDebounced(text, 250);
   const [region, setRegion] = useState('');
@@ -46,8 +49,9 @@ export function ExercisesPage() {
       <PageHeader
         title={t('exercises.title')}
         description={t('exercises.subtitle')}
-        actions={can('exercises.manage') && <Button onClick={() => setEditing('new')}><Plus />{t('exercises.new')}</Button>}
+        actions={manage && <Button onClick={() => setEditing('new')}><Plus />{t('exercises.new')}</Button>}
       />
+      {can('exercises.manage') && isBasic('exercise_library') && <Card className="mb-4"><UpgradeNotice feature="exercise_library" /></Card>}
       <div className="mb-4 flex flex-wrap gap-3">
         <SearchInput className="min-w-60 flex-1" placeholder={t('exercises.name')} aria-label={t('common:actions.search')} value={text} onChange={(e) => setText(e.target.value)} />
         <Select aria-label={t('exercises.region')} className="w-44" value={region} onChange={(e) => setRegion(e.target.value)}>
@@ -92,7 +96,7 @@ export function ExercisesPage() {
                       <Video className="size-3.5" /> Video
                     </a>
                   )}
-                  {can('exercises.manage') && <Button size="sm" variant="ghost" onClick={() => setEditing(ex)}>{t('common:actions.edit')}</Button>}
+                  {manage && <Button size="sm" variant="ghost" onClick={() => setEditing(ex)}>{t('common:actions.edit')}</Button>}
                 </span>
               </div>
             </article>

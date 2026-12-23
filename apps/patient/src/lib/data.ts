@@ -24,9 +24,14 @@ export function useMyConsents() {
   });
 }
 
-export function useMyInvoices() {
+const POLL_MS = 3000;
+const POLL_TRIES = 10;
+
+/** `poll`: a payment just came back from the gateway; refetch for ~30s while its webhook lands. */
+export function useMyInvoices(poll = false) {
   return useQuery({
     queryKey: ['my', 'invoices'],
     queryFn: async () => (await unwrap(api.GET('/patient/invoices')) as unknown as { data: Invoice[] }).data,
+    refetchInterval: (q) => (poll && q.state.dataUpdateCount <= POLL_TRIES ? POLL_MS : false),
   });
 }

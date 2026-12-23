@@ -6,7 +6,8 @@ import { useTranslation } from 'react-i18next';
 
 export interface PatientSession {
   patient: { id: number; mrn: string; first_name: string; full_name: string; email: string | null; phone: string | null; preferred_language: string };
-  clinic: Tenant;
+  /** The portal subset of the clinic (PortalController::PORTAL_CLINIC_FIELDS), not its staff settings. */
+  clinic: Pick<Tenant, 'id' | 'name' | 'slug' | 'email' | 'phone' | 'address' | 'country_code' | 'timezone' | 'locale' | 'logo_url' | 'currency' | 'online_payments_enabled'>;
 }
 
 export const sessionKey = ['patient-session'] as const;

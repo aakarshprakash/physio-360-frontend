@@ -43,7 +43,7 @@ export function SignupCodeStep({ onResend, onBack }: { onResend: () => Promise<v
     <form onSubmit={verify} className="space-y-4" noValidate>
       {error && <Alert tone="danger">{error}</Alert>}
       <Field label={t('signup.code')} required>
-        <Input autoFocus dir="ltr" inputMode="numeric" autoComplete="one-time-code" maxLength={6} className="text-center text-lg tracking-[0.4em]" value={code} onChange={(e) => setCode(e.target.value.replace(/\D/g, ''))} />
+        <Input autoFocus dir="ltr" inputMode="numeric" autoComplete="one-time-code" maxLength={6} className="text-center text-lg tracking-[0.4em] pointer-coarse:text-lg" value={code} onChange={(e) => setCode(e.target.value.replace(/\D/g, ''))} />
       </Field>
       <Button type="submit" size="lg" className="w-full" loading={busy === 'verify'} disabled={code.length !== 6 || busy === 'resend'}>{t('signup.verify')}</Button>
       <p className="text-sm text-fg-muted">{t('signup.codeHelp')}</p>

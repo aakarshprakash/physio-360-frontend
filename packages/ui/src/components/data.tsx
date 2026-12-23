@@ -7,7 +7,7 @@ import { Button } from './button';
 
 export function Table({ className, ...props }: HTMLAttributes<HTMLTableElement>) {
   return (
-    <div className="scrollbar-thin w-full overflow-x-auto">
+    <div className="scrollbar-thin scroll-shadow-x w-full overflow-x-auto">
       <table className={cn('w-full border-collapse text-sm', className)} {...props} />
     </div>
   );
@@ -118,7 +118,7 @@ export const SearchInput = forwardRef<HTMLInputElement, InputHTMLAttributes<HTML
     <input
       ref={ref}
       type="search"
-      className="h-10 w-full rounded-lg border border-border bg-surface ps-9 pe-3 text-sm placeholder:text-fg-subtle focus-visible:border-primary focus-visible:outline-2 focus-visible:outline-offset-0 focus-visible:outline-ring/50"
+      className="h-10 w-full rounded-lg border border-border bg-surface ps-9 pe-3 text-sm pointer-coarse:text-base placeholder:text-fg-subtle focus-visible:border-primary focus-visible:outline-2 focus-visible:outline-offset-0 focus-visible:outline-ring/50"
       {...props}
     />
   </div>
@@ -200,7 +200,7 @@ export function Segmented<T extends string>({ value, onChange, options, label }:
           aria-checked={value === o.value}
           onClick={() => onChange(o.value)}
           className={cn(
-            'cursor-pointer rounded-md px-3 py-1.5 text-[13px] font-medium transition-colors',
+            'cursor-pointer rounded-md px-3 py-1.5 text-[13px] font-medium transition-colors pointer-coarse:py-2',
             value === o.value ? 'bg-surface text-fg shadow-sm' : 'text-fg-muted hover:text-fg',
           )}
         >

@@ -1,4 +1,4 @@
-import { Button, ErrorState } from '@physio/ui';
+import { Button, Card, ErrorState } from '@physio/ui';
 import type { ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Link } from 'react-router';
@@ -30,4 +30,19 @@ export function UpgradeNotice({ feature }: { feature: string }) {
 export function RequireFeature({ feature, children }: { feature: string; children: ReactNode }) {
   const { hasFeature } = useSession();
   return hasFeature(feature) ? <>{children}</> : <UpgradeNotice feature={feature} />;
+}
+
+/** The page stays readable after a downgrade (the API still serves its GETs); the notice explains why changes are off. */
+export function ReadOnlyWithoutFeature({ feature, children }: { feature: string; children: ReactNode }) {
+  const { hasFeature } = useSession();
+  return (
+    <>
+      {!hasFeature(feature) && (
+        <Card className="mb-5">
+          <UpgradeNotice feature={feature} />
+        </Card>
+      )}
+      {children}
+    </>
+  );
 }

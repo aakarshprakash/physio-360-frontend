@@ -49,8 +49,10 @@ interface LogResponse extends Paginated<Message> {
 
 export function MessagesPage() {
   const { t } = useTranslation();
-  const [tab, setTab] = useUrlState('tab', 'log');
+  const [urlTab, setTab] = useUrlState('tab', 'log');
   const [composing, setComposing] = useState(false);
+  const writable = useSession().hasFeature('messaging'); // without it only the log stays readable
+  const tab = writable ? urlTab : 'log';
 
   return (
     <div>
@@ -58,16 +60,18 @@ export function MessagesPage() {
         title={t('messages.title')}
         description={t('messages.subtitle')}
         actions={
-          <Button onClick={() => setComposing(true)}>
-            <Send className="rtl:-scale-x-100" />
-            {t('messages.compose')}
-          </Button>
+          writable && (
+            <Button onClick={() => setComposing(true)}>
+              <Send className="rtl:-scale-x-100" />
+              {t('messages.compose')}
+            </Button>
+          )
         }
       />
       <Tabs value={tab} onValueChange={setTab}>
         <TabsList aria-label={t('messages.title')}>
           <TabsTrigger value="log">{t('messages.log')}</TabsTrigger>
-          <TabsTrigger value="templates">{t('messages.templates')}</TabsTrigger>
+          {writable && <TabsTrigger value="templates">{t('messages.templates')}</TabsTrigger>}
         </TabsList>
         <div className="pt-5">
           <TabsContent value="log">{tab === 'log' && <MessageLog />}</TabsContent>

@@ -3,6 +3,7 @@ import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { createContext, useCallback, useContext, useEffect, useMemo, useState, type ReactNode } from 'react';
 import i18n from 'i18next';
 import { isLanguage } from '@physio/core';
+import { setPlanManager } from './errors';
 
 export interface Subscription {
   state: 'none' | 'active' | 'expiring' | 'grace' | 'expired';
@@ -14,6 +15,8 @@ export interface Subscription {
   max_branches: number | null;
   max_staff: number | null;
   is_free?: boolean;
+  /** Plan features the clinic loses when the current plan or trial ends (feature keys). */
+  expiring_features?: string[];
   /** Only from the subscription overview; counting it on every page load would be wasted work. */
   usage?: { branches: number; staff: number; patients?: number; appointments_per_month?: number; storage_bytes?: number };
 }
@@ -47,6 +50,8 @@ interface SessionContextValue {
   canAny: (...permissions: Permission[]) => boolean;
   /** Whether the plan includes a feature (true when the server sent no entitlements). */
   hasFeature: (feature: string) => boolean;
+  /** The plan has less than the 'full' level of a feature (built-in content only, no custom templates or items). */
+  isBasic: (feature: string) => boolean;
   branchId: number | null;
   setBranchId: (id: number | null) => void;
   signOut: () => Promise<void>;
@@ -70,6 +75,8 @@ export function useSessionQuery() {
 }
 
 const BRANCH_KEY = 'physio360.branch';
+/** Plan code from the website's pricing page (signup?plan=<code>), offered on the subscription page after setup. */
+export const SIGNUP_PLAN_KEY = 'physio360.signupPlan';
 
 export function SessionProvider({ session, children }: { session: Session; children: ReactNode }) {
   const queryClient = useQueryClient();
@@ -109,6 +116,8 @@ export function SessionProvider({ session, children }: { session: Session; child
     }
   }, []);
 
+  useEffect(() => setPlanManager(session.permissions.includes('settings.manage')), [session.permissions]);
+
   const value = useMemo<SessionContextValue>(() => {
     const perms = new Set(session.permissions);
     return {
@@ -118,6 +127,11 @@ export function SessionProvider({ session, children }: { session: Session; child
       hasFeature: (feature) => {
         const value = session.entitlements?.features[feature];
         return session.entitlements === undefined || (value !== undefined && value !== false && value !== 'none');
+      },
+      // Below "full" ("basic", or "none"/false on a plan without it): the API refuses custom content (feature:x,full).
+      isBasic: (feature) => {
+        const value = session.entitlements?.features[feature];
+        return value !== undefined && value !== 'full';
       },
       branchId,
       setBranchId,

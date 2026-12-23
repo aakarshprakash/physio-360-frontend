@@ -12,15 +12,16 @@ export function AuthLayout({ title, subtitle, wide, children }: { title: string;
   useLightTheme();
   return (
     <div className="grid min-h-dvh bg-surface lg:grid-cols-[minmax(0,1fr)_minmax(0,1.05fr)]">
-      <main className="px-6 py-6 sm:px-12">
-        <div className={`mx-auto flex min-h-[calc(100dvh-3rem)] w-full flex-col ${wide ? 'max-w-[30rem]' : 'max-w-[25rem]'}`}>
+      {/* The column fills the grid row (min-h-dvh) via flex, not a calc()'d min-height: that left a sliver of page scroll on iPhone. */}
+      <main className="flex flex-col px-6 py-6 sm:px-12">
+        <div className={`mx-auto flex w-full flex-1 flex-col ${wide ? 'max-w-[30rem]' : 'max-w-[25rem]'}`}>
           <header className="flex items-center justify-between">
             <Logo className="h-11" />
             <div className="flex items-center gap-1">
               <LanguageMenu persist={false} />
             </div>
           </header>
-          <div className="flex flex-1 flex-col justify-center py-12">
+          <div className="flex flex-1 flex-col justify-center py-8 sm:py-12">
             <h1 className="text-[1.75rem] font-semibold leading-tight tracking-tight text-fg">{title}</h1>
             {subtitle && <p className="mt-2 text-[15px] leading-relaxed text-fg-muted">{subtitle}</p>}
             <div className="mt-8">{children}</div>

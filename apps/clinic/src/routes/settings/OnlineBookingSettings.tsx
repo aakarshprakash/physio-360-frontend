@@ -4,6 +4,7 @@ import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { Code2, Copy, Download, ExternalLink, Link2, MessageCircle, QrCode } from 'lucide-react';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
+import { Link } from 'react-router';
 import { toastError } from '../../lib/errors';
 import { useSession } from '../../lib/session';
 
@@ -98,6 +99,10 @@ export function OnlineBookingSection() {
       <Card>
         <CardHeader title={t('onlineBooking.settings.title')} description={t('onlineBooking.settings.subtitle')} />
         <CardContent className="space-y-4">
+          <p className="text-sm text-fg-muted">
+            {t('settings.holidaysBlockBooking')}{' '}
+            <Link to="/settings?section=hr" className="font-semibold text-primary hover:underline">{t('settings.manageHolidays')}</Link>
+          </p>
           <div className="flex items-center justify-between gap-3 rounded-lg border border-border p-3">
             <Label htmlFor="ob-enabled">{t('onlineBooking.settings.enabled')}</Label>
             <Switch id="ob-enabled" checked={v.enabled} onCheckedChange={(x) => setDraft({ ...v, enabled: x })} />

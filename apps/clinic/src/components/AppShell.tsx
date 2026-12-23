@@ -31,6 +31,7 @@ import {
   Languages,
   LayoutDashboard,
   LifeBuoy,
+  Lock,
   LogOut,
   Menu,
   MessageSquareText,
@@ -61,8 +62,10 @@ interface NavItem {
   label: string;
   icon: ComponentType<{ className?: string }>;
   permissions?: Permission[];
-  /** Plan feature the page needs; hidden when the clinic's plan lacks it. */
+  /** Plan feature the page needs; without it the item is hidden, or shown locked to plan managers. */
   feature?: string;
+  /** Still listed without the feature: the page opens read-only (e.g. after a downgrade). */
+  readOnlyWithoutFeature?: boolean;
   end?: boolean;
   /** Small count pill (e.g. requests waiting). */
   badge?: number;
@@ -95,7 +98,7 @@ function isActive(item: NavItem, pathname: string, search: URLSearchParams): boo
 
 export function AppShell({ children }: { children: ReactNode }) {
   const { t } = useTranslation();
-  const { canAny, hasFeature, session } = useSession();
+  const { can, canAny, hasFeature, session } = useSession();
   const [mobileOpen, setMobileOpen] = useState(false);
   const [collapsed, setCollapsed] = useState<string[]>(readCollapsed);
   const location = useLocation();
@@ -135,7 +138,7 @@ export function AppShell({ children }: { children: ReactNode }) {
       label: t('nav.groups.finance'),
       items: [
         { to: '/billing', label: t('nav.billing'), icon: ReceiptText, permissions: ['billing.view'] },
-        { to: '/packages', label: t('nav.packages'), icon: Package, permissions: ['billing.view'], feature: 'packages' },
+        { to: '/packages', label: t('nav.packages'), icon: Package, permissions: ['billing.view'], feature: 'packages', readOnlyWithoutFeature: true },
         { to: '/payment-reminders', label: t('nav.paymentReminders'), icon: BellRing, permissions: ['messages.send'], feature: 'messaging' },
         { to: '/reports', label: t('nav.reports'), icon: BarChart3, permissions: ['reports.view'] },
       ],
@@ -143,7 +146,7 @@ export function AppShell({ children }: { children: ReactNode }) {
     {
       key: 'communication',
       label: t('nav.groups.communication'),
-      items: [{ to: '/messages', label: t('nav.messages'), icon: MessageSquareText, permissions: ['messages.send'], feature: 'messaging' }],
+      items: [{ to: '/messages', label: t('nav.messages'), icon: MessageSquareText, permissions: ['messages.send'], feature: 'messaging', readOnlyWithoutFeature: true }],
     },
     {
       key: 'team',
@@ -161,13 +164,15 @@ export function AppShell({ children }: { children: ReactNode }) {
       items: [
         { to: '/settings?section=branches', label: t('nav.branches'), icon: Building2, permissions: ['settings.manage'] },
         { to: '/settings', label: t('nav.settings'), icon: Settings, permissions: ['settings.manage'] },
-        { to: '/audit', label: t('nav.audit'), icon: ScrollText, permissions: ['audit.view'], feature: 'audit_logs' },
+        { to: '/audit', label: t('nav.audit'), icon: ScrollText, permissions: ['audit.view'], feature: 'audit_logs', readOnlyWithoutFeature: true },
       ],
     },
   ];
 
+  const planManager = can('settings.manage');
+  const isLocked = (i: NavItem) => !!i.feature && !hasFeature(i.feature) && !i.readOnlyWithoutFeature;
   const visibleGroups = groups
-    .map((g) => ({ ...g, items: g.items.filter((i) => (!i.permissions || canAny(...i.permissions)) && (!i.feature || hasFeature(i.feature))) }))
+    .map((g) => ({ ...g, items: g.items.filter((i) => (!i.permissions || canAny(...i.permissions)) && (!isLocked(i) || planManager)) }))
     .filter((g) => g.items.length > 0);
 
   // "Settings" must not light up while its Branches section is open.
@@ -221,19 +226,23 @@ export function AppShell({ children }: { children: ReactNode }) {
               <ul id={listId} hidden={!open} className="space-y-0.5">
                 {group.items.map((item) => {
                   const active = item.to === activeTo;
+                  const locked = isLocked(item);
                   return (
                     <li key={item.to}>
                       <Link
-                        to={item.to}
+                        to={locked ? '/settings?section=subscription' : item.to}
                         aria-current={active ? 'page' : undefined}
+                        title={locked ? t('subscription.locked.title') : undefined}
                         className={cn(
                           'flex items-center gap-3 rounded-lg px-3 py-2 text-sm font-medium transition-colors',
                           active ? 'bg-sidebar-active text-white shadow-sm' : 'text-sidebar-fg hover:bg-sidebar-hover hover:text-white',
+                          locked && 'opacity-70',
                         )}
                       >
                         <item.icon className="size-[18px] shrink-0" />
                         <span className="line-clamp-2 flex-1 leading-snug">{item.label}</span>
-                        {!!item.badge && <span className="rounded-full bg-sky px-1.5 py-0.5 text-[11px] font-bold leading-none text-[#0a2540] tabular">{item.badge}</span>}
+                        {locked && <Lock className="size-3.5 shrink-0" aria-label={t('subscription.locked.title')} />}
+                        {!locked && !!item.badge && <span className="rounded-full bg-sky px-1.5 py-0.5 text-[11px] font-bold leading-none text-[#0a2540] tabular">{item.badge}</span>}
                       </Link>
                     </li>
                   );
@@ -248,11 +257,13 @@ export function AppShell({ children }: { children: ReactNode }) {
           <LifeBuoy className="size-[18px] shrink-0" />
           <span className="truncate">{t('nav.support')}</span>
         </Link>
-        <a href={portalUrl} target="_blank" rel="noopener" className={footerLink}>
-          <UserRound className="size-[18px] shrink-0" />
-          <span className="flex-1 truncate">{t('nav.patientPortal')}</span>
-          <ExternalLink className="size-3.5 shrink-0 opacity-60" />
-        </a>
+        {hasFeature('patient_portal') && (
+          <a href={portalUrl} target="_blank" rel="noopener" className={footerLink}>
+            <UserRound className="size-[18px] shrink-0" />
+            <span className="flex-1 truncate">{t('nav.patientPortal')}</span>
+            <ExternalLink className="size-3.5 shrink-0 opacity-60" />
+          </a>
+        )}
         <p className="px-3 pt-2 text-[11px] text-sidebar-muted">{t('auth.tagline')} · Physio360 by SYSNAC</p>
       </div>
     </nav>

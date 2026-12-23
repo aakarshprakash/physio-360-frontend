@@ -15,7 +15,7 @@ export function CloseClinic() {
   const { t } = useTranslation();
   const f = useFormat();
   const queryClient = useQueryClient();
-  const { session, signOut, hasFeature } = useSession();
+  const { session, signOut } = useSession();
   const isOwner = session.user.roles?.includes('owner') ?? false;
   const [password, setPassword] = useState('');
   const [name, setName] = useState('');
@@ -47,7 +47,7 @@ export function CloseClinic() {
 
   if (!isOwner || !data) return null;
   const { closes_at: closesAt, immediate, grace_days: days } = data.data;
-  const exportNote = t(hasFeature('data_exports') ? 'settings.closure.exportFirst' : 'settings.closure.exportNeedsPlan');
+  const exportNote = t('settings.closure.exportFirst'); // exports are offered while closing, whatever the plan
 
   return (
     <Card>
@@ -56,7 +56,11 @@ export function CloseClinic() {
         {closesAt ? (
           <>
             <Alert tone="danger" title={t('settings.closure.scheduledTitle')}>{t('settings.closure.scheduled', { date: f.instant(closesAt, 'd MMM yyyy') })} {exportNote}</Alert>
-            <Button variant="outline" loading={keep.isPending} onClick={() => keep.mutate()}>{t('settings.closure.keep')}</Button>
+            <div className="flex flex-wrap gap-2">
+              <ExportMenu leaving path="/exports/patients" filename="patients" label={t('reports.exportPatients')} />
+              <ExportMenu leaving path="/exports/invoices" filename="invoices" label={t('reports.exportInvoices')} />
+              <Button variant="outline" loading={keep.isPending} onClick={() => keep.mutate()}>{t('settings.closure.keep')}</Button>
+            </div>
           </>
         ) : (
           <>
@@ -64,8 +68,8 @@ export function CloseClinic() {
             <p className="text-sm text-fg-muted">{exportNote}</p>
             <p className="text-sm font-medium">{immediate ? t('settings.closure.immediate') : t('settings.closure.grace', { days })}</p>
             <div className="flex flex-wrap gap-2">
-              <ExportMenu path="/exports/patients" filename="patients" label={t('reports.exportPatients')} />
-              <ExportMenu path="/exports/invoices" filename="invoices" label={t('reports.exportInvoices')} />
+              <ExportMenu leaving path="/exports/patients" filename="patients" label={t('reports.exportPatients')} />
+              <ExportMenu leaving path="/exports/invoices" filename="invoices" label={t('reports.exportInvoices')} />
               <ConfirmDialog
                 tone="danger"
                 title={t('settings.closure.confirmTitle')}

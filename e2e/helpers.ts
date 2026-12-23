@@ -39,12 +39,13 @@ export async function consolePassword(page: Page) {
   await page.getByRole('button', { name: 'Sign in' }).click();
 }
 
-/** Signs in as an operator whose authenticator app was just reset, so each test sets one up. Returns its key. */
+/** Signs in as an operator whose authenticator key was just reset. The console never shows the key (C-M2), so read it from the CLI. Returns it. */
 export async function signInConsole(page: Page): Promise<string> {
-  execSync('php artisan platform:reset-2fa admin@sysnac.test', { cwd: '../physio-360-backend', env: { ...process.env, ...backendEnv } });
+  const out = execSync('php artisan platform:reset-2fa admin@sysnac.test', { cwd: '../physio-360-backend', env: { ...process.env, ...backendEnv }, encoding: 'utf8' });
+  const secret = /Secret:\s*([A-Z2-7]+)/.exec(out)?.[1];
+  if (!secret) throw new Error(`platform:reset-2fa printed no secret:\n${out}`);
   await page.context().clearCookies();
   await consolePassword(page);
-  const secret = await page.getByTestId('totp-secret').innerText();
   await page.getByLabel('6-digit code').fill(totp(secret));
   await page.getByRole('button', { name: 'Verify' }).click();
   await expect(page.getByRole('heading', { name: 'Platform overview' })).toBeVisible();

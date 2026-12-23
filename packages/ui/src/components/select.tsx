@@ -65,6 +65,8 @@ export function Select({ value, onChange, children, className, name, disabled, r
   const [query, setQuery] = useState('');
   const [active, setActive] = useState(0);
   const listRef = useRef<HTMLUListElement>(null);
+  // On phones, focusing the search box on open would raise the keyboard over the list; tap it to search.
+  const touch = typeof window !== 'undefined' && !!window.matchMedia?.('(pointer: coarse)').matches;
 
   const options = useMemo(() => collect(children), [children]);
   const current = String(value ?? '');
@@ -145,19 +147,20 @@ export function Select({ value, onChange, children, className, name, disabled, r
           align="start"
           sideOffset={4}
           collisionPadding={8}
+          onOpenAutoFocus={(e) => touch && e.preventDefault()}
           className="z-[60] w-[var(--radix-popover-trigger-width)] min-w-48 rounded-xl border border-border bg-surface p-1.5 shadow-pop data-[state=open]:animate-slide-up"
         >
           <input
-            autoFocus
+            autoFocus={!touch}
             role="searchbox"
             aria-label={labels.search}
             placeholder={labels.search}
             value={query}
             onChange={(e) => setQuery(e.target.value)}
             onKeyDown={onSearchKey}
-            className="mb-1.5 h-9 w-full rounded-lg border border-border-strong bg-surface px-2.5 text-sm text-fg placeholder:text-fg-subtle focus-visible:border-primary focus-visible:outline-2 focus-visible:outline-offset-0 focus-visible:outline-ring/50"
+            className="mb-1.5 h-9 w-full rounded-lg border border-border-strong bg-surface px-2.5 text-sm pointer-coarse:h-10 pointer-coarse:text-base text-fg placeholder:text-fg-subtle focus-visible:border-primary focus-visible:outline-2 focus-visible:outline-offset-0 focus-visible:outline-ring/50"
           />
-          <ul ref={listRef} role="listbox" className="scrollbar-thin max-h-60 overflow-y-auto">
+          <ul ref={listRef} role="listbox" className="scrollbar-thin max-h-60 overflow-y-auto overscroll-contain">
             {shown.length === 0 && <li className="px-2.5 py-2 text-sm text-fg-subtle">{labels.empty}</li>}
             {shown.map((o, i) => (
               <li
@@ -168,7 +171,7 @@ export function Select({ value, onChange, children, className, name, disabled, r
                 onMouseMove={() => setActive(i)}
                 onClick={() => choose(o)}
                 className={cn(
-                  'flex cursor-pointer select-none items-center justify-between gap-2 rounded-lg px-2.5 py-2 text-sm',
+                  'flex cursor-pointer select-none items-center justify-between gap-2 rounded-lg px-2.5 py-2 text-sm pointer-coarse:py-3',
                   i === active && 'bg-surface-3',
                   o.disabled && 'pointer-events-none opacity-50',
                   o.value === '' && 'text-fg-subtle',

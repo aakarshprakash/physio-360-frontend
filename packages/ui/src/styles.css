@@ -259,6 +259,16 @@
   ::selection {
     background: var(--primary-soft);
   }
+  /* iOS Safari draws date/time fields as centred pills that collapse when empty. */
+  input:is([type='date'], [type='time'], [type='datetime-local'], [type='month']) {
+    -webkit-appearance: none;
+    appearance: none;
+    min-inline-size: 0;
+  }
+  input::-webkit-date-and-time-value {
+    text-align: start;
+    min-block-size: 1.5em;
+  }
   @media (prefers-reduced-motion: reduce) {
     *,
     *::before,
@@ -276,6 +286,19 @@
 @utility scrollbar-thin {
   scrollbar-width: thin;
   scrollbar-color: var(--border-strong) transparent;
+}
+
+/*
+  Edge shadows on a horizontal scroller that show more columns are off screen (phones).
+  The surface-coloured covers scroll with the content and hide each shadow once that edge is reached.
+  Symmetric, so it needs no RTL variant.
+*/
+@utility scroll-shadow-x {
+  background:
+    linear-gradient(to right, var(--surface) 30%, transparent) left center / 2.5rem 100% no-repeat local,
+    linear-gradient(to left, var(--surface) 30%, transparent) right center / 2.5rem 100% no-repeat local,
+    radial-gradient(farthest-side at 0 50%, rgb(var(--shadow-color) / 0.16), transparent) left center / 0.75rem 100% no-repeat scroll,
+    radial-gradient(farthest-side at 100% 50%, rgb(var(--shadow-color) / 0.16), transparent) right center / 0.75rem 100% no-repeat scroll;
 }
 
 /* White plate behind the logo on dark surfaces; follows the same dark rules as the colour tokens. */

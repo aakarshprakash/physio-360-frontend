@@ -49,15 +49,30 @@ function Shell() {
   if (isLoading) return <PageLoader />;
   if (!admin) return <Navigate to="/login" replace />;
 
+  const signOut = async () => {
+    try {
+      await unwrap(api.POST('/platform/auth/logout'));
+    } catch (e) {
+      // Offline, the server session would live on behind a login screen: say so instead.
+      if (!(e instanceof ApiError)) return void toast.error('No connection. You are still signed in.');
+    }
+    client.clear();
+    navigate('/login', { replace: true });
+  };
+
   const link = ({ isActive }: { isActive: boolean }) =>
     `flex items-center gap-3 rounded-lg px-3 py-2.5 text-sm font-medium transition-colors ${isActive ? 'bg-sidebar-active text-white' : 'text-sidebar-fg hover:bg-sidebar-hover hover:text-white'}`;
 
   return (
     <div className="min-h-dvh lg:ps-60">
       <aside className="z-30 flex flex-col bg-sidebar lg:fixed lg:inset-y-0 lg:start-0 lg:w-60">
-        <div className="flex h-16 items-center justify-between px-5">
+        <div className="flex h-16 items-center justify-between gap-2 px-5">
           <Logo inverted className="h-7" />
-          <span className="rounded bg-white/10 px-2 py-0.5 text-[10px] font-bold uppercase tracking-wider text-white/80">Console</span>
+          <span className="ms-auto rounded bg-white/10 px-2 py-0.5 text-[10px] font-bold uppercase tracking-wider text-white/80 lg:ms-0">Console</span>
+          {/* Phones have no sidebar footer, so sign-out lives in the top bar there. */}
+          <button type="button" aria-label="Sign out" title="Sign out" className="-me-2 grid size-11 cursor-pointer place-items-center rounded-lg text-sidebar-fg hover:bg-sidebar-hover hover:text-white lg:hidden" onClick={signOut}>
+            <LogOut className="size-5" />
+          </button>
         </div>
         <nav aria-label="Console" className="flex gap-1 overflow-x-auto px-3 pb-3 lg:flex-1 lg:flex-col lg:pt-3">
           <NavLink to="/" end className={link}><LayoutDashboard className="size-[18px]" />Overview</NavLink>
@@ -74,20 +89,7 @@ function Shell() {
         <div className="hidden border-t border-white/10 p-4 text-xs text-sidebar-muted lg:block">
           <p className="truncate font-semibold text-white/90">{admin.name}</p>
           <p className="truncate">{admin.email}</p>
-          <button
-            type="button"
-            className="mt-3 inline-flex cursor-pointer items-center gap-1.5 text-sidebar-fg hover:text-white"
-            onClick={async () => {
-              try {
-                await unwrap(api.POST('/platform/auth/logout'));
-              } catch (e) {
-                // Offline, the server session would live on behind a login screen: say so instead.
-                if (!(e instanceof ApiError)) return void toast.error('No connection. You are still signed in.');
-              }
-              client.clear();
-              navigate('/login', { replace: true });
-            }}
-          >
+          <button type="button" className="mt-3 inline-flex cursor-pointer items-center gap-1.5 text-sidebar-fg hover:text-white" onClick={signOut}>
             <LogOut className="size-3.5" /> Sign out
           </button>
         </div>

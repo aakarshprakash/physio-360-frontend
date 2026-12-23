@@ -156,13 +156,26 @@ export async function fetchBlob(path: string): Promise<Blob> {
 }
 
 export async function openFile(path: string, filename?: string): Promise<void> {
-  const blob = await fetchBlob(path);
+  // iOS Safari blocks window.open once an await has run, so claim the tab while the tap is still live.
+  const tab = filename ? null : window.open('', '_blank');
+  if (tab) tab.opener = null;
+  let blob: Blob;
+  try {
+    blob = await fetchBlob(path);
+  } catch (e) {
+    tab?.close();
+    throw e;
+  }
   const url = URL.createObjectURL(blob);
-  if (filename) {
-    const a = Object.assign(document.createElement('a'), { href: url, download: filename });
-    a.click();
+  if (tab) {
+    tab.location.href = url;
   } else {
-    window.open(url, '_blank', 'noopener');
+    // Download, or the popup was blocked: a link click still opens the file.
+    const a = document.createElement('a');
+    a.href = url;
+    if (filename) a.download = filename;
+    else Object.assign(a, { target: '_blank', rel: 'noopener' });
+    a.click();
   }
   setTimeout(() => URL.revokeObjectURL(url), 60_000);
 }

@@ -9,7 +9,9 @@ import { errorMessage, toastError } from '../../../lib/errors';
 import { useFormat } from '../../../lib/format';
 import { useSession } from '../../../lib/session';
 
-const CATEGORIES = ['report', 'imaging', 'referral', 'prescription', 'insurance', 'other'] as const;
+const CATEGORIES = ['report', 'imaging', 'referral', 'prescription', 'insurance', 'identity', 'other'] as const;
+/** What staff without clinical access may upload (the API refuses clinical categories for them). */
+const FRONT_DESK_CATEGORIES = ['consent', 'insurance', 'identity', 'other'] as const;
 
 function formatSize(bytes: number): string {
   return bytes > 1024 * 1024 ? `${(bytes / 1024 / 1024).toFixed(1)} MB` : `${Math.ceil(bytes / 1024)} KB`;
@@ -19,9 +21,10 @@ export function DocumentsTab({ patient }: { patient: Patient }) {
   const { t } = useTranslation();
   const f = useFormat();
   const { can } = useSession();
+  const categories = can('clinical.view') ? CATEGORIES : FRONT_DESK_CATEGORIES;
   const queryClient = useQueryClient();
   const fileInput = useRef<HTMLInputElement>(null);
-  const [category, setCategory] = useState<string>('report');
+  const [category, setCategory] = useState<string>(categories[0]);
   const [uploading, setUploading] = useState(false);
 
   const { data: docs, isLoading } = useQuery({
@@ -65,7 +68,7 @@ export function DocumentsTab({ patient }: { patient: Patient }) {
             can('patients.manage') && (
               <div className="flex gap-2">
                 <Select aria-label={t('clinical.category')} className="h-9 w-36 text-[13px]" value={category} onChange={(e) => setCategory(e.target.value)}>
-                  {CATEGORIES.map((c) => <option key={c} value={c}>{t(`clinical.categories.${c}`)}</option>)}
+                  {categories.map((c) => <option key={c} value={c}>{t(`clinical.categories.${c}`)}</option>)}
                 </Select>
                 <input ref={fileInput} type="file" className="sr-only" id="doc-upload" accept=".pdf,.jpg,.jpeg,.png,.webp,.heic,.doc,.docx" onChange={(e) => e.target.files?.[0] && upload(e.target.files[0])} />
                 <Button size="sm" loading={uploading} onClick={() => fileInput.current?.click()}>

@@ -6,7 +6,8 @@ import { useTranslation } from 'react-i18next';
 import { useFormat } from '../../lib/format';
 import { useUrlState } from '../../lib/hooks';
 
-const EVENTS = ['created', 'updated', 'deleted', 'login', 'portal_login', 'exported', 'downloaded'];
+const EVENTS = ['created', 'updated', 'deleted', 'viewed', 'login', 'login_failed', 'portal_login', 'exported', 'downloaded'];
+const EVENT_TONES: Record<string, 'danger' | 'success' | 'warning'> = { deleted: 'danger', created: 'success', login_failed: 'warning' };
 const TYPES = ['Patient', 'Appointment', 'ClinicalNote', 'Assessment', 'Invoice', 'Payment', 'CreditNote', 'TreatmentPlan', 'Enquiry', 'User', 'Service', 'ConsentSignature', 'Document'];
 
 function summarize(values: Record<string, unknown> | null | undefined): string {
@@ -24,6 +25,8 @@ export function AuditPage() {
   const [event, setEvent] = useUrlState('event');
   const [type, setType] = useUrlState('type');
   const [page, setPage] = useUrlState('page', '1');
+  // Unknown events (added on the server later) still show, as their raw key.
+  const eventLabel = (e: string) => t(`audit.events.${e}`, { defaultValue: e });
 
   const { data, isLoading } = useQuery({
     queryKey: ['audit', { event, type, page }],
@@ -38,7 +41,7 @@ export function AuditPage() {
         <div className="flex flex-wrap gap-3 border-b border-border p-4">
           <Select aria-label={t('audit.event')} className="w-48" value={event} onChange={(e) => setEvent(e.target.value)}>
             <option value="">{t('audit.event')}: {t('billing.all')}</option>
-            {EVENTS.map((e) => <option key={e} value={e}>{e}</option>)}
+            {EVENTS.map((e) => <option key={e} value={e}>{eventLabel(e)}</option>)}
           </Select>
           <Select aria-label={t('audit.record')} className="w-52" value={type} onChange={(e) => setType(e.target.value)}>
             <option value="">{t('audit.record')}: {t('billing.all')}</option>
@@ -66,7 +69,7 @@ export function AuditPage() {
                   <tr key={log.id}>
                     <Td className="tabular whitespace-nowrap text-fg-muted">{f.instant(log.created_at, 'd MMM yyyy, HH:mm:ss')}</Td>
                     <Td className="whitespace-nowrap">{log.actor_name ?? t('audit.system')}<div className="text-xs text-fg-subtle">{log.actor_type} {log.ip_address && `· ${log.ip_address}`}</div></Td>
-                    <Td><Badge tone={log.event === 'deleted' ? 'danger' : log.event === 'created' ? 'success' : 'neutral'}>{log.event}</Badge></Td>
+                    <Td><Badge tone={EVENT_TONES[log.event] ?? 'neutral'}>{eventLabel(log.event)}</Badge></Td>
                     <Td className="whitespace-nowrap">{log.auditable_type ? `${log.auditable_type} #${log.auditable_id}` : '—'}</Td>
                     <Td className="max-w-md text-xs text-fg-muted"><span className="line-clamp-2 break-all">{summarize((log.new_values ?? log.old_values) as unknown as Record<string, unknown> | null)}</span></Td>
                   </tr>

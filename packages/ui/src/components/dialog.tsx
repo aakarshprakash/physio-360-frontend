@@ -27,10 +27,11 @@ export function DialogContent({ title, description, children, footer, size = 'md
   return (
     <DialogPrimitive.Portal>
       <DialogPrimitive.Overlay className={overlay} />
+      {/* dvh, not vh: on iOS Safari vh ignores the visible toolbars, which pushed the footer (Save) off screen. */}
       <DialogPrimitive.Content
         onPointerDownOutside={(e) => e.preventDefault()} // forms live here: a stray click must not discard typed work
         className={cn(
-          'fixed inset-x-3 top-[6vh] z-50 mx-auto flex max-h-[88vh] flex-col overflow-hidden rounded-2xl border border-border bg-surface shadow-pop',
+          'fixed inset-x-3 top-3 z-50 mx-auto flex max-h-[calc(100dvh-1.5rem)] flex-col overflow-hidden rounded-2xl border border-border bg-surface shadow-pop sm:top-[6dvh] sm:max-h-[88dvh]',
           'data-[state=open]:animate-slide-up sm:inset-x-6',
           sizes[size],
           className,
@@ -51,7 +52,7 @@ export function DialogContent({ title, description, children, footer, size = 'md
             </Button>
           </DialogPrimitive.Close>
         </div>
-        <div className="scrollbar-thin flex-1 overflow-y-auto px-5 py-4">{children}</div>
+        <div className="scrollbar-thin min-h-0 flex-1 overflow-y-auto overscroll-contain px-5 py-4">{children}</div>
         {footer && <div className="flex flex-wrap items-center justify-end gap-2 border-t border-border bg-surface-2 px-5 py-3">{footer}</div>}
       </DialogPrimitive.Content>
     </DialogPrimitive.Portal>
@@ -85,7 +86,7 @@ export function SheetContent({ title, description, children, footer, className, 
             </Button>
           </DialogPrimitive.Close>
         </div>
-        <div className="scrollbar-thin flex-1 overflow-y-auto px-5 py-4">{children}</div>
+        <div className="scrollbar-thin min-h-0 flex-1 overflow-y-auto overscroll-contain px-5 py-4">{children}</div>
         {footer && <div className="flex flex-wrap items-center justify-end gap-2 border-t border-border bg-surface-2 px-5 py-3">{footer}</div>}
       </DialogPrimitive.Content>
     </DialogPrimitive.Portal>
@@ -113,7 +114,7 @@ export function ConfirmDialog({ trigger, title, description, confirmLabel, cance
       <AlertPrimitive.Trigger asChild>{trigger}</AlertPrimitive.Trigger>
       <AlertPrimitive.Portal>
         <AlertPrimitive.Overlay className={overlay} />
-        <AlertPrimitive.Content className="fixed inset-x-3 top-[18vh] z-50 mx-auto max-w-md rounded-2xl border border-border bg-surface p-5 shadow-pop data-[state=open]:animate-slide-up">
+        <AlertPrimitive.Content className="fixed inset-x-3 top-[18dvh] z-50 mx-auto max-h-[calc(82dvh-0.75rem)] max-w-md overflow-y-auto rounded-2xl border border-border bg-surface p-5 shadow-pop data-[state=open]:animate-slide-up">
           <AlertPrimitive.Title className="text-base font-semibold">{title}</AlertPrimitive.Title>
           <AlertPrimitive.Description className={cn('mt-1.5 text-sm text-fg-muted', !description && 'sr-only')}>
             {description ?? title}
