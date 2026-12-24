@@ -2,7 +2,7 @@ import { api, unwrap, type Invoice } from '@physio/api';
 import { taxFor } from '@physio/core';
 import { Alert, Button, Dialog, DialogContent, Field, Input, Segmented, Select, Textarea, toast } from '@physio/ui';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
-import { Package, Plus, Stethoscope, Trash2, Type } from 'lucide-react';
+import { CalendarCheck, Package, Plus, Stethoscope, Trash2, Type } from 'lucide-react';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useNavigate } from 'react-router';
@@ -22,6 +22,13 @@ interface Line {
   unit_price_minor: number | null;
   discount_minor: number | null;
   tax_percent: string; // e.g. "18" or "5"
+}
+
+interface UnbilledVisit {
+  id: number;
+  local_start: string;
+  practitioner: { name: string };
+  service: { id: number; name: string; price_minor: number } | null;
 }
 
 let seq = 0;
@@ -77,11 +84,24 @@ export function InvoiceEditor({ invoice, patientId, onClose }: Props) {
     enabled: !!effectivePatient && payerType === 'insurance',
   });
 
+  // Completed visits not on any bill yet. Billing them as visits (not bare services) is what marks them billed.
+  const { data: unbilled } = useQuery({
+    queryKey: ['uninvoiced', effectivePatient?.id],
+    queryFn: async () =>
+      ((await unwrap(api.GET('/billing/uninvoiced-appointments', { params: { query: { patient_id: effectivePatient!.id } } } as never))) as unknown as { data: UnbilledVisit[] }).data,
+    enabled: !!effectivePatient,
+  });
+  const pendingVisits = unbilled?.filter((v) => !lines.some((l) => l.appointment_id === v.id)) ?? [];
+
   const update = (key: string, patch: Partial<Line>) => setLines((ls) => ls.map((l) => (l.key === key ? { ...l, ...patch } : l)));
 
   const addService = (id: number) => {
     const s = services?.find((x) => x.id === id);
     if (s) setLines((ls) => [...ls, { key: newKey(), service_id: s.id, description: s.name, quantity: 1, unit_price_minor: s.price_minor, discount_minor: 0, tax_percent: String(s.tax_rate_bp / 100) }]);
+  };
+  const addVisit = (v: UnbilledVisit) => {
+    const s = services?.find((x) => x.id === v.service?.id);
+    setLines((ls) => [...ls, { key: newKey(), appointment_id: v.id, service_id: v.service?.id ?? null, description: `${v.service?.name ?? t('billing.visit')} · ${f.local(v.local_start, 'd MMM')}`, quantity: 1, unit_price_minor: v.service?.price_minor ?? null, discount_minor: 0, tax_percent: String((s?.tax_rate_bp ?? 0) / 100) }]);
   };
   const addPlan = (id: number) => {
     const p = plans?.find((x) => x.id === id);
@@ -125,6 +145,8 @@ export function InvoiceEditor({ invoice, patientId, onClose }: Props) {
       const saved = (r as unknown as { data: Invoice }).data;
       toast.success(t('billing.saveDraft'));
       void queryClient.invalidateQueries({ queryKey: ['invoices'] });
+      void queryClient.invalidateQueries({ queryKey: ['uninvoiced'] });
+      if (effectivePatient) void queryClient.invalidateQueries({ queryKey: ['patient', effectivePatient.id, 'journey'] });
       queryClient.setQueryData(['invoice', saved.id], saved);
       onClose();
       navigate(`/billing/invoices/${saved.id}`);
@@ -199,6 +221,26 @@ export function InvoiceEditor({ invoice, patientId, onClose }: Props) {
                 </Button>
               </div>
             </div>
+
+            {pendingVisits.length > 0 && (
+              <Alert tone="warning" title={t('billing.unbilledVisits', { count: pendingVisits.length })} className="mb-3">
+                <p className="mb-2">{t('billing.unbilledVisitsHint')}</p>
+                <ul className="space-y-1.5">
+                  {pendingVisits.map((v) => (
+                    <li key={v.id} className="flex flex-wrap items-center justify-between gap-2">
+                      <span>{f.local(v.local_start, 'EEE d MMM, h:mm a')} · {v.service?.name ?? t('billing.visit')} · {v.practitioner.name}</span>
+                      <span className="flex items-center gap-3">
+                        {v.service && <span className="tabular">{f.money(v.service.price_minor)}</span>}
+                        <Button size="sm" variant="secondary" onClick={() => addVisit(v)}>
+                          <CalendarCheck />
+                          {t('billing.addVisit')}
+                        </Button>
+                      </span>
+                    </li>
+                  ))}
+                </ul>
+              </Alert>
+            )}
 
             {lines.length === 0 ? (
               <button type="button" onClick={() => services?.[0] && addService(services[0].id)} className="flex w-full cursor-pointer items-center justify-center gap-2 rounded-xl border-2 border-dashed border-border-strong py-8 text-sm text-fg-muted hover:border-primary hover:text-primary">
