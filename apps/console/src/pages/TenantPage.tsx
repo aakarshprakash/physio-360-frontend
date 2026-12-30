@@ -3,6 +3,7 @@ import { Badge, Button, Card, CardContent, CardHeader, ConfirmDialog, DetailList
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { ArrowLeft, Building2, CalendarCheck, Stethoscope, Users } from 'lucide-react';
 import { Link, useParams } from 'react-router';
+import { StaffLoginsCard } from './StaffLoginsCard';
 import { SubscriptionCard } from './SubscriptionCard';
 import type { TenantRow } from './TenantsPage';
 
@@ -61,6 +62,7 @@ export function TenantPage() {
         <StatCard label="Appointments (30d)" value={tenant.stats.appointments_30d} icon={<CalendarCheck />} tone="warning" />
       </section>
       <SubscriptionCard tenantId={id} timezone={tenant.timezone} trialEndsOn={tenant.trial_ends_at} />
+      {tenant.status !== 'closed' && <StaffLoginsCard tenantId={id} />}
       <Card>
         <CardHeader title="Account" />
         <CardContent>
