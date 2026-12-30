@@ -34,6 +34,7 @@ export const ar: Dict<typeof en> = {
     branches: 'الفروع',
     settings: 'الإعدادات',
     audit: 'سجل التدقيق',
+    help: 'دليل المساعدة',
     support: 'المساعدة والدعم',
     patientPortal: 'بوابة المرضى',
     collapse: 'طي القسم',

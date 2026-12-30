@@ -39,6 +39,7 @@ export const ml: Dict<typeof en> = {
     branches: 'ശാഖകൾ',
     settings: 'ക്രമീകരണങ്ങൾ',
     audit: 'ഓഡിറ്റ് ലോഗ്',
+    help: 'സഹായ ഗൈഡ്',
     support: 'സഹായം & പിന്തുണ',
     patientPortal: 'രോഗി പോർട്ടൽ',
     collapse: 'വിഭാഗം ചുരുക്കുക',

@@ -48,6 +48,7 @@ const AttendancePage = page(() => import('./routes/attendance/AttendancePage'), 
 const LeavePage = page(() => import('./routes/leave/LeavePage'), 'LeavePage');
 const PayrollPage = page(() => import('./routes/payroll/PayrollPage'), 'PayrollPage');
 const PayrollRunPage = page(() => import('./routes/payroll/PayrollRunPage'), 'PayrollRunPage');
+const HelpPage = page(() => import('./routes/help/HelpPage'), 'HelpPage');
 const SupportPage = page(() => import('./routes/support/SupportPage'), 'SupportPage');
 const NotFoundPage = page(() => import('./routes/NotFoundPage'), 'NotFoundPage');
 
@@ -145,6 +146,7 @@ const router = createBrowserRouter([
       { path: 'leave', element: <RequireFeature feature="hr_payroll"><LeavePage /></RequireFeature> },
       { path: 'payroll', element: <RequireFeature feature="hr_payroll"><PayrollPage /></RequireFeature> },
       { path: 'payroll/:runId', element: <RequirePermission any={['payroll.manage']}><RequireFeature feature="hr_payroll"><PayrollRunPage /></RequireFeature></RequirePermission> },
+      { path: 'help', element: <HelpPage /> },
       { path: 'support', element: <SupportPage /> },
       { path: 'profile', element: <ProfilePage /> },
       { path: '*', element: <NotFoundPage /> },

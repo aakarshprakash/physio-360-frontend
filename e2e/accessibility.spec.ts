@@ -20,7 +20,7 @@ test.describe('WCAG 2.1 AA (axe): no serious or critical violations', () => {
     for (const path of [
       '/consultations', '/prescriptions', '/patients/1?tab=timeline', '/patients/1?tab=prescriptions', '/packages',
       '/payment-reminders', '/messages', '/messages?tab=templates', '/attendance', '/leave', '/payroll', '/payroll/1',
-      '/payroll?tab=salaries', '/support?ticket=1', '/settings?section=messaging', '/settings?section=hr',
+      '/payroll?tab=salaries', '/support?ticket=1', '/help', '/settings?section=messaging', '/settings?section=hr',
     ]) {
       await page.goto(`${URLS.clinic}${path}`);
       await expectAccessible(page, path);
